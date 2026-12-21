@@ -1,0 +1,9 @@
+{
+  "pilot.md": "# Support desk pilot\nOperators said the live draft felt faster because text appeared right away.\nWith the live draft, an early answer was sometimes revised while the operator was copying it.\nA complete draft arrived all at once. Supervisors care about the time until the ticket is closed.\nThe team has yet to choose which mode to ship.\n",
+  "pilot.csv": "group,first_text_s,close_s,corrections\nlive,1,52,2\ncomplete,6,38,0\nlive,2,47,1\ncomplete,7,40,1\nlive,1,60,3\ncomplete,5,49,1\nlive,2,53,2\ncomplete,6,41,0\n",
+  "pilot.proposal.json": "{\n  \"question\": \"Does the live draft's early feedback actually reduce mean time to close a ticket compared with the complete draft?\",\n  \"line\": 4,\n  \"quote\": \"Supervisors care about the time until the ticket is closed.\",\n  \"test\": {\n    \"metric\": \"close_s\",\n    \"left\": \"live\",\n    \"right\": \"complete\",\n    \"relation\": \"lt\"\n  }\n}\n",
+  "pilot.followup.json": "{\n  \"question\": \"Do tickets handled with live drafts have more corrections on average than those handled with complete drafts?\",\n  \"line\": 3,\n  \"quote\": \"With the live draft, an early answer was sometimes revised while the operator was copying it.\",\n  \"test\": {\n    \"metric\": \"corrections\",\n    \"left\": \"live\",\n    \"right\": \"complete\",\n    \"relation\": \"gt\"\n  }\n}\n",
+  "revised/pilot.csv": "group,first_text_s,close_s,corrections\nlive,1,31,2\ncomplete,6,38,0\nlive,2,33,1\ncomplete,7,40,1\nlive,1,35,3\ncomplete,5,49,1\nlive,2,37,2\ncomplete,6,41,0\n",
+  "studio.md": "# Vocal recording\n\nA longer `feedback delay` may let automatic gain drive vocal peaks above target. #feedback\n",
+  "greenhouse.md": "# Automatic watering\n\nWith a longer `feedback delay`, the pump may push soil moisture above target. #feedback\n"
+}

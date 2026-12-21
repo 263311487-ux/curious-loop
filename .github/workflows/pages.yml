@@ -8,6 +8,7 @@ on:
       - journal.html
       - pilot.html
       - stones.html
+      - pulse.html
       - curious/lab/**
       - curious/lab_export.py
       - curious/__main__.py
@@ -36,7 +37,7 @@ jobs:
       - name: Copy only the public examples
         run: |
           mkdir _public
-          cp index.html benchmark.html journal.html pilot.html stones.html _public/
+          cp index.html benchmark.html journal.html pilot.html stones.html pulse.html _public/
           python -m curious lab --html _public/lab.html
       - uses: actions/upload-pages-artifact@v3
         with:

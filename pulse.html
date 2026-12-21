@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Curious Loop · What did your AI notice overnight?</title>
+<meta name="description" content="Simulate three scheduled checks. Watch an old prediction flip, find a link between two notes and see when Curious Loop stays quiet.">
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:#eff0fc;color:#201d40;font:17px/1.52 "Segoe UI",Arial,sans-serif}
+main{width:min(1120px,91%);margin:auto}
+button,a,summary{cursor:pointer;color:inherit;font:inherit;text-underline-offset:4px}
+button{border:1px solid #c5c5dc;background:transparent;border-radius:25px;padding:7px 15px;font-weight:600}
+button:hover:enabled{background:#e3e0fc;border-color:#ada3ec}
+button:disabled{cursor:default;opacity:.53}
+:focus-visible{outline:3px solid #c14427;outline-offset:4px}
+header,nav,.line,.actions,footer{display:flex;align-items:center;justify-content:space-between;gap:16px}
+header{padding:25px 0 32px}
+nav,footer{font-size:14px;font-weight:600}
+.brand{display:flex;align-items:center;gap:9px;font-weight:700;font-size:22px;letter-spacing:-.8px;text-decoration:none}
+article{display:grid;grid-template-columns:.9fr 1.1fr;align-items:center;gap:5%;margin:10px 0 36px}
+h1,h2,p{margin:0}
+h1{font:700 clamp(40px,4vw,56px)/1.07 "Trebuchet MS",Arial,sans-serif;letter-spacing:-.055em;margin:20px 0 22px}
+em{font-family:Georgia,serif;color:#4835cd}
+html[lang=zh] h1{line-height:1.23;letter-spacing:-.035em}
+html[lang=zh] em{font-style:normal}
+h2{font-size:22px;line-height:1.28;letter-spacing:-.025em}
+p{color:#54516d}
+.cap,code,.time{font:600 13px/1.45 Consolas,monospace;color:#5142ba}
+.cap{letter-spacing:.07em;text-transform:uppercase}
+.hint{font-size:14px;color:#625e80}
+.actions{justify-content:flex-start;gap:10px;margin:24px 0 14px;scroll-margin-top:14px}
+.actions button,#restore{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 18px;font-size:15px}
+.actions svg{width:16px;height:16px;fill:currentColor}
+#play{border-color:transparent;background:#4835cd;color:white;min-width:132px}
+#play:hover{background:#25214e}
+#replay{padding:14px;flex-shrink:0}
+#scene{min-width:0;background:#fff;border:1px solid #dedff4;box-shadow:0 18px 50px #3832820e;border-radius:30px;padding:25px 32px 28px}
+.timeline{display:flex;justify-content:space-between;position:relative;margin-bottom:22px}
+.timeline svg{position:absolute;width:calc(100% - 54px);left:27px;top:0;height:36px;overflow:visible;pointer-events:none}
+.time{width:54px;position:relative;border:0;display:grid;justify-items:center;gap:5px;padding:0 0 4px;color:#6d6883;border-radius:11px}
+.time:before{content:"";margin:11px 0;display:block;width:10px;height:10px;border-radius:50%;background:white;border:2px solid #c5c5dc}
+.time.done:before{background:#4835cd;border-color:#4835cd}
+.time[aria-current]{color:#4835cd}
+.time[aria-current]:before{background:#4835cd;border-color:#4835cd;box-shadow:0 0 0 6px #ebe8ff}
+.time:hover:enabled{background:none;color:#4835cd}
+.time:hover:before{border-color:#4835cd}
+#wave{transition:stroke-dasharray .65s ease}
+#scene h2{margin:6px 0 16px}
+.scale{display:flex;gap:9px;align-items:center;font-size:14px}
+.scale:before{content:"";flex-shrink:0;width:8px;height:8px;border:2px solid #5142ba;border-radius:50%}
+.measure{margin-top:9px;font-weight:600;font-size:15px}
+.measure b{font:700 22px/1.3 Consolas,monospace}
+#liveMean{color:#4835cd}
+#completeMean{color:#007669}
+.track{position:relative;margin:5px 0 13px;border-radius:10px;background:#eff0fc;height:15px;color:#4835cd}
+.track.green{color:#007669}
+.track i{display:block;height:100%;border-radius:10px;background:currentColor;transition:width .7s ease}
+.track span{position:absolute;top:50%;transform:translate(-50%,-50%);width:9px;height:9px;border-radius:50%;border:2px solid currentColor;background:white;transition:left .7s ease}
+.track u{position:absolute;top:-5px;height:23px;border-left:2px dashed #c14427}
+#followup{border-top:1px solid #e0e0ef;padding-top:11px;margin-top:19px}
+#result{padding:18px 20px;background:#25214e;color:white;border-radius:18px;margin-top:19px}
+#result .cap{color:#c9bfff;font-size:12px}
+#result b{display:block;margin:5px 0;font-size:19px;letter-spacing:-.015em;line-height:1.33}
+#result p{color:#d8d6ed;font-size:14px}
+.note{display:flex;gap:14px;align-items:center;margin:12px 0;font-size:15px}
+.note svg{width:44px;height:44px;flex-shrink:0}
+mark{background:#e8e4ff;color:#3726a5;border-radius:4px;padding:0 3px;font-weight:600}
+.log{margin:12px 0}
+.log .line{justify-content:flex-start;border-top:1px solid #e0e0ef;padding:10px 0;font-size:15px}
+#restore{color:#322684;background:#efecff;border:0;padding:9px 16px}
+#restore:hover{background:#e3e0fc}
+details{border-top:1px solid #c5c6de;padding:17px 0;font-size:15px}
+summary,footer a,details a{font-weight:600;color:#4835cd}
+details p{margin:10px 0}
+details code{display:inline-block;background:#fff;padding:7px 11px;border-radius:8px;user-select:all;overflow-wrap:anywhere;max-width:100%}
+table{border-collapse:collapse;font-variant-numeric:tabular-nums;width:100%;font-size:14px;text-align:right;margin:15px 0}
+td,th{padding:6px;border-bottom:1px solid #d6d6ed}
+td:first-child,th:first-child{text-align:left}
+td b{color:#4835cd}
+footer{flex-wrap:wrap;border-top:1px solid #c5c6de;padding:19px 0 34px}
+@media(min-width:901px){section{align-self:start;padding-top:68px}#scene{min-height:526px;display:flex;flex-direction:column}#result{margin-top:auto}.content{padding-bottom:18px}}
+@media(max-width:900px){
+ main{max-width:580px}header{padding:18px 0 26px}article{display:block;margin:0 0 25px}
+ h1{margin:10px 0 13px}body{font-size:16px}.actions{margin:15px 0 9px}#scene{margin-top:18px;padding:20px 23px 22px}
+}
+@media(max-width:530px){
+ .brand{gap:5px;font-size:18px}.brand svg{width:30px}header,nav{gap:8px}nav button{padding:6px 10px}nav a{font-size:13px}
+ h1{font-size:clamp(32px,9.4vw,42px)}.cap{font-size:12px}.hint{font-size:13px}
+ #scene{padding:14px 17px 17px;border-radius:23px}.timeline{margin-bottom:13px}
+ h2{font-size:19px}#scene h2{margin:5px 0 11px}.actions{gap:8px}.actions button{font-size:14px;padding:11px 14px}#play{min-width:110px}#replay{padding:13px}
+ #result{padding:15px;margin-top:14px}#result b{font-size:17px}
+ .note{gap:8px;font-size:14px}.note svg{width:32px}.scale,.log .line,table{font-size:13px}td,th{padding:5px 3px}
+}
+@media(max-width:360px){.brand{font-size:16px}.brand svg{width:24px}header,nav{gap:5px}nav button{padding:5px 8px}.actions button{padding:10px}#scene{padding:13px}.note svg{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<main>
+<header>
+<a class="brand" id="home" href="index.html"><svg width="39" viewBox="0 0 44 44" aria-hidden="true"><ellipse cx="22" cy="22" rx="11" ry="21" transform="rotate(42 22 22)" fill="none" stroke="#4835cd" stroke-width="3.5"/><ellipse cx="22" cy="22" rx="11" ry="21" transform="rotate(-42 22 22)" fill="none" stroke="#4835cd" stroke-width="3.5"/><circle cx="22" cy="22" r="4" fill="#c14427"/></svg>Curious Loop</a>
+<nav><a href="https://github.com/263311487-ux/curious-loop">GitHub ↗</a><button id="language">中文</button></nav>
+</header>
+<article>
+<section>
+<div class="cap" data-zh="Pulse　/　加速模拟">Pulse　/　Fast-forward simulation</div>
+<h1 data-zh="一觉醒来，<br>AI <em>发现了什么？</em>">What did your AI<br><em>notice overnight?</em></h1>
+<p data-zh="假设你让本地 AI 每小时醒一次。每次只做一件事，复查一个预测，或从笔记里找一个新问题。没有新线索，它就保持安静。">Imagine your local AI waking every hour. Each time it can recheck one prediction or find a new question in your notes. With no fresh leads, it stays quiet.</p>
+<div class="actions">
+<button id="play"><svg viewBox="0 0 16 16" aria-hidden="true"><path id="playIcon"/></svg><span id="playText"></span></button>
+<button id="step"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2L11 8L2 14ZM12 2H14V14H12Z"/></svg><span data-zh="下一步">Step</span></button>
+<button id="replay"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2V7H7L5 5A4.7 4.7 0 1 1 3.6 10H1.5A6.7 6.7 0 1 0 3.5 3.5Z"/></svg></button>
+</div>
+<p class="hint" data-zh="三次模拟唤醒。仅在当前页计算，不调用 AI。">Three simulated wake-ups. Local calculations. No AI calls.</p>
+</section>
+<aside id="scene" data-stage="0">
+<div class="timeline">
+<svg aria-hidden="true" viewBox="0 0 360 36" preserveAspectRatio="none" fill="none" stroke-width="2.3" stroke-linejoin="round">
+<defs><path id="pulseLine" d="M0 18H42L49 12L55 22L62 3L70 32L76 18H162L169 12L175 22L182 3L190 32L196 18H282L289 12L295 22L302 3L310 32L316 18H360"/></defs>
+<use href="#pulseLine" stroke="#dedff4"/>
+<use id="wave" href="#pulseLine" stroke="#4835cd" stroke-dasharray="0 999"/>
+</svg>
+<button class="time">00:00</button>
+<button class="time">01:00</button>
+<button class="time">02:00</button>
+<button class="time">03:00</button>
+</div>
+<div class="content">
+<div class="cap" id="stage"></div>
+<h2 id="title"></h2>
+<div id="chart">
+<p class="scale" data-zh="每个点是一张模拟工单，横条表示平均关单时间">Each dot is a synthetic ticket. Bars show mean time to close.</p>
+<div class="line measure"><span data-zh="实时草稿">Live draft</span><b id="liveMean"></b></div>
+<div class="track" id="live" aria-hidden="true"><i></i><span></span><span></span><span></span><span></span><u hidden></u></div>
+<div class="line measure"><span data-zh="完整草稿">Complete draft</span><b id="completeMean"></b></div>
+<div class="track green" id="complete" aria-hidden="true"><i></i><span></span><span></span><span></span><span></span></div>
+<p class="hint" id="followup"></p>
+</div>
+<div id="notes" hidden>
+<div class="note">
+<svg viewBox="0 0 44 44" fill="none" stroke="#007669" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M5 37V17L22 5L39 17V37ZM22 37V28M22 33Q11 33 11 23Q21 23 22 33ZM22 28Q33 28 33 18Q23 18 22 28Z"/>
+</svg>
+<div><code>greenhouse.md:3</code>
+<p data-zh="温室灌溉的<mark>反馈延迟</mark>变长，水泵可能让土壤湿度超过目标值。">With a longer <mark>feedback delay</mark>, the pump may push soil moisture above target.</p></div>
+</div>
+<div class="note">
+<svg viewBox="0 0 44 44" fill="none" stroke="#4835cd" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
+<rect x="15" y="4" width="14" height="23" rx="7"/><path d="M9 20A13 13 0 0 0 35 20M22 33V39M15 39H29M15 13H20M15 18H20"/>
+</svg>
+<div><code>studio.md:3</code>
+<p data-zh="录音监听的<mark>反馈延迟</mark>变长，自动增益可能让人声峰值超过目标值。">A longer <mark>feedback delay</mark> may let automatic gain drive vocal peaks above target.</p></div>
+</div>
+</div>
+<div id="quiet" hidden>
+<div class="log">
+<div class="line"><code>01:00</code><span id="rechecked"></span></div>
+<div class="line"><code>02:00</code><span data-zh="留下一个关于反馈延迟的待验证问题。">Filed one open question about feedback delay.</span></div>
+<div class="line"><code>03:00</code><span data-zh="数据和笔记都没变。">The data and notes are unchanged.</span></div>
+</div>
+<button id="restore" data-zh="恢复原始数据，重新复查">Restore original data and recheck</button>
+</div>
+</div>
+<div id="result" role="status" aria-atomic="true">
+<div class="cap" id="verdict"></div>
+<b id="finding"></b>
+<p id="reason"></p>
+</div>
+</aside>
+</article>
+<details id="raw">
+<summary data-zh="查看 8 张工单、两条预测和复现方法">Inspect eight tickets, both predictions and how to reproduce the run</summary>
+<p data-zh="客服觉得实时草稿更快，因为文字马上就出现了。但他们复制草稿时，内容有时还在修改。主管关心的是关单时间。">Operators felt live drafts were faster because text appeared right away. Sometimes a draft changed while they copied it. Supervisors cared about time to close.</p>
+<p data-zh="原预测是实时草稿组平均关单更快。第一次预测失败后，模型又预测这一组每张工单的平均修正次数更多。">The first prediction was that live drafts would shorten mean time to close. When that failed, the model predicted more corrections per ticket for live drafts.</p>
+<table>
+<thead><tr><th scope="col" data-zh="草稿">Draft</th><th scope="col" data-zh="首字（秒）">First text (s)</th><th scope="col" data-zh="原关单（秒）">Original close (s)</th><th scope="col" data-zh="当前关单（秒）">Current close (s)</th><th scope="col" data-zh="修正次数">Corrections</th></tr></thead>
+<tbody id="rows"></tbody>
+</table>
+<p data-zh="模拟时只替换实时草稿组的四个关单时间。这个小样本无法解释关单时间变化的原因。">Only four close times in the live group change in this simulation. This small sample cannot explain what caused the difference.</p>
+<p data-zh="在仓库根目录运行下面的命令，即可复现三次唤醒。">Run this in the repository root to reproduce the three wake-ups.</p>
+<code>python -m curious pulse --demo</code>
+<p><a href="https://github.com/263311487-ux/curious-loop/blob/main/docs/pulse.md" data-zh="阅读 Pulse 指南 ↗">Read the Pulse guide ↗</a> · <a href="https://github.com/263311487-ux/curious-loop/tree/main/examples" data-zh="查看数据和预测 ↗">View data and predictions ↗</a></p>
+</details>
+<footer>
+<a href="index.html" data-zh="← 返回首页">← Back home</a>
+<a href="pilot.html" data-zh="回放模型的第一次预测 →">Replay the original prediction →</a>
+<a href="lab.html" data-zh="用自己的数据试试 →">Try your own CSV →</a>
+</footer>
+</main>
+<script>
+const el = id => document.getElementById(id)
+const strings = [...document.querySelectorAll('[data-zh]')].map(n => [n, n.innerHTML])
+const times = [...document.querySelectorAll('.time')]
+const tickets = [
+  ['live',1,52,2], ['complete',6,38,0], ['live',2,47,1], ['complete',7,40,1],
+  ['live',1,60,3], ['complete',5,49,1], ['live',2,53,2], ['complete',6,41,0]
+]
+// Only the four live close_s cells change in this hypothetical update.
+const changes = [31,33,35,37]
+let nextLive = 0
+const update = tickets.map(([group,first,close,fixes]) =>
+  [group,first,group === 'live' ? changes[nextLive++] : close,fixes])
+const values = (rows, group, col) => rows.filter(r => r[0] === group).map(r => r[col])
+const mean = numbers => numbers.reduce((a,b) => a+b, 0) / numbers.length
+const original = mean(values(tickets,'live',2))
+const revised = mean(values(update,'live',2))
+const width = seconds => 100 * seconds / 64 + '%'
+
+let zh = new URLSearchParams(location.search).get('lang') === 'zh'
+let stage = 0, timer = null
+const t = (en,cn) => zh ? cn : en
+const seconds = n => n + t(' s',' 秒')
+function displayLanguage(){
+  document.documentElement.lang = t('en','zh')
+  document.title = t('Curious Loop · What did your AI notice overnight?', 'Curious Loop · 一觉醒来，AI 发现了什么？')
+  el('language').textContent = t('中文','English')
+  for(const [node,en] of strings) node.innerHTML = t(en,node.dataset.zh)
+  const standalone = location.protocol === 'file:' && location.pathname.endsWith('/curious-loop-pulse.html')
+  for(const link of document.querySelectorAll('a[href*=".html"]')){
+    const path = link.getAttribute('href').split('?')[0].split('/').pop()
+    link.href = (standalone ? 'https://263311487-ux.github.io/curious-loop/' : '') + path + t('','?lang=zh')
+  }
+  el('replay').title = t('Replay from the beginning','从头重播')
+  el('replay').setAttribute('aria-label',el('replay').title)
+}
+function plot(rows, previous){
+  for(const group of ['live','complete']){
+    const data = values(rows,group,2)
+    const average = mean(data)
+    el(group + 'Mean').textContent = seconds(average)
+    el(group).querySelector('i').style.width = width(average)
+    // Stagger close values so two tickets stay distinct even on a phone.
+    const ordered = [...data].sort((a,b) => a-b)
+    el(group).querySelectorAll('span').forEach((dot,i) => {
+      const rank = ordered.indexOf(data[i])
+      const near = ordered.some((v,j) => j !== rank && Math.abs(v-data[i]) < 3)
+      dot.style.left = width(data[i])
+      dot.style.marginTop = near ? (rank % 2 ? '4.5px' : '-4.5px') : '0'
+    })
+  }
+  const marker = el('live').querySelector('u')
+  marker.hidden = stage === 0
+  marker.style.left = width(previous)
+  const fixes = mean(values(rows,'live',3))
+  const comparison = mean(values(rows,'complete',3))
+  el('followup').textContent = t(
+    'Saved follow-up · Corrections per ticket averaged ' + fixes + ' vs ' + comparison + '.',
+    '追问结果 · 实时草稿平均每单修正 ' + fixes + ' 次，完整草稿 ' + comparison + ' 次。')
+  el('rows').innerHTML = rows.map(([group,first,close,fixes],i) => {
+    const before = tickets[i][2]
+    const mode = group === 'live' ? t('Live','实时') : t('Complete','完整')
+    const current = before === close ? close : '<b>' + close + '</b>'
+    return '<tr><th scope="row">' + mode + '</th><td>' + first + '</td><td>' + before +
+      '</td><td>' + current + '</td><td>' + fixes + '</td></tr>'
+  }).join('')
+}
+function render(){
+  const restored = stage === 'restore'
+  const position = restored ? 3 : stage
+  const previous = restored ? revised : original
+  const rows = stage === 0 || restored ? tickets : update
+  const live = mean(values(rows,'live',2))
+  const complete = mean(values(rows,'complete',2))
+  const gap = Math.abs(live - complete)
+  const held = live < complete
+  const result = held
+    ? t('Live drafts closed tickets ' + seconds(gap) + ' faster.', '实时草稿组平均快了 ' + seconds(gap) + '。')
+    : t('Live drafts closed tickets ' + seconds(gap) + ' slower.', '实时草稿组平均慢了 ' + seconds(gap) + '。')
+
+  el('scene').dataset.stage = stage
+  times.forEach((btn,i) => {
+    btn.classList.toggle('done', i < position || restored)
+    if(i === stage) btn.setAttribute('aria-current','step')
+    else btn.removeAttribute('aria-current')
+    btn.setAttribute('aria-label',t('View ','查看 ') + btn.textContent)
+  })
+  const progress = el('pulseLine').getTotalLength() * position / 3
+  el('wave').setAttribute('stroke-dasharray',progress + ' 999')
+  el('chart').hidden = stage === 2 || stage === 3
+  el('notes').hidden = stage !== 2
+  el('quiet').hidden = stage !== 3
+  plot(rows,previous)
+
+  let label, title, verdict, finding, reason
+  if(stage === 2){
+    label = t('Wake-up 2 of 3　/　Two notes','第 2 次唤醒　/　关联笔记')
+    title = t('What links a greenhouse and a recording studio?', '温室和录音棚有什么共同点？')
+    verdict = t('Shared phrase　/　Untested','共同短语　/　尚未验证')
+    finding = t('Would a shorter delay reduce overshoot in both?', '缩短反馈延迟，能让两边都更少超标吗？')
+    reason = t('Shorten only the delay in each setup. If either one overshoots as often or more, the analogy fails this test.',
+      '线索仅来自共同用词。分别只缩短反馈延迟。只要一边超标的频率没有下降，这个类比就没通过检验。')
+  }else if(stage === 3){
+    label = t('Wake-up 3 of 3　/　Quiet','第 3 次唤醒　/　保持安静')
+    title = t('Nothing new to report.', '没有新情况。')
+    el('rechecked').textContent = t('Live mean changed from ' + seconds(original) + ' to ' + seconds(live) + '.',
+      '实时草稿平均关单时间从 ' + seconds(original) + ' 变为 ' + seconds(live) + '。')
+    verdict = t('No new entry','本次没有新增记录')
+    finding = t('One recheck. One open question.', '一条复验结果，一个待验证问题。')
+    reason = t('Both are already in memory. With no fresh evidence or new questions, the loop stays quiet.',
+      '两条线索都已记下。这次没有新证据或新问题，无需再打扰你。')
+  }else{
+    title = t('Do live drafts close tickets faster?', '实时草稿能让客服更快关单吗？')
+    finding = result
+    if(stage === 0){
+      label = t('Saved prediction　/　Support desk','已保存的预测　/　客服试点')
+      verdict = t('Prediction failed','原预测未通过')
+      reason = t('The model expected a live draft to save time because the first words appeared sooner. These eight tickets showed the opposite.',
+        '模型猜测实时草稿出字更早，能缩短关单时间。这 8 张工单的结果恰好相反。')
+    }else{
+      label = restored ? t('Original data　/　Recheck','恢复原数据　/　复验')
+        : t('Wake-up 1 of 3　/　Recheck','第 1 次唤醒　/　复验')
+      verdict = held ? t('Verdict flipped　/　Prediction holds','结论反转　/　原预测通过')
+        : t('Verdict reversed again　/　Prediction failed','结论再次反转　/　原预测未通过')
+      const changed = values(rows,'live',2).join(t(', ','、'))
+      reason = t('Only four live close times changed to ' + changed + ' s. The dashed line marks the previous mean of ' + seconds(previous) + '. The prediction stayed the same.',
+        '只有实时组关单时间变成了 ' + changed + ' 秒。虚线标出上次均值 ' + seconds(previous) + '。复查沿用同一个预测。')
+    }
+  }
+  for(const [id,text] of Object.entries({stage:label,title,verdict,finding,reason})){
+    if(el(id).textContent !== text) el(id).textContent = text
+  }
+  const finished = position === 3
+  el('step').disabled = finished
+  el('playText').textContent = timer !== null ? t('Pause','暂停')
+    : finished ? t('Replay','重播') : stage === 0 ? t('Start','开始') : t('Resume','继续')
+  el('playIcon').setAttribute('d',timer === null ? 'M3 1L15 8L3 15Z' : 'M3 2H7V14H3ZM10 2H14V14H10Z')
+}
+function show(next, autoplay=false){
+  clearTimeout(timer)
+  stage = next
+  timer = autoplay && stage < 3 ? setTimeout(() => show(stage+1,true), stage === 0 ? 1800 : 7000) : null
+  render()
+}
+function reveal(){
+  if(matchMedia('(max-width:900px)').matches && el('scene').getBoundingClientRect().bottom > innerHeight){
+    document.querySelector('.actions').scrollIntoView({block:'start'})
+  }
+}
+el('play').onclick = () => {
+  if(timer !== null) show(stage)
+  else {
+    show(stage === 3 || stage === 'restore' ? 0 : stage || 1,true)
+    reveal()
+  }
+}
+el('step').onclick = () => {show(stage+1); reveal()}
+el('replay').onclick = () => {show(0,true); reveal()}
+el('restore').onclick = () => {show('restore'); el('play').focus({preventScroll:true})}
+times.forEach((button,i) => button.onclick = () => show(i))
+el('language').onclick = () => {zh = !zh; displayLanguage(); render()}
+document.addEventListener('visibilitychange', () => {
+  if(document.hidden && timer !== null) show(stage)
+})
+displayLanguage()
+render()
+</script>
+</html>

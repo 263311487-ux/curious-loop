@@ -31,6 +31,21 @@ def parser():
     modes.add_argument("--prompt", action="store_true", help="Show only the model-facing prompt")
     modes.add_argument("--proposal", type=Path, action="append", help="Replay one JSON reply, repeat up to three times")
     modes.add_argument("--ollama", metavar="MODEL", help="Use a trusted local model at 127.0.0.1:11434")
+    pulse = sub.add_parser("pulse", help="Recheck evidence or pick one new question, then stay quiet")
+    pulse.add_argument("--demo", action="store_true", help="Run three accelerated passes on synthetic inputs")
+    pulse.add_argument("--notes", action="append", type=Path, default=[],
+                       help="Repeat up to 12 times. First file pairs with a table, manifest or model")
+    pulse.add_argument("--memory", type=Path, help="Private project notebook (required outside --demo)")
+    pulse.add_argument("--table", type=Path, help="Numeric CSV to revisit saved predictions")
+    pulse.add_argument("--csv", type=Path, help="Grouped success counts for a reversal check")
+    pulse.add_argument("--manifest", type=Path, help="package.json for the first notes file")
+    pulse.add_argument("--checks", type=int, default=1, help="Foreground passes, 1–60 (default 1)")
+    pulse.add_argument("--interval", type=int, default=60, help="Seconds between passes, 5–3600")
+    pulse.add_argument("--explore-every", type=int, default=3, help="Favor unseen topics every N open questions (2–100)")
+    pulse.add_argument("--ollama", metavar="MODEL", help="Ask a trusted local model after local leads run out")
+    pulse.add_argument("--model-budget", type=int, help="Generation cap per invocation, 1–3 (default 1 with --ollama)")
+    pulse.add_argument("--explain", action="store_true", help="Include decisions and quiet passes")
+    pulse.add_argument("--json", action="store_true", help="One JSON object per reported pass")
     run = sub.add_parser("run", help="Investigate named files or follow a saved question")
     run.add_argument("--notes", type=Path, help="Markdown notes or README")
     run.add_argument("--manifest", type=Path, help="Corresponding package.json")
@@ -172,6 +187,18 @@ def main():
             from .lab_export import export
             export(args.html)
             print(f"Offline lab saved to {args.html}")
+            return 0
+        if args.command == "pulse":
+            from .pulse import pulse
+            for event in pulse(args):
+                if args.json:
+                    print(json.dumps(event))
+                else:
+                    if "reason" in event:
+                        print(f"Pass {event['pass']} · {event['action'].upper()} · {event['reason']}")
+                    if event["receipt"]:
+                        show([event["receipt"]])
+                sys.stdout.flush()
             return 0
         if args.command == "interests":
             if not args.memory.is_dir():

@@ -88,6 +88,17 @@ def _parse(text: str) -> tuple[list[str], Counter[str], dict[str, dict[str, Frac
     return columns, counts, totals
 
 
+class Table:
+    """Validated local aggregates shared by multiple checks on one sample."""
+
+    def __init__(self, text: str):
+        self.columns, self.counts, self.totals = _parse(text)
+
+    def schema(self) -> dict:
+        return {"columns": list(self.columns), "groups": sorted(self.counts),
+                "rows": sum(self.counts.values())}
+
+
 def inspect_table(text: str) -> dict:
     """Return metric names in header order, sorted group labels and row count.
 
@@ -97,8 +108,7 @@ def inspect_table(text: str) -> dict:
     Decimal cells may contain up to 30 digits, an optional exponent from -18
     to 18, and at most 18 decimal places after applying the exponent.
     """
-    columns, counts, _ = _parse(text)
-    return {"columns": columns, "groups": sorted(counts), "rows": sum(counts.values())}
+    return Table(text).schema()
 
 
 def _format(value: Fraction) -> str:
@@ -116,7 +126,7 @@ def _format(value: Fraction) -> str:
     return str(value)
 
 
-def check(text: str, test: dict) -> dict:
+def check(text: str | Table, test: dict) -> dict:
     """Check a strict mean comparison against held-out rows.
 
     A failed comparison, including an exact tie, is reported as a
@@ -133,8 +143,9 @@ def check(text: str, test: dict) -> dict:
         raise ValueError("Test groups must be distinct.")
     if relation not in ("gt", "lt"):
         raise ValueError("Test relation must be 'gt' or 'lt'.")
-    columns, counts, totals = _parse(text)
-    if metric not in columns:
+    table = text if isinstance(text, Table) else Table(text)
+    counts, totals = table.counts, table.totals
+    if metric not in table.columns:
         raise ValueError("Test metric must name a numeric column.")
     if left not in counts or right not in counts:
         raise ValueError("Test groups must both appear in the table.")

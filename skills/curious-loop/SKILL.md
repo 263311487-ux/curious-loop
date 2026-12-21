@@ -15,6 +15,10 @@ If the Curious Loop checkout is available, run `python -m curious run --notes PA
 
 If a notebook is in scope, use `python -m curious interests --memory DIR --json` for explicit topic feedback and `run --explain` for the ranking. When the user asks to explore outside familiar interests, use `--surprise` with `run`. For recurring exploration, `run --explore-every N` with memory and the default one-question limit tries an unseen topic every Nth new open question (2–100). Use it in place of `--surprise` when the user wants this pattern. Never manufacture a vote from a model's own prediction or from silence. A preference can choose the question, never the answer.
 
+## Run a bounded check
+
+When a user has authorized an ongoing check and a private notebook, use `python -m curious pulse --notes PATH --memory DIR --json` for a single pass. Name each additional note with another `--notes PATH`. Pair only the first with `--table PATH` to revisit earlier predictions or `--manifest PATH` to compare scripts. A pass reports at most one receipt. Empty output on success means stay quiet. Check the exit status before interpreting silence. Use `--explain` to inspect a quiet decision. Use a finite `--checks N --interval SECONDS` in the foreground only within the user's chosen budget. Never install a schedule implicitly. Leave Ollama off unless the user chose a trusted local model. A scheduled run has no implied approval to call a model.
+
 ## Follow the evidence
 
 1. Anchor the question to a short quote and source location. State a prediction and a result that would overturn it before testing.

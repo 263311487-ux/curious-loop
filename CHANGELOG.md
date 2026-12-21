@@ -1,5 +1,11 @@
 # Curious Loop releases
 
+## 0.7.0
+
+- [Watch three passes](https://263311487-ux.github.io/curious-loop/pulse.html) or run `curious-loop pulse --demo` offline. A saved prediction changes verdict, two notes suggest an analogy and the third pass stays quiet.
+- [Pulse](docs/pulse.md) revisits predictions when the evidence changes, checks the original quotation and preserves the prediction direction. It also connects passages across explicitly named notes. Every reported pass adds at most one entry to a private notebook.
+- Limit foreground checks and optional Ollama generations separately. An empty or repeated proposal leaves a local stop marker so an unchanged context can stay quiet after a restart.
+
 ## 0.6.0
 
 - [Try your own inputs](https://263311487-ux.github.io/curious-loop/lab.html) in the bilingual prediction lab. Paste notes and a numeric CSV, replay the example, ask your own agent or make a prediction yourself.

@@ -1,0 +1,11 @@
+{
+  "question": "Does the live draft reduce the average time until operators see the first text compared with the complete draft?",
+  "line": 2,
+  "quote": "Operators said the live draft felt faster because text appeared right away.",
+  "test": {
+    "metric": "first_text_s",
+    "left": "live",
+    "right": "complete",
+    "relation": "lt"
+  }
+}

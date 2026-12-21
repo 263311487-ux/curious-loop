@@ -17,7 +17,7 @@ h2{font-size:21px;letter-spacing:-.45px;margin:0}.options{display:flex;gap:9px;m
 details{border-top:1px solid #cdcee5;padding:16px 0}footer{flex-wrap:wrap;color:#54516d;padding:16px 0 32px}code{letter-spacing:0;text-transform:none;font-size:14px}html[lang=zh] h1{line-height:1.22;letter-spacing:-.03em}html[lang=zh] em{font-style:normal}
 @media(max-width:850px){main{max-width:590px}article{display:block;padding:10px 0 26px}header{padding:20px 0 25px}section p{max-width:none}h1{max-width:480px}aside{padding:22px 20px}header strong{font-size:18px}header a{display:inline}body{font-size:16px}.legend{font-size:13px}small,aside .cap{font-size:11px}td,th{padding:5px;font-size:13px}#outcome{font-size:15px}}
 .journal{display:inline-flex;align-items:center;font-weight:600;letter-spacing:-.01em;background:#4835cd;color:white;padding:12px 20px;border-radius:25px;text-decoration:none;font-size:15px;margin:6px 0 14px}.journal:hover{background:#201d40}
-.more{font-weight:600;font-size:15px;color:#4835cd;display:inline-block;margin:5px 0 14px}
+.pulse{display:inline-flex;align-items:center;gap:9px;font-weight:650;color:#4935c6;font-size:15px;text-decoration:none;margin-bottom:12px}.pulse:hover{text-decoration:underline}.pulse svg{width:29px;height:18px;flex-shrink:0}.more{font-weight:600;font-size:15px;color:#4835cd;display:inline-block;margin:5px 0 14px}
 .actions{display:flex;flex-wrap:wrap;align-items:center;gap:0 20px}
 details p{margin:12px 0 8px}details code{display:block;white-space:pre-wrap;background:#fff;padding:12px;border-radius:9px;user-select:all;font-size:13px}details button{padding:7px 0;font-weight:600;color:#4835cd}
 .toggle{display:flex;align-items:center;gap:9px;font-size:15px;cursor:pointer;margin:-6px 0 16px}
@@ -43,6 +43,7 @@ aside{min-width:0}article section{min-width:0}.answer b{overflow-wrap:anywhere}
 <a class="more" href="lab.html" data-zh="用自己的数据试试 →">Try your own CSV →</a>
 </div>
 <p class="help" data-zh="复制后直接发给 AI。提示词自带模拟笔记，无需安装。">Paste it into your AI chat. It includes all three sample notes.</p>
+<a class="pulse" href="pulse.html"><svg aria-hidden="true" viewBox="0 0 32 18" fill="none"><path d="M1 10H8L12 2L18 16L22 7L25 10H31" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-zh="看看 AI 一夜间发现了什么 →">See what your AI noticed overnight →</span></a>
 <details id="instructions"><summary data-zh="预览提示词和安装方式">Preview prompt and setup</summary>
 <p id="prompt" style="white-space:pre-line"></p>
 <p data-zh="在项目目录中用 Node.js 安装 Codex 探索指引。只安装指引，不包含 Python 工具。">Run in a Codex project with Node.js. This adds the agent skill only.</p>
@@ -51,7 +52,7 @@ aside{min-width:0}article section{min-width:0}.answer b{overflow-wrap:anywhere}
 <p data-zh="想要自动复算？使用 Python 3.10 或更高版本，运行下面的命令。">For automatic checks, use Python 3.10+ in the checkout.</p>
 <code>git clone https://github.com/263311487-ux/curious-loop.git
 cd curious-loop
-python -m curious demo --case stones --loop</code></details>
+python -m curious pulse --demo</code></details>
 </section>
 <aside>
 <h2 id="preference" data-zh="哪类问题对你有用？">What did you find useful?</h2>

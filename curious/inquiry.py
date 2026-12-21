@@ -2,6 +2,8 @@
 
 import hashlib
 import json
+from pathlib import Path
+from types import SimpleNamespace
 import unicodedata
 
 from . import engine, holdout, interests, ollama
@@ -49,6 +51,15 @@ def parse(raw, lines, numeric):
     return item
 
 
+def visible_topics(lines, schema):
+    """Use only topic names that already occur in the model's allowed input."""
+    allowed = set(interests.topics({"status": "open", "question": "\n".join(lines)}))
+    if schema:
+        for metric in schema["columns"]:
+            allowed.update(interests.topics({"kind": "inquiry", "test": {"metric": metric}}))
+    return allowed
+
+
 def ask(lines, schema, recent, profile=()):
     common = (
         "Choose ONE overlooked question that could change a decision. Use the language of "
@@ -79,10 +90,7 @@ def ask(lines, schema, recent, profile=()):
     if profile:
         # Send only topic names already visible in this prompt. Do not share
         # past excerpts or votes from unrelated projects in the notebook.
-        allowed = set(interests.topics({"status": "open", "question": "\n".join(lines)}))
-        if schema:
-            for metric in schema["columns"]:
-                allowed.update(interests.topics({"kind": "inquiry", "test": {"metric": metric}}))
+        allowed = visible_topics(lines, schema)
         matched = sorted((p for p in profile if p["topic"] in allowed and p["score"]),
                          key=lambda p: -abs(p["score"]))[:8]
         if matched:
@@ -103,6 +111,33 @@ def _key(item, scope):
     return digest([scope, _plain(item["quote"]), _plain(item["prediction"])])
 
 
+class _Sample(holdout.Table):
+    def __init__(self, text):
+        super().__init__(text)
+        self.snapshot = digest(text)
+
+
+def inputs(notes: Path, table: Path | None, *, text=None):
+    """Read and validate one pass. Only lines and schema go into the prompt."""
+    if table and table.samefile(notes):
+        raise ValueError("Keep the notes separate from the held-out table")
+    if text is None:
+        text = engine.read(notes)
+    if not text.strip() or len(text.encode()) > 24_576:
+        raise ValueError("Choose nonempty notes up to 24 KiB")
+    lines = text.splitlines()
+    if len(lines) > 500:
+        raise ValueError("Choose at most 500 lines")
+    if table is None:
+        return lines, None, None
+    raw = engine.read(table)
+    # Editors commonly change LF to CRLF when pasting a complete CSV.
+    if "\n".join(raw.strip().splitlines()) in "\n".join(lines):
+        raise ValueError("Remove the held-out table from the notes")
+    data = _Sample(raw)
+    return lines, data, data.schema()
+
+
 def _receipt(item, args, scope, data, origin, prior, parent):
     quote, line = item["quote"], item["line"]
     anchor = f"{args.notes.name}:{line}"
@@ -115,7 +150,7 @@ def _receipt(item, args, scope, data, origin, prior, parent):
     else:
         test = item["test"]
         result = holdout.check(data, test)
-        base.update(result, test=test, table=args.table.name, snapshot=digest(data),
+        base.update(result, test=test, table=args.table.name, snapshot=data.snapshot,
                     prediction=result["steps"][0]["detail"],
                     next="Repeat on a fresh matched sample. A difference in means cannot establish a cause.")
     key = _key(item, scope)
@@ -137,6 +172,69 @@ def _receipt(item, args, scope, data, origin, prior, parent):
     return base
 
 
+def _locate(lead, name, lines):
+    """Prefer the original citation. Only relocate to an unambiguous line."""
+    source, _, number = lead["source"].rpartition(":")
+    quote = lead["observation"]
+    if source != name or not number.isdecimal() or len(number) > 3:
+        return None
+    if len(quote.strip()) < 4 or len(quote) > 400 or not quote.isprintable():
+        return None
+    line = int(number)
+    if 1 <= line <= len(lines) and quote in lines[line - 1]:
+        return line
+    matches = [i for i, text in enumerate(lines, 1) if quote in text]
+    return matches[0] if len(matches) == 1 else None
+
+
+def revisit(notes: Path, table: Path, leads: list, reviews: list, *, prepared=None) -> list[dict]:
+    """Recheck each active prediction once, ranking changed verdicts first.
+
+    History is in notebook order. Its filenames are labels, never read paths.
+    Invalid inputs fail the pass. A missing citation, group or metric only
+    retires that comparison for this pass.
+    """
+    lines, data, _ = inputs(notes, table) if prepared is None else prepared
+    scope = digest([notes.name, table.name])
+    latest = {lead["thread"]: lead for lead in leads
+              if lead.get("scope") == scope and lead["kind"] == "inquiry"
+              and isinstance(lead.get("thread"), str)}
+    dismissed = {r["parent"] for r in reviews if r.get("outcome") == "dismissed"}
+    args = SimpleNamespace(notes=notes, table=table)
+    flipped, changed = [], []
+    for key, last in latest.items():
+        if (last["id"] in dismissed or last["status"] not in ("measured", "counterexample")
+                or last.get("table") != table.name or last.get("snapshot") == data.snapshot
+                or not isinstance(last.get("snapshot"), str)):
+            continue
+        counts = last.get("counts")
+        if not isinstance(counts, dict) or any(type(counts.get(k)) is not int for k in ("left", "right")):
+            continue
+        line = _locate(last, notes.name, lines)
+        if line is None:
+            continue
+        item = {"question": last["question"], "quote": last["observation"],
+                "line": line, "test": last.get("test")}
+        try:
+            row = _receipt(item, args, scope, data, "Local recheck", latest, None)
+        except ValueError:
+            # The current schema may no longer support this saved test.
+            continue
+        if not row or row["thread"] != key:
+            continue
+        # Mean formatting is exact (finite decimal or ratio). Reordering
+        # rows, changing unused cells or editing CSV whitespace is silent.
+        if row["evidence"] == last["evidence"] and row["counts"] == counts:
+            continue
+        row.update(prior_status=last["status"], prior_counts=counts)
+        if row["counts"] != counts:
+            test = row["test"]
+            row["steps"].append({"label": "Previous row counts", "detail":
+                f"{test['left']} had {counts['left']} rows and {test['right']} had {counts['right']}."})
+        (flipped if row["status"] != last["status"] else changed).append(row)
+    return flipped + changed
+
+
 def investigate(args):
     if not 1 <= args.rounds <= 3 or (args.rounds != 1 and not args.ollama):
         raise ValueError("Only --ollama accepts multiple rounds (1–3)")
@@ -144,18 +242,7 @@ def investigate(args):
         raise ValueError("Replay at most three proposals")
     if args.prompt and args.json:
         raise ValueError("Choose --prompt or --json")
-    if args.table and args.table.samefile(args.notes):
-        raise ValueError("Keep the notes separate from the held-out table")
-    notes = engine.read(args.notes)
-    if not notes.strip() or len(notes.encode()) > 24_576:
-        raise ValueError("Choose nonempty notes up to 24 KiB")
-    lines = notes.splitlines()
-    if len(lines) > 500:
-        raise ValueError("Choose at most 500 lines")
-    data = engine.read(args.table) if args.table else None
-    if data is not None and data.strip() in notes:
-        raise ValueError("Remove the held-out table from the notes")
-    schema = holdout.inspect_table(data) if data is not None else None
+    lines, data, schema = inputs(args.notes, args.table)
     scope = digest([args.notes.name, args.table.name if args.table else None])
     book = engine.Notebook(args.memory) if args.memory and (not args.prompt or args.memory.is_dir()) else None
     leads, reviews = book.load() if book else ([], [])

@@ -1,8 +1,18 @@
 # Curious Loop · 好奇心探索引擎
 
-**让 AI 多问一句，还会自己找证据。** 它可以重拾没做完的实验，偶尔跳出你熟悉的主题，再用没放进提示词的数据检验预测。
+**没人追问时，让 AI 自己找下一步值得查的事。** 数据变了，它会复查旧预测。两份笔记有共同线索，它会提出新问题。没新发现，就保持安静。
 
-[用自己的数据试试](https://263311487-ux.github.io/curious-loop/lab.html?lang=zh) · [在线体验](https://263311487-ux.github.io/curious-loop/?lang=zh) · [English](README.md) · [给 AI 的探索指引](skills/curious-loop/SKILL.md) · [探索日志](https://263311487-ux.github.io/curious-loop/journal.html?lang=zh)
+[看三轮主动探索](https://263311487-ux.github.io/curious-loop/pulse.html?lang=zh) · [用自己的数据试试](https://263311487-ux.github.io/curious-loop/lab.html?lang=zh) · [在线体验](https://263311487-ux.github.io/curious-loop/?lang=zh) · [English](README.md) · [给 AI 的探索指引](skills/curious-loop/SKILL.md) · [探索日志](https://263311487-ux.github.io/curious-loop/journal.html?lang=zh)
+
+在一组模拟客服工单里，实时草稿组平均 **53 秒**关单，完整草稿组 **42 秒**。换一组数据，实时组降到 **34 秒**。第一轮，程序发现同一个预测的检验结果反转了。第二轮，它把录音棚和温室两份笔记里的“反馈延迟”联系起来。第三轮，没有新消息。
+
+```sh
+python -m curious pulse --demo
+```
+
+在仓库里运行上面的命令，或安装后用 `curious-loop pulse --demo`。它会用临时笔记本离线复算。无需安装就能[下载三轮探索的离线演示](https://github.com/263311487-ux/curious-loop/releases/download/v0.7.0/curious-loop-pulse.html)，用浏览器打开即可。也可以[指定自己的文件、限制检查次数或接入本地模型](docs/pulse.md#中文上手)。
+
+### 你会先追问哪一条？
 
 告诉它你在意时延，它会先问视频能不能更早显示第一帧。勾选“这次优先探索陌生主题”，它会从同一份笔记里发现另一个风险。**免费额度能覆盖新增的构建时长吗？**
 
@@ -10,7 +20,7 @@
 
 ## 快速开始
 
-**浏览器体验**　[打开实验台](https://263311487-ux.github.io/curious-loop/lab.html?lang=zh) 或[下载单文件离线版](https://github.com/263311487-ux/curious-loop/releases/download/v0.6.0/curious-loop-lab.html)。可以重放示例、自己做预测，或者让 AI 提问。浏览器内的计算无需安装软件或提供密钥。
+**浏览器体验**　[打开实验台](https://263311487-ux.github.io/curious-loop/lab.html?lang=zh) 或[下载单文件离线版](https://github.com/263311487-ux/curious-loop/releases/download/v0.7.0/curious-loop-lab.html)。可以重放示例、自己做预测，或者让 AI 提问。浏览器内的计算无需安装软件或提供密钥。
 
 1. 写几句背景，粘贴或选择 CSV。表格里要有一列叫 `group`，其他列填数值。也可以直接用模拟工单试。
 2. 预览提示词，确认可以分享再发给 AI。提示词包含笔记全文、列名、组名、总行数和之前的问题摘要，不包含 CSV 的测量值。
@@ -121,6 +131,6 @@ python -m curious run --notes examples/notes.md --memory .curious --checks 3 --i
 
 ## 使用边界
 
-Python 工具只读取指定文件和自己的记忆目录，输入为不超过 1 MiB 的 UTF-8 文件。默认不写入探索记录，不联网，不执行资料中的命令。只有显式指定 `investigate --ollama` 才连接本地模型服务。开启记忆后，引用的原文会保存在本地 JSON，来源按文件名识别，每个项目和同名文件组请用独立私有目录。用 `python -m curious history --memory .curious --json` 查看完整记录和偏好分。导出的日志可能包含私人引文。不要提交真实笔记、对话或记忆文件。
+Python 工具只读取指定文件和自己的记忆目录，输入为不超过 1 MiB 的 UTF-8 文件。默认不写入探索记录，不联网，不执行资料中的命令。只有在 `investigate` 或 `pulse` 中明确指定 `--ollama MODEL` 才连接本地模型服务。`pulse` 使用指定的私有记忆目录，每轮最多新增一条记录。开启记忆后，引用的原文会保存在本地 JSON，来源按文件名识别，每个项目和同名文件组请用独立私有目录。用 `python -m curious history --memory .curious --json` 查看完整记录和偏好分。导出的日志可能包含私人引文。不要提交真实笔记、对话或记忆文件。
 
 运行 `python -m unittest discover -s tests` 可复验。欢迎贡献脱敏的最小样例，并附上一组应该保持沉默的对照。项目采用 [MIT 许可证](LICENSE)。

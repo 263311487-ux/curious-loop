@@ -1,6 +1,9 @@
 """Find one testable analogy in explicitly supplied Markdown notes."""
 
 import re
+from typing import NamedTuple
+
+from . import interests
 
 _HEADING = re.compile(r" {0,3}#{1,6}[ \t]+(.+)")
 _FENCE = re.compile(r" {0,3}(\x60{3,}|~{3,})")
@@ -35,7 +38,7 @@ def _terms(line):
                         yield phrase, start
 
 
-def _passages(lines):
+def _passages(lines, *, document=False):
     fence = None
     section = 0
     title = ""
@@ -52,6 +55,9 @@ def _passages(lines):
         if heading:
             section += 1
             title = heading[1].strip(" #\t")[:80]
+        elif document:
+            if not _SKIP.match(line):
+                yield section, title, number, _NAV.sub(lambda m: " " * len(m[0]), line)
         elif title and not re.match(r"^\s*[-*]\s+\[[ xX]\]", line):
             # Link destinations, badges and inline HTML connect navigation, not ideas.
             clean = re.sub(r"<[^>]*>|https?://\S+|!?\[[^\]]*\]\([^)]*\)", lambda m: " " * len(m[0]), line)
@@ -127,4 +133,148 @@ def _lead(lines, source, entry):
             {"label": f"{source}:{j}", "detail": f"“{second}”"},
             {"label": "Check the analogy", "detail": "Define the term in both contexts. Drop the link if the meanings differ."},
         ],
+    }
+
+
+# Keep link text, reference definitions and task markers out of the comparison.
+_SKIP = re.compile(r"^\s*(?:>\s*)*(?:(?:[-*+]|\d+[.)])\s+)?(?:\[[xX]\]|\[[^\[\]]+\]:)")
+_NAV = re.compile(r"<[^<>]*>|(?:https?://|www\.)\S+|!?\[[^\[\]]*\](?:\([^)]*\)|\[[^\[\]]*\])", re.I)
+_MARKED = re.compile(r"\x60([\w-][\w -]{0,46}[\w-])\x60")
+_TAG = re.compile(r"(?<!\w)[#＃][\w-]+")
+_SENTENCE_END = re.compile(r"(?<=[。！？])|(?<=[.!?])\s+|\Z")
+_START = re.compile(r"(?<![\w-])(?=[\w-])|(?=[\u3400-\u9fff])", re.ASCII)
+_CONTINUES = re.compile(r"[\w-]", re.ASCII)
+
+
+class _Mention(NamedTuple):
+    name: str
+    number: int
+    line: str
+    pos: int
+    signature: str
+    marked: bool
+
+
+def _sentences(text):
+    for _, _, number, line in _passages(text.removeprefix("\ufeff").splitlines(), document=True):
+        if not line.strip():
+            continue
+        plain = _TAG.sub(lambda m: " " * len(m[0]), line)
+        start = 0
+        for end in _SENTENCE_END.finditer(plain):
+            if end.start() > start:
+                yield number, line, start, plain[start:end.start()]
+            start = end.end()
+
+
+def _vocabulary(documents):
+    # Count a marked phrase even in notes that omit its backticks. Group by
+    # first character and width so each position costs at most 47 lookups.
+    vocabulary = {}
+    for name in sorted(documents):
+        if "\x60" not in documents[name]:
+            continue
+        for _, _, _, sentence in _sentences(documents[name]):
+            for match in _MARKED.finditer(sentence):
+                term = match[1].casefold()
+                if term not in _STOP and any(c.isalpha() for c in term):
+                    widths = vocabulary.setdefault(term[0], {})
+                    widths.setdefault(len(term), set()).add(term)
+    return vocabulary
+
+
+def _concepts(sentence, vocabulary):
+    if vocabulary:
+        for match in _START.finditer(sentence):
+            pos = match.start()
+            for size, phrases in vocabulary.get(sentence[pos].casefold(), {}).items():
+                end = pos + size
+                term = sentence[pos:end].casefold()
+                if term in phrases and not (term[-1].isascii() and _CONTINUES.match(sentence, end)):
+                    yield term, pos, pos > 0 and sentence[pos - 1] == "\x60" and sentence.startswith("\x60", end)
+    for term, pos in _terms(sentence):
+        yield term, pos, False
+
+
+def _index_note(index, name, text, vocabulary):
+    for number, line, start, sentence in _sentences(text):
+        signature = re.sub(r"[\W_]+", "", sentence).casefold()
+        for term, pos, marked in _concepts(sentence, vocabulary):
+            if term not in index:
+                if len(index) >= 65_536:
+                    continue
+                index[term] = []
+            hits = index[term]
+            if hits is None:
+                continue
+            if hits and hits[-1].name == name:
+                if not marked or hits[-1].marked:
+                    continue
+                hits.pop()  # Prefer a later explicit mention in the same note.
+            if len(hits) == 2:
+                index[term] = None
+                continue
+            hits.append(_Mention(name, number, line, start + pos, signature, marked))
+
+
+def across(documents: dict[str, str], limit: int = 12) -> list[dict]:
+    """Suggest one untested analogy per pair of explicitly supplied notes.
+
+    Index at most 65,536 concepts, continuing to check their document frequency
+    through the final note. File order and blank lines do not decide ties.
+    """
+    if not isinstance(documents, dict) or not 2 <= len(documents) <= 12:
+        raise ValueError("Choose 2–12 notes.")
+    if type(limit) is not int or limit < 0:
+        raise ValueError("Choose a nonnegative integer limit.")
+    names = set()
+    remaining = 1_048_576
+    for name, text in documents.items():
+        if (not isinstance(name, str) or not name.strip() or not name.isprintable()
+                or name in (".", "..") or re.search(r"[/\\:]", name) or name.casefold() in names):
+            raise ValueError("Choose distinct, printable basenames.")
+        names.add(name.casefold())
+        if not isinstance(text, str) or len(text) > remaining:
+            raise ValueError("Expected Markdown totaling at most 1 MiB.")
+        remaining -= len(text.encode("utf-8"))
+        if remaining < 0:
+            raise ValueError("Expected Markdown totaling at most 1 MiB.")
+
+    vocabulary = _vocabulary(documents)
+    index = {}
+    for name in sorted(documents):
+        _index_note(index, name, documents[name], vocabulary)
+    best = {}
+    for term, hits in index.items():
+        if not hits or len(hits) != 2:
+            continue
+        a, b = hits
+        if a.signature == b.signature:
+            continue
+        pair = (a.name, b.name)
+        score = (a.marked + b.marked, len(term) * (1 if term.isascii() else 2))
+        if pair not in best or score > best[pair][0]:
+            best[pair] = score, term, hits
+    ranked = sorted(best.values(), key=lambda row: row[0], reverse=True)
+    return [_across_lead(term, hits) for _, term, hits in ranked[:limit]]
+
+
+def _across_lead(term, hits):
+    left, right = (hit.name for hit in hits)
+    steps = [{"label": f"{name}:{number}", "detail": f"“{_excerpt(line, pos)}”"}
+             for name, number, line, pos, _, _ in hits]
+    tags = interests.topics({"status": "open", "question": " ".join(s["detail"] for s in steps)})
+    observation = f"Only these two notes share “{term}” in the scanned passages."
+    if tags:
+        observation += " " + " ".join("#" + tag for tag in tags)
+    return {
+        "kind": "connection", "status": "open", "source": steps[0]["label"],
+        "question": f"Does changing “{term}” move outcomes in the same direction in “{left}” and “{right}”?",
+        "observation": observation,
+        "prediction": f"With other inputs fixed, increasing “{term}” will raise both measures or lower both.",
+        "evidence": "The wording overlaps. The predicted effect is untested.",
+        "next": ("Choose a measure for each note and compare low and high settings. "
+                 "Opposite effects or no change challenge the analogy."),
+        "steps": [*steps, {"label": "Check the analogy",
+                           "detail": "Define the term in both contexts. Drop the link if the meanings differ."}],
     }
