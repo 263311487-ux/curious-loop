@@ -3,6 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Curious Loop · What would change your mind?</title>
+<meta name="description" content="Give your AI a question you forgot to ask. Try a synthetic evaluation and inspect the agent’s next question in a live exploration journal.">
 <style>
 *{box-sizing:border-box}body{margin:0;background:#eff0fc;color:#201d40;font:17px/1.52 "Segoe UI",Arial,sans-serif}button,a,input{font:inherit;cursor:pointer}button,a{color:inherit}button{border:none;background:none}a{text-underline-offset:4px}button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #c14427;outline-offset:5px}
 main{width:min(1120px,90%);margin:auto}header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:14px}header{padding:30px 0 36px}header strong{font-size:22px;letter-spacing:-.9px;display:flex;align-items:center;gap:10px}header a,header button,footer{font-size:14px;font-weight:600}header button{border:1px solid #c5c5dc;border-radius:30px;padding:5px 15px}
@@ -14,6 +15,7 @@ p{margin:0 0 18px;color:#54516d}p strong{color:#201d40}section{padding-bottom:8p
 output{font-weight:700;color:#4835cd}#outcome{font-size:16px;color:#201d40;margin:15px 0 0;padding:13px 16px;background:#f3f2ff;border-radius:14px}
 details{border-top:1px solid #cdcee5;padding:16px 0}summary{cursor:pointer;font-size:15px;font-weight:600}table{width:100%;text-align:left;border-collapse:collapse;margin:16px 0;font-size:15px}th,td{padding:8px;border-bottom:1px solid #cdcee5}footer{flex-wrap:wrap;color:#54516d;padding:16px 0 32px}code{letter-spacing:0;text-transform:none;font-size:14px}html[lang=zh] h1{line-height:1.22;letter-spacing:-.03em}html[lang=zh] em{font-style:normal}
 @media(max-width:850px){main{max-width:590px}article{display:block;padding:10px 0 26px}header{padding:20px 0 25px}section p{max-width:none}h1{max-width:480px}aside{padding:22px 20px}header strong{font-size:18px}header a{display:none}body{font-size:16px}.legend{font-size:13px}small,aside .cap{font-size:11px}td,th{padding:5px;font-size:13px}#outcome{font-size:15px}}
+.journal{display:inline-flex;align-items:center;font-weight:600;letter-spacing:-.01em;background:#4835cd;color:white;padding:12px 20px;border-radius:25px;text-decoration:none;font-size:15px;margin:6px 0 14px}.journal:hover{background:#201d40}
 </style>
 <main>
 <header>
@@ -27,6 +29,7 @@ details{border-top:1px solid #cdcee5;padding:16px 0}summary{cursor:pointer;font-
 <p data-zh="<strong>Atlas 总分 83%，Birch 只有 37%。</strong>可拆开看，Birch 在简单题和难题上都领先 10 个百分点。"><strong>Atlas scored 83%. Birch scored 37%.</strong> Yet Birch won on easy tasks and hard tasks, each by ten percentage points.</p>
 <p data-zh="Curious Loop 发现两者拿到的题不同。Atlas 的简单题占 90%，Birch 只有 10%。">Curious Loop spotted a difference in the test sets. Atlas got 90% easy tasks. Birch got just 10%.</p>
 <p data-zh="<strong>如果给它们相同的难度配比呢？</strong><br>拖动滑块，用你关心的比例重新算一次。"><strong>What if both faced the same mix?</strong><br>Move the slider to test your own workload.</p>
+<a class="journal" id="journal" href="journal.html" data-zh="查看 AI 接下来追问了什么 →">See what it investigated next →</a>
 </section>
 <aside>
 <div class="row"><b data-zh="成功率">Success rate</b><span class="cap" data-zh="配比实验">Reweighting test</span></div>
@@ -71,8 +74,10 @@ el('language').onclick=()=>{
  zh=!zh;document.documentElement.lang=zh?'zh':'en'
  for(const [node,en] of texts)node.innerHTML=zh?node.dataset.zh:en
  el('language').textContent=zh?'English':'中文'
+ el('journal').href=zh?'journal.html?lang=zh':'journal.html'
  draw()
 }
 draw()
+if (new URLSearchParams(location.search).get('lang')==='zh') el('language').click()
 </script>
 </html>

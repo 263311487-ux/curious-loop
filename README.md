@@ -2,7 +2,7 @@
 
 **Give your AI agent a question you forgot to ask.** It can revisit an unfinished thought, test a prediction against your data, and bring back a counterexample with the steps to reproduce it.
 
-[简体中文](README.zh-CN.md) · [Agent skill](skills/curious-loop/SKILL.md) · [Try the data](examples/results.csv) · [How it works](#how-it-works)
+[Try the live experiment](https://263311487-ux.github.io/curious-loop/) · [Explore the journal](https://263311487-ux.github.io/curious-loop/journal.html) · [简体中文](README.zh-CN.md) · [Agent skill](skills/curious-loop/SKILL.md) · [Try the data](examples/results.csv) · [How it works](#how-it-works)
 
 > **Atlas won 83% to 37%. Should we ship it?**
 > Curious Loop checked each difficulty level. Birch won both. Give each model the same mix of easy and hard tasks and the ranking flips.
@@ -18,6 +18,17 @@ python -m curious demo
 ```
 
 Open [index.html](index.html) locally to move the difficulty slider. The example is synthetic. Small groups contain only ten trials. Re-test on matched tasks before making a release decision.
+
+## Give it a second turn
+
+Run the same check three times, with five seconds between passes. The first catches the reversal. The second asks whether **any** common difficulty mix could put Atlas ahead. The third stays quiet. Open `journal.html` inside the memory directory to inspect both findings.
+
+```sh
+python -m curious run --csv examples/results.csv --memory .curious/benchmark --checks 3 --interval 5
+python -m curious history --memory .curious/benchmark --html .curious/benchmark/journal.html
+```
+
+Use a fresh directory for this demo. On later runs, a changed comparison links to its earlier result. If a reversal disappears, the journal records that change. If it comes back, it gets a new entry. Supply the same input paths for each recheck.
 
 ## Try it with your agent
 
@@ -60,12 +71,12 @@ python -m curious run --notes examples/garden.md --wander
 python -m curious run --notes examples/notes.md --memory .curious --checks 3 --interval 60 --quiet
 ```
 
-A pass prioritizes measured discrepancies, saved follow-ups, optional connections and ordinary open questions, in that order. Use `--limit 3` to surface up to three per pass. Checks run immediately, then at the given interval, in the foreground. Press Ctrl+C to stop. Multiple passes require memory and emit only new results. With `--json` each nonempty pass emits one JSON array per line. A single JSON pass returns an array even when empty.
+A pass prioritizes changed evidence, saved follow-ups, pending mix checks, new counterexamples and finally open questions. Use `--outcome useful` or `--outcome dismissed` with `record` to raise or lower the priority of similar exploratory questions in this notebook. A dismissal also skips that lead’s next test. A new measurement can still revise it. Use `history --memory .curious --json` to inspect all leads, reviews and preference scores. Use `--limit 3` to surface up to three per pass. Checks run immediately, then at the given interval, in the foreground. Press Ctrl+C to stop. Multiple passes require memory and emit only new results. With `--json` each nonempty pass emits one JSON array per line. A single JSON pass returns an array even when empty.
 
 ### Bounds and privacy
 
 - Supply individual UTF-8 files up to 1 MiB each. The Python tool reads named files and its own memory folder. It never runs commands found in a document, crawls directories for inputs or calls a model. No daemon or schedule is installed.
-- Without `--memory`, results go to stdout. With it, new leads and reviews are saved once each as plain JSON. These can contain source quotes. Use a separate private directory per project. Source labels use basenames. Each saved lead accepts one review. Only new evidence or a new question should bring a lead back.
+- Without `--memory`, results go to stdout. With it, new leads and reviews are saved once each as plain JSON. These can contain source quotes. Use a separate private directory per project and each set of same-named inputs. Sources are keyed by basename. Journal exports include excerpts and should stay private. Each saved lead accepts one review. Only new evidence or a new question should bring a lead back.
 - The CSV check uses integer counts and exact fractions. It requires a unique overall winner and at least two shared groups. It checks for a strict reversal on common support. It does not estimate causality or statistical significance.
 - The docs check covers simple inline commands and labelled shell fences. The question and connection checks are heuristics. Connections use word overlap in nonadjacent headings, not embeddings. The CLI cannot perform arbitrary science. A host agent or human chooses how to test an open lead.
 - [Design notes and examples](docs/method.md) · [MIT license](LICENSE)

@@ -2,7 +2,7 @@
 
 让 AI 主动追一个你可能忘了问的问题。它可以重拾没做完的实验、检查一条看似确定的结论，把反例、证据和下一步疑问带回来。
 
-[English](README.md) · [给 AI 的探索指引](skills/curious-loop/SKILL.md) · [原始数据](examples/results.csv) · [设计说明](docs/method.md)
+[在线体验](https://263311487-ux.github.io/curious-loop/?lang=zh) · [探索日志](https://263311487-ux.github.io/curious-loop/journal.html?lang=zh) · [English](README.md) · [给 AI 的探索指引](skills/curious-loop/SKILL.md) · [原始数据](examples/results.csv) · [设计说明](docs/method.md)
 
 **总成功率 83% 对 37%，该上线 Atlas 吗？** 拆开难度后，Birch 在简单题和难题上都赢了。两个模型拿到的题目比例不同。给双方各一半简单题、一半难题，结果变成 Birch 65%，Atlas 55%。
 
@@ -19,6 +19,17 @@ python -m curious demo
 ```
 
 在本机打开 [index.html](index.html)，点右上角“中文”，自己调节难度。数据为模拟样本，最小分组只有十次试验，真实决策前应使用同一套题复测。
+
+## 让它自己追问一次
+
+```sh
+python -m curious run --csv examples/results.csv --memory .curious/benchmark --checks 3 --interval 5
+python -m curious history --memory .curious/benchmark --html .curious/benchmark/journal.html
+```
+
+第一次发现反转，第二次主动验证有没有一种相同配比能让 Atlas 反超，第三次没有新发现就保持安静。打开生成的 journal.html 可以查看证据和上下级关系。更新数据并再次提供同名文件后，如果反转消失，会留下修正记录。旧现象重现时也会重新报告。
+
+试试 `python -m curious run --notes examples/connections.zh.md --wander --memory .curious/notes`。连续运行会依次追问“反馈延迟”“恢复时间”和笔记里未做的实验。
 
 ## 让 AI 自己挑问题
 
@@ -48,7 +59,7 @@ python -m curious run --notes examples/garden.md --wander
 python -m curious run --notes examples/notes.md --manifest examples/package.json --memory .curious
 ```
 
-在一个新目录里开启记忆，第一次运行会发现命令名不一致，第二次会追问缓存问题，第三次没有新线索。默认每轮一条，使用 `--limit 3` 最多返回三条。优先级依次为已测得的矛盾、上次留下的追问、跨主题联想和普通待查事项。
+在一个新目录里开启记忆，第一次运行会发现命令名不一致，第二次会追问缓存问题，第三次没有新线索。默认每轮一条，使用 `--limit 3` 最多返回三条。优先检查证据变化，再处理人工追问、自动配比实验、新反例和开放问题。复核时可以添加 `--outcome useful` 或 `--outcome dismissed`，提高或降低同类开放问题的优先级。忽略一条发现会取消它的后续试验，证据有变时仍可重新报告。
 
 复核后，把下面的 ID 换成首条发现的编号，写下实际结果和证据。每条发现只接受一次复核，用户或 AI 提交的结论保留为报告，程序不会自动认证。
 
@@ -65,6 +76,6 @@ python -m curious run --notes examples/notes.md --memory .curious --checks 3 --i
 
 ## 使用边界
 
-Python 工具只读取指定文件和自己的记忆目录，输入为不超过 1 MiB 的 UTF-8 文件。默认不写入探索记录，不联网，不执行资料中的命令。开启记忆后，引用的原文会保存在本地 JSON，每个项目请用独立私有目录。不要提交真实笔记、对话或记忆文件。
+Python 工具只读取指定文件和自己的记忆目录，输入为不超过 1 MiB 的 UTF-8 文件。默认不写入探索记录，不联网，不执行资料中的命令。开启记忆后，引用的原文会保存在本地 JSON，来源按文件名识别，每个项目和同名文件组请用独立私有目录。用 `python -m curious history --memory .curious --json` 查看完整记录和偏好分。导出的日志可能包含私人引文。不要提交真实笔记、对话或记忆文件。
 
 运行 `python -m unittest discover -s tests` 可复验。欢迎贡献脱敏的最小样例，并附上一组应该保持沉默的对照。项目采用 [MIT 许可证](LICENSE)。

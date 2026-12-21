@@ -6,7 +6,7 @@ from pathlib import Path
 import sys
 import time
 
-from . import __version__, engine, experiment
+from . import __version__, engine, experiment, planner
 
 
 def parser():
@@ -30,6 +30,11 @@ def parser():
     record.add_argument("--result", required=True)
     record.add_argument("--evidence", required=True)
     record.add_argument("--follow-up")
+    record.add_argument("--outcome", choices=["useful", "dismissed", "unclear"], default="unclear")
+    history = sub.add_parser("history", help="Read a notebook or create an offline journal")
+    history.add_argument("--memory", type=Path, required=True)
+    history.add_argument("--html", type=Path, help="New HTML file to write")
+    history.add_argument("--json", action="store_true", help="Return leads, reviews and preferences")
     for cmd in (demo, run, record):
         cmd.add_argument("--json", action="store_true", help="Print machine-readable JSON")
     return cli
@@ -43,14 +48,9 @@ def run(args):
     if args.wander and not args.notes:
         raise ValueError("--wander needs --notes")
     items = engine.explore(args.notes, args.manifest, args.csv)
-    ranked = [row for row in items if row["status"] == "counterexample"]
     notebook = engine.Notebook(args.memory) if args.memory else None
-    if notebook:
-        ranked.extend(notebook.children())
-    if args.wander:
-        from . import wander
-        ranked.extend(wander.discover(engine.read(args.notes), args.notes.name))
-    ranked.extend(row for row in items if row["status"] == "open")
+    leads, reviews = notebook.load() if notebook else ([], [])
+    ranked = planner.plan(args, items, leads, reviews)
     return engine.select(ranked, args.limit, notebook)
 
 
@@ -58,6 +58,8 @@ def show(items):
     for row in items:
         print(f"[{row['status'].upper()}] {row['question']}")
         print(f"  {row['source']}   /   {row['id']}")
+        if row.get("parent"):
+            print("  From", row["parent"])
         for key in ("observation", "prediction", "evidence", "next"):
             print(f"  {key.capitalize():12} {row[key]}")
         if row.get("prior_evidence"):
@@ -66,9 +68,44 @@ def show(items):
             print(f"    {i}. {step['label']} — {step['detail']}")
 
 
+def history(args):
+    if not args.memory.is_dir():
+        raise ValueError("Choose an existing memory directory")
+    if args.json and args.html:
+        raise ValueError("Choose one of --html or --json")
+    leads, reviews = engine.Notebook(args.memory).load()
+    votes = planner.preference(leads, reviews)
+    if args.html:
+        from . import journal
+        if args.html.suffix.lower() != ".html":
+            raise ValueError("Choose a new .html filename")
+        html = journal.render(leads, reviews)
+        with args.html.open("x", encoding="utf8", newline="\n") as f:
+            f.write(html)
+        print(f"Journal saved to {args.html}")
+    elif args.json:
+        print(json.dumps({"leads": leads, "reviews": reviews, "preferences": votes}))
+    else:
+        print(f"{len(leads)} leads, {len(reviews)} reviews")
+        for row in leads:
+            print(f"{row['id']} [{row['status']}] {row['question']}")
+            if row.get("parent"):
+                print("  From", row["parent"])
+            print(" ", row["evidence"])
+        for review in reviews:
+            print(f"Review for {review['parent']} ({review.get('outcome', 'unclear')})")
+            print(" ", review["result"], "—", review["evidence"])
+    return 0
+
+
 def main():
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(errors="backslashreplace")
     args = parser().parse_args()
     try:
+        if args.command == "history":
+            return history(args)
         if args.command == "demo":
             csv = ("variant,group,successes,trials\nAtlas,Easy,81,90\nAtlas,Hard,2,10\n"
                    "Birch,Easy,10,10\nBirch,Hard,27,90\n")
@@ -93,7 +130,7 @@ def main():
             rows = run(args)
         else:
             review = engine.Notebook(args.memory).record(
-                args.id, args.result, args.evidence, args.follow_up
+                args.id, args.result, args.evidence, args.follow_up, args.outcome
             )
             print(json.dumps(review, ensure_ascii=True) if args.json else f"Review saved for {args.id}.")
             return 0

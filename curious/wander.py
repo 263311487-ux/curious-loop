@@ -52,7 +52,7 @@ def _passages(lines):
         if heading:
             section += 1
             title = heading[1].strip(" #\t")[:80]
-        elif title:
+        elif title and not re.match(r"^\s*[-*]\s+\[[ xX]\]", line):
             # Link destinations, badges and inline HTML connect navigation, not ideas.
             clean = re.sub(r"<[^>]*>|https?://\S+|!?\[[^\]]*\]\([^)]*\)", lambda m: " " * len(m[0]), line)
             yield section, title, number, clean
@@ -64,7 +64,7 @@ def _excerpt(line: str, pos: int) -> str:
     return ("…" if begin else "") + line[begin:end].strip() + ("…" if end < len(line) else "")
 
 
-def discover(text: str, source: str) -> list[dict]:
+def discover(text: str, source: str, limit: int = 1) -> list[dict]:
     """Rank terms shared by two nonadjacent sections, preferring marked terms.
 
     Index the first 65,536 distinct candidates and continue checking them to
@@ -91,7 +91,7 @@ def discover(text: str, source: str) -> list[dict]:
             marked = pos > 0 and line[pos - 1] == "\x60" and line.startswith("\x60", pos + len(word))
             hits.append((section, title, number, pos, marked))
 
-    best = None
+    by_pair = {}
     for word, hits in index.items():
         if not hits or len(hits) != 2:
             continue
@@ -102,15 +102,18 @@ def discover(text: str, source: str) -> list[dict]:
             continue
         strength = len(word) * (2 if not word.isascii() else 1)
         score = (int(marked_a) + int(marked_b), strength, b - a, -i, -j)
-        if best is None or score > best[0]:
-            best = score, word, hits
-    if best is None:
-        return []
+        pair = (title_a.casefold(), title_b.casefold())
+        if pair not in by_pair or score > by_pair[pair][0]:
+            by_pair[pair] = score, word, hits
+    ranked = sorted(by_pair.values(), key=lambda item: item[0], reverse=True)
+    return [_lead(lines, source, entry) for entry in ranked[:limit]]
 
-    _, term, ((_, left, i, x, _), (_, right, j, y, _)) = best
+
+def _lead(lines, source, entry):
+    _, term, ((_, left, i, x, _), (_, right, j, y, _)) = entry
     first = _excerpt(lines[i - 1], x)
     second = _excerpt(lines[j - 1], y)
-    return [{
+    return {
         "kind": "connection",
         "status": "open",
         "source": f"{source}:{i}",
@@ -124,4 +127,4 @@ def discover(text: str, source: str) -> list[dict]:
             {"label": f"{source}:{j}", "detail": f"“{second}”"},
             {"label": "Check the analogy", "detail": "Define the term in both contexts. Drop the link if the meanings differ."},
         ],
-    }]
+    }
