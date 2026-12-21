@@ -202,7 +202,19 @@ _LOGO = """<svg width="38" height="38" viewBox="0 0 44 44" aria-hidden="true">
 <circle cx="22" cy="22" r="4" fill="#c14427"/></svg>"""
 
 
-def render(leads: list[dict], reviews: list[dict]) -> str:
+def _profile(scores):
+    if not scores:
+        return ""
+    rows = "".join(
+        f'<dt>#{_text(item["topic"])}</dt><dd>{item["score"]:+.4f} · '
+        f'{item["useful"]} {_label("useful", "有用")} / {item["dismissed"]} {_label("dismissed", "忽略")}</dd>'
+        for item in scores
+    )
+    return (f'<details><summary>{_label("Topic preferences at export", "导出时的兴趣分数")} '
+            f'({len(scores)})</summary><dl>{rows}</dl></details>')
+
+
+def render(leads: list[dict], reviews: list[dict], scores=()) -> str:
     """Create an offline journal. A filter keeps the entire matching family visible."""
     groups = list(_threads(leads, reviews))
     options = {"": ("All threads", "全部记录"), **_STATUS, "reviewed": ("Reviewed", "已复核")}
@@ -224,7 +236,7 @@ def render(leads: list[dict], reviews: list[dict]) -> str:
 <div aria-live="polite">{_label("Threads", "探索路径")} <b id="count">{len(groups)}</b>　
 {_label("Total leads", "线索总数")} <b>{len(leads)}</b>　
 {_label("Reviews", "复核记录")} <b>{len(reviews)}</b></div>
-<select id="filter" aria-label="Filter threads">{choices}</select></div>
+<select id="filter" aria-label="Filter threads">{choices}</select></div>{_profile(scores)}
 <p class="empty" id="empty"{' hidden' if groups else ''}>{_label("No matching threads.", "暂无符合条件的探索记录。")}</p>
 {''.join(groups)}
 <footer>{_label("Offline snapshot. Check for private quotes before sharing.", "本地快照。分享前请检查引文中是否有私人内容。")}</footer>

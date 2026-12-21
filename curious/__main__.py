@@ -6,7 +6,7 @@ from pathlib import Path
 import sys
 import time
 
-from . import __version__, engine, experiment, planner
+from . import __version__, engine, experiment, interests, planner
 
 
 def parser():
@@ -14,6 +14,10 @@ def parser():
     cli.add_argument("--version", action="version", version=__version__)
     sub = cli.add_subparsers(required=True, dest="command")
     demo = sub.add_parser("demo", help="Try a synthetic evaluation offline")
+    demo.add_argument("--loop", action="store_true", help="Run a two-step experiment and show when it stops")
+    profile = sub.add_parser("interests", help="Inspect topics learned from explicit reviews")
+    profile.add_argument("--memory", type=Path, required=True)
+    profile.add_argument("--json", action="store_true", help="Return the current topic scores")
     inquiry = sub.add_parser("investigate", help="Ask a model for a grounded question and check it")
     inquiry.add_argument("--notes", type=Path, required=True, help="Short Markdown input")
     inquiry.add_argument("--table", type=Path, help="Withheld numeric CSV, with a group column")
@@ -32,6 +36,8 @@ def parser():
     run.add_argument("--memory", type=Path, help="Local folder to remember previous receipts")
     run.add_argument("--checks", type=int, default=1, help="Bounded passes, 1–60. Multiple passes require --memory")
     run.add_argument("--interval", type=int, default=60, help="Seconds between passes, 5–3600")
+    run.add_argument("--surprise", action="store_true", help="Prefer topics never seen in this notebook")
+    run.add_argument("--explain", action="store_true", help="Explain topic ranking for each new question")
     run.add_argument("--quiet", action="store_true", help="Stay silent on no new leads")
     record = sub.add_parser("record", help="Attach a review and optional follow-up once")
     record.add_argument("id", help="ID of a saved receipt")
@@ -60,7 +66,19 @@ def run(args):
     notebook = engine.Notebook(args.memory) if args.memory else None
     leads, reviews = notebook.load() if notebook else ([], [])
     ranked = planner.plan(args, items, leads, reviews)
-    return engine.select(ranked, args.limit, notebook)
+    rows = engine.select(ranked, args.limit, notebook)
+    if args.explain:
+        profile = interests.profile(leads, reviews)
+        votes = planner.preference(leads, reviews)
+        seen = {topic for lead in leads for topic in interests.topics(lead)}
+        for row in rows:
+            if row["status"] == "open" and not row.get("parent"):
+                tags = interests.topics(row)
+                row["ranking"] = {"topics": tags,
+                                  "unseen_boost": bool(args.surprise and tags and seen.isdisjoint(tags)),
+                                  "affinity": interests.affinity(row, profile),
+                                  "kind_votes": votes[row["kind"]]}
+    return rows
 
 
 def show(items):
@@ -69,6 +87,12 @@ def show(items):
         print(f"  {row['source']}   /   {row['id']}")
         if row.get("parent"):
             print("  From", row["parent"])
+        if "ranking" in row:
+            rank = row["ranking"]
+            tags = ", ".join(rank["topics"]) or "(untagged)"
+            if rank["unseen_boost"]:
+                print("  Prioritized because this topic is new to the notebook.")
+            print(f"  Topics: {tags}   /   affinity {rank['affinity']:+.4f}   /   kind votes {rank['kind_votes']:+d}")
         for key in ("observation", "prediction", "evidence", "next"):
             print(f"  {key.capitalize():12} {row[key]}")
         if row.get("origin"):
@@ -87,16 +111,17 @@ def history(args):
         raise ValueError("Choose one of --html or --json")
     leads, reviews = engine.Notebook(args.memory).load()
     votes = planner.preference(leads, reviews)
+    profile = interests.profile(leads, reviews)
     if args.html:
         from . import journal
         if args.html.suffix.lower() != ".html":
             raise ValueError("Choose a new .html filename")
-        html = journal.render(leads, reviews)
+        html = journal.render(leads, reviews, profile)
         with args.html.open("x", encoding="utf8", newline="\n") as f:
             f.write(html)
         print(f"Journal saved to {args.html}")
     elif args.json:
-        print(json.dumps({"leads": leads, "reviews": reviews, "preferences": votes}))
+        print(json.dumps({"leads": leads, "reviews": reviews, "preferences": votes, "interests": profile}))
     else:
         print(f"{len(leads)} leads, {len(reviews)} reviews")
         for row in leads:
@@ -116,6 +141,19 @@ def main():
             stream.reconfigure(errors="backslashreplace")
     args = parser().parse_args()
     try:
+        if args.command == "interests":
+            if not args.memory.is_dir():
+                raise ValueError("Choose an existing memory directory")
+            profile = interests.profile(*engine.Notebook(args.memory).load())
+            if args.json:
+                print(json.dumps(profile))
+            elif profile:
+                for item in profile:
+                    print(f"#{item['topic']}  {item['score']:+.4f}  "
+                          f"({item['useful']} useful, {item['dismissed']} dismissed)  {item['updated']}")
+            else:
+                print("No reviewed topics yet. Mark a tagged question useful or dismissed.")
+            return 0
         if args.command == "history":
             return history(args)
         if args.command == "investigate":
@@ -128,6 +166,14 @@ def main():
             csv = ("variant,group,successes,trials\nAtlas,Easy,81,90\nAtlas,Hard,2,10\n"
                    "Birch,Easy,10,10\nBirch,Hard,27,90\n")
             rows = engine.select(experiment.discover(csv, "synthetic/results.csv"), 1)
+            if args.loop:
+                from . import followup
+                second = followup.investigate(rows[0])
+                rows.extend(engine.select([second], 1))
+                if followup.investigate(rows[-1]) is None and not args.json:
+                    show(rows)
+                    print("STOP · No further mix test. New matched observations are needed.")
+                    return 0
         elif args.command == "run":
             if not 1 <= args.checks <= 60 or not 5 <= args.interval <= 3600:
                 raise ValueError("Use 1–60 checks, with an interval of 5–3600 seconds")

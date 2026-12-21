@@ -3,7 +3,7 @@
 from collections import Counter
 import re
 
-from . import engine, followup, wander
+from . import engine, followup, interests, wander
 
 
 def topic(row):
@@ -116,5 +116,13 @@ def plan(args, candidates, leads, reviews):
         questions.extend(wander.discover(engine.read(args.notes), args.notes.name, limit=32))
     questions.extend(item for item in candidates if item["status"] == "open")
     votes = preference(leads, reviews)
-    questions.sort(key=lambda item: -votes[item["kind"]])
+    profile = interests.profile(leads, reviews)
+    questions.sort(key=lambda item: (-interests.affinity(item, profile), -votes[item["kind"]]))
+    if getattr(args, "surprise", False):
+        # Within open questions, give first place to wholly unseen topics.
+        seen = {name for lead in leads for name in interests.topics(lead)}
+        def is_familiar(item):
+            names = interests.topics(item)
+            return not names or not seen.isdisjoint(names)
+        questions.sort(key=is_familiar)
     return [*changes, *human, *pending, *first, *questions]

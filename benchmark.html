@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Curious Loop · What would change your mind?</title>
+<meta name="description" content="Give your AI a question you forgot to ask. Try a synthetic evaluation and inspect the agent’s next question in a live exploration journal.">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eff0fc;color:#201d40;font:17px/1.52 "Segoe UI",Arial,sans-serif}button,a,input{font:inherit;cursor:pointer}button,a{color:inherit}button{border:none;background:none}a{text-underline-offset:4px}button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #c14427;outline-offset:5px}
+main{width:min(1120px,90%);margin:auto}header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:14px}header{padding:30px 0 36px}header strong{font-size:22px;letter-spacing:-.9px;display:flex;align-items:center;gap:10px}header a,header button,footer{font-size:14px;font-weight:600}header button{border:1px solid #c5c5dc;border-radius:30px;padding:5px 15px}
+article{display:grid;grid-template-columns: .87fr 1.13fr;align-items:center;gap:4.5%;padding:20px 0 46px}
+small,code,.cap{font:600 12px/1.5 Consolas,monospace;letter-spacing:1px;text-transform:uppercase;color:#5142ba}h1{font:700 clamp(42px,4.65vw,68px)/1.035 "Trebuchet MS",Arial,sans-serif;letter-spacing:-.057em;margin:22px 0 25px}h1 em{color:#4835cd;font-family:Georgia,serif;letter-spacing:-.055em}
+p{margin:0 0 18px;color:#54516d}p strong{color:#201d40}section{padding-bottom:8px}section p{max-width:425px}aside{background:white;border-radius:30px;padding:30px 34px 28px;box-shadow:0 18px 50px #3832820e;border:1px solid #e1e1f7}aside .cap{color:#615e7f}aside b{font-size:16px}svg{display:block;width:100%;overflow:visible}svg text{font:600 16px "Segoe UI",Arial,sans-serif}svg .value{font:bold 29px "Trebuchet MS",Arial;letter-spacing:-1px}
+#chart{margin:15px 0 5px}input{display:block;width:100%;accent-color:#4835cd;margin:12px 0;height:24px}
+.legend{font-size:14px;color:#615e7f}.legend button{color:#4835cd;padding:0;text-decoration:underline;text-underline-offset:4px}
+output{font-weight:700;color:#4835cd}#outcome{font-size:16px;color:#201d40;margin:15px 0 0;padding:13px 16px;background:#f3f2ff;border-radius:14px}
+details{border-top:1px solid #cdcee5;padding:16px 0}summary{cursor:pointer;font-size:15px;font-weight:600}table{width:100%;text-align:left;border-collapse:collapse;margin:16px 0;font-size:15px}th,td{padding:8px;border-bottom:1px solid #cdcee5}footer{flex-wrap:wrap;color:#54516d;padding:16px 0 32px}code{letter-spacing:0;text-transform:none;font-size:14px}html[lang=zh] h1{line-height:1.22;letter-spacing:-.03em}html[lang=zh] em{font-style:normal}
+@media(max-width:850px){main{max-width:590px}article{display:block;padding:10px 0 26px}header{padding:20px 0 25px}section p{max-width:none}h1{max-width:480px}aside{padding:22px 20px}header strong{font-size:18px}header a{display:none}body{font-size:16px}.legend{font-size:13px}small,aside .cap{font-size:11px}td,th{padding:5px;font-size:13px}#outcome{font-size:15px}}
+.journal{display:inline-flex;align-items:center;font-weight:600;letter-spacing:-.01em;background:#4835cd;color:white;padding:12px 20px;border-radius:25px;text-decoration:none;font-size:15px;margin:6px 0 14px}.journal:hover{background:#201d40}
+</style>
+<main>
+<header>
+<strong><svg style="width:39px" viewBox="0 0 44 44" aria-hidden="true"><ellipse cx="22" cy="22" rx="11" ry="21" transform="rotate(42 22 22)" fill="none" stroke="#4835cd" stroke-width="3.5"/><ellipse cx="22" cy="22" rx="11" ry="21" transform="rotate(-42 22 22)" fill="none" stroke="#4835cd" stroke-width="3.5"/><circle cx="22" cy="22" r="4" fill="#c14427"/></svg><a style="display:inline;color:inherit;text-decoration:none;font-size:inherit" href="index.html">Curious Loop</a></strong>
+<div class="row"><a href="https://github.com/263311487-ux/curious-loop">GitHub ↗</a><button id="language">中文</button></div>
+</header>
+<article>
+<section>
+<small data-zh="探索实验 01　/　模拟评测数据">Experiment 01　/　Synthetic benchmark</small>
+<h1 data-zh="总分第一，<br>怎么会<em>每组都输？</em>">How did the winner <em>lose every group?</em></h1>
+<p data-zh="<strong>Atlas 总分 83%，Birch 只有 37%。</strong>可拆开看，Birch 在简单题和难题上都领先 10 个百分点。"><strong>Atlas scored 83%. Birch scored 37%.</strong> Yet Birch won on easy tasks and hard tasks, each by ten percentage points.</p>
+<p data-zh="Curious Loop 发现两者拿到的题不同。Atlas 的简单题占 90%，Birch 只有 10%。">Curious Loop spotted a difference in the test sets. Atlas got 90% easy tasks. Birch got just 10%.</p>
+<p data-zh="<strong>如果给它们相同的难度配比呢？</strong><br>拖动滑块，用你关心的比例重新算一次。"><strong>What if both faced the same mix?</strong><br>Move the slider to test your own workload.</p>
+<a class="journal" id="journal" href="journal.html" data-zh="查看 AI 接下来追问了什么 →">See what it investigated next →</a>
+<div><a id="pilot" href="pilot.html" data-zh="试试模型盲测，先预测再揭晓 →">Try a blind prediction with the model →</a></div>
+</section>
+<aside>
+<div class="row"><b data-zh="成功率">Success rate</b><span class="cap" data-zh="配比实验">Reweighting test</span></div>
+<svg id="chart" viewBox="0 0 480 254" role="img" aria-label="Atlas and Birch rankings">
+<g stroke="#e5e4f5" stroke-dasharray="4 5"><path d="M90 23H390 M90 116H390 M90 209H390"/></g>
+<g fill="#615e7f"><text x="90" y="246" text-anchor="middle" data-zh="原始汇总">Original mix</text><text x="390" y="246" text-anchor="middle" data-zh="相同配比">Same mix</text></g>
+<g fill="#c14427"><path id="lineA" stroke="#c14427" stroke-width="5" fill="none"/><circle cx="90" cy="54.62" r="8"/><circle id="dotA" cx="390" r="8"/><text x="75" y="46" text-anchor="end">Atlas</text><text x="75" y="73" text-anchor="end" class="value">83%</text><text id="va" x="406" class="value"></text><text id="la" x="406">Atlas</text></g>
+<g fill="#4835cd"><path id="lineB" stroke="#4835cd" stroke-width="5" fill="none"/><rect x="83" y="133.18" width="14" height="14" rx="2"/><rect id="dotB" x="383" width="14" height="14" rx="2"/><text x="75" y="133" text-anchor="end">Birch</text><text x="75" y="160" text-anchor="end" class="value">37%</text><text id="vb" x="402" class="value"></text><text id="lb" x="402">Birch</text></g>
+</svg>
+<div class="row"><label for="mix" data-zh="两者简单题占比">Easy tasks for both</label><output id="pct" for="mix">50%</output></div>
+<input type="range" min="0" max="100" step="10" value="50" id="mix">
+<div class="row legend"><span data-zh="全是难题">All hard</span><button id="reset" data-zh="恢复均分">Reset to 50%</button><span data-zh="全是简单题">All easy</span></div>
+<p id="outcome" aria-live="polite"></p>
+</aside>
+</article>
+<details><summary data-zh="展开原始数据和计算方法">Inspect the raw counts and calculation</summary>
+<table><thead><tr><th data-zh="模型">Model</th><th data-zh="简单题">Easy</th><th data-zh="难题">Hard</th><th data-zh="汇总">Pooled</th></tr></thead><tbody><tr><td>Atlas</td><td>81 / 90</td><td>2 / 10</td><td>83 / 100</td></tr><tr><td>Birch</td><td>10 / 10</td><td>27 / 90</td><td>37 / 100</td></tr></tbody></table>
+<p data-zh="按相同的简单题占比 p 计算，Atlas 的成功率为 20% + 70% × p，Birch 为 30% + 70% × p。这是辛普森悖论的例子。部分分组只有十次试验，发布前应以相同题目复测。">With easy share p, Atlas scores 20% + 70% × p and Birch scores 30% + 70% × p. This is Simpson’s paradox. Some groups have only ten trials. Re-test on matched tasks before choosing a model.</p>
+</details>
+<footer><span data-zh="在本地复现">Reproduce locally</span> <code>python -m curious demo</code><a href="https://github.com/263311487-ux/curious-loop" data-zh="获取源码 ↗">Get the source ↗</a></footer>
+</main>
+<script>
+const el=id=>document.getElementById(id), mix=el('mix')
+let zh=false
+function draw(){
+ const x=Number(mix.value),a=20+x*.7,b=a+10,ya=209-a*1.86,yb=209-b*1.86
+ el('pct').textContent=x+'%'
+ el('lineA').setAttribute('d','M90 54.62 L390 '+ya)
+ el('lineB').setAttribute('d','M90 140.18 L390 '+yb)
+ el('dotA').setAttribute('cy',ya)
+ el('dotB').setAttribute('y',yb-7)
+ for(const [id,y] of [['va',Math.min(ya+28,199)],['la',Math.min(ya+46,217)],['vb',Math.max(yb-4,42)],['lb',Math.max(yb-32,14)]])el(id).setAttribute('y',y)
+ el('va').textContent=a+'%'
+ el('vb').textContent=b+'%'
+ el('outcome').textContent=zh?'Birch 以 '+b+'% 对 '+a+'% 领先。任何相同配比下，差距都是 10 个百分点。':'Birch wins '+b+'% to '+a+'%. The gap stays at 10 points for every shared mix.'
+ el('chart').setAttribute('aria-label',el('outcome').textContent)
+}
+mix.oninput=draw
+el('reset').onclick=()=>{mix.value=50;draw()}
+const texts=Array.from(document.querySelectorAll('[data-zh]')).map(node=>[node,node.innerHTML])
+el('language').onclick=()=>{
+ zh=!zh;document.documentElement.lang=zh?'zh':'en'
+ for(const [node,en] of texts)node.innerHTML=zh?node.dataset.zh:en
+ el('language').textContent=zh?'English':'中文'
+ el('pilot').href=zh?'pilot.html?lang=zh':'pilot.html'
+ el('journal').href=zh?'journal.html?lang=zh':'journal.html'
+ draw()
+}
+draw()
+if (new URLSearchParams(location.search).get('lang')==='zh') el('language').click()
+</script>
+</html>

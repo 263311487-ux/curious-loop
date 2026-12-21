@@ -6,7 +6,7 @@
 python -m curious investigate --notes examples/pilot.md --table examples/pilot.csv --prompt
 ```
 
-Give only the printed prompt to an agent. It contains numbered notes, group and column names, a total row count, and up to six earlier question summaries from the same notebook and input basenames. It omits numeric cells, computed means and per-group counts. The notes, names and previous answers can still give away outcomes. Use new evaluation data and a separate model context for a blind test.
+Give only the printed prompt to an agent. It contains numbered notes, group and column names, a total row count, and up to six earlier question summaries from the same notebook and input basenames. It also includes up to eight nonzero preference scores for tags or metrics already present in this input. It omits numeric cells, computed means and per-group counts. The notes, names and previous answers can still give away outcomes. Use new evaluation data and a separate model context for a blind test.
 
 Save one JSON reply in a new file, then use it in place of the supplied example below. A model can opt out by returning `{}`. The command does not execute suggested code, read paths from the reply or accept a model's proposed verdict.
 

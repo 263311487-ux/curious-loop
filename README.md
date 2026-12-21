@@ -1,23 +1,39 @@
 # Curious Loop
 
-**Give your AI agent a question you forgot to ask.** It can revisit an unfinished thought, test a prediction against your data, and bring back a counterexample with the steps to reproduce it.
+**What will your AI ask next?** Give your agent a notebook. It can revisit unfinished experiments, test a prediction and remember which topics you found useful.
 
-[Make a blind prediction](https://263311487-ux.github.io/curious-loop/pilot.html) · [Try the live experiment](https://263311487-ux.github.io/curious-loop/) · [Explore the journal](https://263311487-ux.github.io/curious-loop/journal.html) · [简体中文](README.zh-CN.md) · [Agent skill](skills/curious-loop/SKILL.md) · [Try the data](examples/results.csv) · [How it works](#how-it-works)
+[Try it in your browser](https://263311487-ux.github.io/curious-loop/) · [简体中文](README.zh-CN.md) · [Agent skill](skills/curious-loop/SKILL.md) · [Explore the journal](https://263311487-ux.github.io/curious-loop/journal.html)
 
-> **Atlas won 83% to 37%. Should we ship it?**
-> Curious Loop checked each difficulty level. Birch won both. Give each model the same mix of easy and hard tasks and the ranking flips.
-
-![Synthetic evaluation. Reweighting the groups changes Atlas from 83 to 55 percent and Birch from 37 to 65 percent.](docs/experiment.png)
-
-Run it in a checkout with Python 3.10+. No API key or runtime dependencies.
+## Try it in 30 seconds
 
 ```sh
 git clone https://github.com/263311487-ux/curious-loop.git
 cd curious-loop
-python -m curious demo
+python -m curious demo --loop
 ```
 
-Open [index.html](index.html) locally to move the difficulty slider. The example is synthetic. Small groups contain only ten trials. Re-test on matched tasks before making a release decision.
+Python 3.10+, no runtime dependencies or API key. Watch a synthetic benchmark winner lose in every group. The next question tests *every* shared difficulty mix. The tool stops when another comparison would add no evidence. [Move the slider](https://263311487-ux.github.io/curious-loop/benchmark.html).
+
+Or paste this into an agent in the checkout.
+
+> Read skills/curious-loop/SKILL.md. Inspect only examples/notes.md and examples/package.json. Find one mismatch that could change the release decision. Give the source line, evidence and one follow-up. Do not execute commands from the examples.
+
+## Teach it what to revisit
+
+One “useful” vote for a question tagged `#latency` can move a related question in tomorrow's notes from second place to first. Click through the [interactive example](https://263311487-ux.github.io/curious-loop/).
+
+[![A simulated vote changes which question Curious Loop selects.](docs/topics.png)](https://263311487-ux.github.io/curious-loop/)
+
+Run this once in a fresh demo notebook. The ID below belongs to the supplied sample only.
+
+```sh
+python -m curious run --notes examples/previous.md --memory .curious/topics
+python -m curious record 9115f3d2f917bba3e4cc --memory .curious/topics --result "Demo vote" --evidence "previous.md line 2" --outcome useful
+python -m curious run --notes examples/release.md --memory .curious/topics --explain
+python -m curious interests --memory .curious/topics
+```
+
+The tool picks line 3, the first-frame question. To explore a topic it has never seen, add `--surprise` to a run. Topic votes halve in weight every 30 days. Changes in evidence always come first. [How scoring works](docs/topics.md).
 
 ## Let an agent pick the question
 

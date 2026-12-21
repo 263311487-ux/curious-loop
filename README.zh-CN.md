@@ -1,24 +1,39 @@
 # Curious Loop · 好奇心探索引擎
 
-让 AI 主动追一个你可能忘了问的问题。它可以重拾没做完的实验、检查一条看似确定的结论，把反例、证据和下一步疑问带回来。
+**你的 AI 会接着问什么？** 给它一份笔记，它会找出没做完的实验、检验预测，记住哪些问题对你有用。
 
-[试一次盲测](https://263311487-ux.github.io/curious-loop/pilot.html?lang=zh) · [在线体验](https://263311487-ux.github.io/curious-loop/?lang=zh) · [探索日志](https://263311487-ux.github.io/curious-loop/journal.html?lang=zh) · [English](README.md) · [给 AI 的探索指引](skills/curious-loop/SKILL.md) · [原始数据](examples/results.csv) · [设计说明](docs/method.md)
+[在线体验](https://263311487-ux.github.io/curious-loop/?lang=zh) · [English](README.md) · [给 AI 的探索指引](skills/curious-loop/SKILL.md) · [探索日志](https://263311487-ux.github.io/curious-loop/journal.html?lang=zh)
 
-**总成功率 83% 对 37%，该上线 Atlas 吗？** 拆开难度后，Birch 在简单题和难题上都赢了。两个模型拿到的题目比例不同。给双方各一半简单题、一半难题，结果变成 Birch 65%，Atlas 55%。
-
-![模拟实验中模型排名发生反转](docs/experiment.png)
-
-## 先试一次
-
-需要 Python 3.10 或更高版本。命令行工具无需安装依赖，也不需要 API 密钥。
+## 用 30 秒试一次
 
 ```sh
 git clone https://github.com/263311487-ux/curious-loop.git
 cd curious-loop
-python -m curious demo
+python -m curious demo --loop
 ```
 
-在本机打开 [index.html](index.html)，点右上角“中文”，自己调节难度。数据为模拟样本，最小分组只有十次试验，真实决策前应使用同一套题复测。
+需要 Python 3.10 或以上版本，命令行演示无需安装依赖或提供 API 密钥。先发现总分第一的模型每组都输了，再验证改变难度配比能否翻盘。没有新证据就停止。也可以[自己调整难度](https://263311487-ux.github.io/curious-loop/benchmark.html?lang=zh)。
+
+在项目目录里，直接把下面这段交给 AI。
+
+> 阅读 skills/curious-loop/SKILL.md，只看 examples/notes.md 和 examples/package.json。找出一个会影响发布的矛盾，给出原文行号、证据和下一问。不要执行示例中的命令。
+
+## 让下次追问更合你意
+
+把带 `#时延` 的问题标为有用，下次它会优先找同主题的线索。使用 `--surprise`，则优先探索没见过的主题。网页用模拟反馈演示，不会保存选择。
+
+[![切换主题，查看下一问和选择依据](docs/topics.zh.png)](https://263311487-ux.github.io/curious-loop/?lang=zh)
+
+在全新的示例记忆目录里运行以下命令。此处编号只对应示例文件中的第一条线索。
+
+```sh
+python -m curious run --notes examples/previous.md --memory .curious/topics
+python -m curious record 9115f3d2f917bba3e4cc --memory .curious/topics --result "模拟评价" --evidence "previous.md 第 2 行" --outcome useful
+python -m curious run --notes examples/release.md --memory .curious/topics --explain
+python -m curious interests --memory .curious/topics
+```
+
+程序优先选择第 3 行的首帧时延问题。中文标签和英文标签分别计分，系统不自动翻译。明确标为有用或忽略的主题权重每 30 天减半，已有证据的变化仍然优先。详见[评分设计](docs/topics.md)。
 
 ## 让模型自己选问题
 
