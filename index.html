@@ -43,7 +43,7 @@ aside{min-width:0}article section{min-width:0}.answer b{overflow-wrap:anywhere}
 <a class="more" href="lab.html" data-zh="用自己的数据试试 →">Try your own CSV →</a>
 </div>
 <p class="help" data-zh="复制后直接发给 AI。提示词自带模拟笔记，无需安装。">Paste it into your AI chat. It includes all three sample notes.</p>
-<a class="pulse" href="connect.html"><svg aria-hidden="true" viewBox="0 0 32 18" fill="none"><path d="M1 10H8L12 2L18 16L22 7L25 10H31" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-zh="用自己的两段笔记找联系 →">Find a link between your notes →</span></a>
+<a class="pulse" href="bridge.html"><svg aria-hidden="true" viewBox="0 0 32 18" fill="none"><path d="M1 10H8L12 2L18 16L22 7L25 10H31" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-zh="面包店和相册应用，能用同一招吗？ →">Test an analogy about bread and photos →</span></a>
 <details id="instructions"><summary data-zh="预览提示词和安装方式">Preview prompt and setup</summary>
 <p id="prompt" style="white-space:pre-line"></p>
 <p data-zh="在项目目录中用 Node.js 安装 Codex 探索指引。只安装指引，不包含 Python 工具。">Run in a Codex project with Node.js. This adds the agent skill only.</p>
@@ -52,6 +52,7 @@ aside{min-width:0}article section{min-width:0}.answer b{overflow-wrap:anywhere}
 <p data-zh="想要自动复算？使用 Python 3.10 或更高版本，运行下面的命令。">For automatic checks, use Python 3.10+ in the checkout.</p>
 <code>git clone https://github.com/263311487-ux/curious-loop.git
 cd curious-loop
+python -m curious bridge --demo
 python -m curious pulse --demo
 python -m curious connect --html notes.html</code></details>
 </section>
@@ -69,7 +70,7 @@ python -m curious connect --html notes.html</code></details>
 <div class="answer" aria-live="polite"><div class="row"><span class="cap" data-zh="优先追问">Next question</span><code id="source"></code></div><b id="next"></b><p id="why"></p></div>
 </aside>
 </article>
-<footer><div><a href="pulse.html" data-zh="看三轮主动探索 →">Watch three check-ins →</a><a href="stones.html" data-zh="复算公开数据 →">Explore real data →</a><a href="pilot.html" data-zh="试一次模型盲测 →">Try a blind prediction →</a><a href="benchmark.html" data-zh="寻找排名反转 →">Test a ranking →</a><a href="journal.html" data-zh="看探索记录 →">Inspect the journal →</a></div><span data-zh="模拟反馈演示 · 选择仅在当前页生效">Simulated feedback · Choices stay on this page</span></footer>
+<footer><div><a href="connect.html" data-zh="比较两份笔记 →">Compare notes →</a><a href="pulse.html" data-zh="看三轮主动探索 →">Watch three check-ins →</a><a href="stones.html" data-zh="复算公开数据 →">Explore real data →</a><a href="pilot.html" data-zh="试一次模型盲测 →">Try a blind prediction →</a><a href="benchmark.html" data-zh="寻找排名反转 →">Test a ranking →</a><a href="journal.html" data-zh="看探索记录 →">Inspect the journal →</a></div><span data-zh="模拟反馈演示 · 选择仅在当前页生效">Simulated feedback · Choices stay on this page</span></footer>
 </main>
 <script>
 const el=id=>document.getElementById(id)

@@ -1,0 +1,26 @@
+{
+  "zh": {
+    "a": {
+      "notes": "面包店等一整盘面包烤好，才把面包摆上柜台。\n开门时，已有少量面包可以售卖，顾客却还在排队。\n",
+      "csv": "group,wait_min\nhalf_tray,3\nfull_tray,6\nhalf_tray,5\nfull_tray,7\nhalf_tray,4\nfull_tray,8\nhalf_tray,4\nfull_tray,7\n"
+    },
+    "b": {
+      "notes": "相册应用等所有图片上传完，才显示第一张预览图。\n封面照片早已可用，编辑却只能盯着加载图标。\n",
+      "csv": "group,preview_s\ncover_first,4\nall_images,2\ncover_first,5\nall_images,3\ncover_first,5\nall_images,4\ncover_first,6\nall_images,3\n"
+    },
+    "proposal": "{\n  \"mechanism\": \"等整批完成后才交付，会推迟用户拿到第一份可用成果的时间。\",\n  \"question\": \"提前交付一部分，能让两边的等待时间都缩短吗？\",\n  \"a\": {\n    \"line\": 1,\n    \"quote\": \"面包店等一整盘面包烤好，才把面包摆上柜台。\",\n    \"test\": {\n      \"metric\": \"wait_min\",\n      \"left\": \"half_tray\",\n      \"right\": \"full_tray\",\n      \"relation\": \"lt\"\n    }\n  },\n  \"b\": {\n    \"line\": 1,\n    \"quote\": \"相册应用等所有图片上传完，才显示第一张预览图。\",\n    \"test\": {\n      \"metric\": \"preview_s\",\n      \"left\": \"cover_first\",\n      \"right\": \"all_images\",\n      \"relation\": \"lt\"\n    }\n  },\n  \"falsifier\": \"半盘就上架缩短了顾客平均等待时间，但先传封面反而让第一张预览图出现得更晚。\"\n}\n",
+    "alternative": "group,preview_s\ncover_first,1\nall_images,2\ncover_first,2\nall_images,3\ncover_first,2\nall_images,4\ncover_first,3\nall_images,3\n"
+  },
+  "en": {
+    "a": {
+      "notes": "The bakery waits for a full tray before putting the rolls on the counter.\nAt opening time customers queue even though a few rolls are ready.\n",
+      "csv": "group,wait_min\nhalf_tray,3\nfull_tray,6\nhalf_tray,5\nfull_tray,7\nhalf_tray,4\nfull_tray,8\nhalf_tray,4\nfull_tray,7\n"
+    },
+    "b": {
+      "notes": "The photo app uploads every image before revealing the first preview.\nEditors sit watching the spinner even when the cover shot is already available.\n",
+      "csv": "group,preview_s\ncover_first,4\nall_images,2\ncover_first,5\nall_images,3\ncover_first,5\nall_images,4\ncover_first,6\nall_images,3\n"
+    },
+    "proposal": "{\n  \"mechanism\": \"Waiting for a complete batch delays access to the first usable item.\",\n  \"question\": \"Does releasing a smaller batch reduce the time to first access in both settings?\",\n  \"a\": {\n    \"line\": 1,\n    \"quote\": \"The bakery waits for a full tray before putting the rolls on the counter.\",\n    \"test\": {\n      \"metric\": \"wait_min\",\n      \"left\": \"half_tray\",\n      \"right\": \"full_tray\",\n      \"relation\": \"lt\"\n    }\n  },\n  \"b\": {\n    \"line\": 1,\n    \"quote\": \"The photo app uploads every image before revealing the first preview.\",\n    \"test\": {\n      \"metric\": \"preview_s\",\n      \"left\": \"cover_first\",\n      \"right\": \"all_images\",\n      \"relation\": \"lt\"\n    }\n  },\n  \"falsifier\": \"Half trays reduce mean customer wait, but uploading the cover first increases mean time to the first preview.\"\n}\n",
+    "alternative": "group,preview_s\ncover_first,1\nall_images,2\ncover_first,2\nall_images,3\ncover_first,2\nall_images,4\ncover_first,3\nall_images,3\n"
+  }
+}

@@ -1,24 +1,33 @@
 # Curious Loop
 
-**Give your AI a question to pursue while you're away.** It can revisit a prediction when the evidence changes, connect two notes you never thought to compare, and stay quiet when it has nothing new.
+**Give your AI a question to chase.** Your agent spots a connection, predicts what should happen and names a way it could be wrong. Curious Loop checks the evidence locally and revisits the prediction when the data changes.
 
-[Compare your notes](https://263311487-ux.github.io/curious-loop/connect.html) · [Watch three check-ins](https://263311487-ux.github.io/curious-loop/pulse.html) · [Test your own CSV](https://263311487-ux.github.io/curious-loop/lab.html) · [简体中文](README.zh-CN.md) · [Agent skill](skills/curious-loop/SKILL.md) · [Exploration journal](https://263311487-ux.github.io/curious-loop/journal.html)
+[Try the interactive example](https://263311487-ux.github.io/curious-loop/bridge.html) · [Get the offline version](https://github.com/263311487-ux/curious-loop/releases/download/v0.9.0/curious-loop-bridge.html) · [Agent skill](skills/curious-loop/SKILL.md) · [简体中文](README.zh-CN.md)
 
-**What do a bakery and a print shop have in common?** Both could cut their batch size. Would that shorten the wait for the first loaf and the first print? [Paste two notes](https://263311487-ux.github.io/curious-loop/connect.html) or [open the offline version](https://github.com/263311487-ux/curious-loop/releases/download/v0.8.0/curious-loop-connect.html). Switch on weak matches to see what the filter held back. [How often it missed a useful connection](docs/connect.md#what-we-measured).
+### What can a photo app learn from a bakery?
+
+An agent read two notes and predicted that releasing part of a batch early would shorten both waits. It hadn't seen the measurements. In these synthetic samples, half trays helped. Uploading the cover first took **longer**.
+
+[![Two synthetic tests. Bread takes 4 vs 7 minutes. Photos take 5 vs 3 seconds. The second prediction fails.](docs/bridge.en.png)](https://263311487-ux.github.io/curious-loop/bridge.html)
+
+[Change just the photo data](https://263311487-ux.github.io/curious-loop/bridge.html) and watch the verdict flip. The demo replays a [saved reply](examples/batch.proposal.json). Your browser checks both quotes and computes each mean without sending any data to a model.
 
 ```sh
-python -m curious connect examples/studio.md examples/greenhouse.md
+python -m curious bridge --demo
+python -m curious bridge --demo --alternate
 ```
+
+Run these in the checkout with Python 3.10+. [Try your own agent and tables](docs/bridge.md) or [start with just two notes](https://263311487-ux.github.io/curious-loop/connect.html). The notes-only tool screens for shared wording and can [miss useful connections](docs/connect.md#what-we-measured).
 
 ### What happens on its own?
 
-In a synthetic support pilot, live drafts took **53 seconds** per ticket vs **42** for complete drafts. A new sample puts live drafts at **34**. Curious Loop repeats the original prediction, reports the reversal, then spots a question about feedback delay in a recording studio and a greenhouse. On the third pass it stays quiet.
+[Watch three check-ins](https://263311487-ux.github.io/curious-loop/pulse.html). In a synthetic support pilot, live drafts took **53 seconds** per ticket vs **42** for complete drafts. A new sample puts live drafts at **34**. Curious Loop repeats the original prediction, reports the reversal, then spots a question about feedback delay in a recording studio and a greenhouse. On the third pass it stays quiet.
 
 ```sh
 python -m curious pulse --demo
 ```
 
-Run this in the checkout or use `curious-loop pulse --demo` after installation. The command runs the checks offline in a temporary notebook. You can also [download the interactive replay](https://github.com/263311487-ux/curious-loop/releases/download/v0.8.0/curious-loop-pulse.html) and open it in a browser. [Bring your own notes, set a budget or add a local model](docs/pulse.md).
+Run this in the checkout or use `curious-loop pulse --demo` after installation. The command runs the checks offline in a temporary notebook. You can also [download the interactive replay](https://github.com/263311487-ux/curious-loop/releases/download/v0.9.0/curious-loop-pulse.html) and open it in a browser. [Bring your own notes, set a budget or add a local model](docs/pulse.md).
 
 ### Which question would you pick?
 
@@ -28,7 +37,7 @@ Tell it that latency matters. It asks whether a video could show its first frame
 
 ## Quick start
 
-**In a browser** · [Open the prediction lab](https://263311487-ux.github.io/curious-loop/lab.html) or [download a single HTML file](https://github.com/263311487-ux/curious-loop/releases/download/v0.8.0/curious-loop-lab.html). Replay a saved prediction, make your own or ask an AI. No install or API key needed for local checks.
+**In a browser** · [Open the prediction lab](https://263311487-ux.github.io/curious-loop/lab.html) or [download a single HTML file](https://github.com/263311487-ux/curious-loop/releases/download/v0.9.0/curious-loop-lab.html). Replay a saved prediction, make your own or ask an AI. No install or API key needed for local checks.
 
 1. Write a few notes and paste a CSV with a `group` column and numeric metrics. Or try the included synthetic tickets.
 2. Preview the prompt. It contains your notes, labels, row count and earlier question summaries, without the CSV measurements. Only paste it into a chat you trust.
@@ -128,6 +137,7 @@ A follow-up links to its parent. A review is a claim supplied by you or your age
 | [Markdown](examples/notes.md) + [package.json](examples/package.json) | Is a literal npm script name absent? | Line reference, exact mismatch and possible alternative |
 | Markdown notes | Loose ends like unchecked boxes, TODO, untested, 待验证, 尚未实测 | Open question and a proposed control |
 | [Two notes](docs/connect.md) | Is the same phrase marked or near a change or measurement in both? | Two excerpts and a question, or the reason for silence |
+| [Two notes and two CSVs](docs/bridge.md) | Does each prediction hold when tested separately? | Both quotes, sample sizes and exact means, with a verdict for each side |
 | [Distant sections](examples/garden.md) | Does a rare shared term point to a useful analogy? | Two passages and a test that could break the analogy |
 
 ```sh
@@ -136,14 +146,14 @@ python -m curious run --notes examples/garden.md --wander
 python -m curious run --notes examples/notes.md --memory .curious --checks 3 --interval 60 --quiet
 ```
 
-A pass prioritizes changed evidence, saved follow-ups, pending mix checks, new counterexamples and finally open questions. Use `--outcome useful` or `--outcome dismissed` with `record` to raise or lower the priority of similar exploratory questions in this notebook. A dismissal also skips that lead’s next test. A new measurement can still revise it. Use `history --memory .curious --json` to inspect all leads, reviews and preference scores. Use `--limit 3` to surface up to three per pass. Checks run immediately, then at the given interval, in the foreground. Press Ctrl+C to stop. Multiple passes require memory and emit only new results. With `--json` each nonempty pass emits one JSON array per line. A single `run --json` returns an array even when empty. `pulse --json` emits one object per report and stays silent on an empty pass unless you add `--explain`.
+A pass prioritizes changed evidence, saved follow-ups, pending mix checks, new counterexamples and finally open questions. Use `--outcome useful` or `--outcome dismissed` with `record` to raise or lower the priority of similar exploratory questions in this notebook. A dismissal also skips that lead’s next test. A fresh reversal can still revise a grouped comparison. Dismissed bridge predictions stop being revisited. Use `history --memory .curious --json` to inspect all leads, reviews and preference scores. Use `--limit 3` to surface up to three per pass. Checks run immediately, then at the given interval, in the foreground. Press Ctrl+C to stop. Multiple passes require memory and emit only new results. With `--json` each nonempty pass emits one JSON array per line. A single `run --json` returns an array even when empty. `pulse --json` emits one object per report and stays silent on an empty pass unless you add `--explain`.
 
 ### Bounds and privacy
 
-- Supply individual UTF-8 files up to 1 MiB each. The Python tool reads named files and its own memory folder. Only an explicit `--ollama MODEL` with `investigate` or `pulse` sends the selected notes and prompt to a local model server. The CLI never executes instructions found in documents or discovers inputs by crawling directories. No daemon or schedule is installed.
-- Without `--memory`, results go to stdout. With it, new leads and reviews are saved once each as plain JSON. These can contain source quotes. Use a separate private directory per project and each set of same-named inputs. Sources are keyed by basename. Journal exports include excerpts and should stay private. Each saved lead accepts one review. Only new evidence or a new question should bring a lead back.
+- Supply individual UTF-8 files up to 1 MiB each. The Python tool reads named files and its own memory folder. Only an explicit `--ollama MODEL` with `bridge`, `investigate` or `pulse` sends the selected notes and prompt to a local model server. The CLI never executes instructions found in documents or discovers inputs by crawling directories. No daemon or schedule is installed.
+- Without `--memory`, results go to stdout. With it, new leads and reviews are saved once each as plain JSON. These can contain source quotes. Use a separate private directory per project and each set of same-named inputs. Bridge pairs use a digest of resolved paths. Other checks use basenames. Journal exports include excerpts and should stay private. Each saved lead accepts one review. Only new evidence or a new question should bring a lead back.
 - The CSV check uses integer counts and exact fractions. It requires a unique overall winner and at least two shared groups. It checks for a strict reversal on common support. It does not estimate causality or statistical significance.
-- The docs check covers simple inline commands and labelled shell fences. The question and connection checks are heuristics. Connections use word overlap across notes or nonadjacent sections. The CLI cannot perform arbitrary science. A host agent or human chooses how to test an open lead.
+- The docs check covers simple inline commands and labelled shell fences. The notes-only question and connection checks are heuristics. They use keywords or word overlap across notes or nonadjacent sections. The CLI cannot perform arbitrary science. A host agent or human chooses how to test an open lead.
 - [Design notes and examples](docs/method.md) · [MIT license](LICENSE)
 
 ## Help improve the next question

@@ -15,6 +15,18 @@ def parser():
     sub = cli.add_subparsers(required=True, dest="command")
     lab = sub.add_parser("lab", help="Save the offline experiment lab as a single HTML file")
     lab.add_argument("--html", type=Path, required=True, help="New .html file to create")
+    bridge = sub.add_parser("bridge", help="Test an analogy against two separate samples")
+    bridge.add_argument("--notes", type=Path, action="append", default=[], help="Repeat for notes A and B")
+    bridge.add_argument("--table", type=Path, action="append", default=[], help="Repeat for CSVs A and B, in note order")
+    bridge.add_argument("--memory", type=Path, help="Optional private project notebook")
+    bridge.add_argument("--alternate", action="store_true", help="With --demo, replace only the second sample")
+    modes = bridge.add_mutually_exclusive_group(required=True)
+    modes.add_argument("--demo", action="store_true", help="Replay a saved proposal on synthetic data")
+    modes.add_argument("--html", type=Path, help="Create a standalone interactive page")
+    modes.add_argument("--prompt", action="store_true", help="Print what the model would see")
+    modes.add_argument("--proposal", type=Path, help="Check a saved JSON reply locally")
+    modes.add_argument("--ollama", metavar="MODEL", help="Ask a trusted local model about both notes")
+    modes.add_argument("--recheck", action="store_true", help="Repeat a saved pair of tests without a model")
     connect = sub.add_parser("connect", help="Compare two Markdown notes without writing a notebook")
     connect.add_argument("notes", nargs="*", type=Path, help="Two notes with different filenames")
     connect.add_argument("--loose", action="store_true", help="Allow a question based on shared wording alone")
@@ -43,6 +55,7 @@ def parser():
     pulse.add_argument("--loose", action="store_true", help="Allow weaker matches between notes")
     pulse.add_argument("--memory", type=Path, help="Private project notebook (required outside --demo)")
     pulse.add_argument("--table", type=Path, help="Numeric CSV to revisit saved predictions")
+    pulse.add_argument("--second-table", type=Path, help="Recheck saved pairs with two notes and both tables")
     pulse.add_argument("--csv", type=Path, help="Grouped success counts for a reversal check")
     pulse.add_argument("--manifest", type=Path, help="package.json for the first notes file")
     pulse.add_argument("--checks", type=int, default=1, help="Foreground passes, 1–60 (default 1)")
@@ -77,7 +90,7 @@ def parser():
     history.add_argument("--memory", type=Path, required=True)
     history.add_argument("--html", type=Path, help="New HTML file to write")
     history.add_argument("--json", action="store_true", help="Return leads, reviews and preferences")
-    for cmd in (demo, run, record, inquiry):
+    for cmd in (demo, run, record, inquiry, bridge):
         cmd.add_argument("--json", action="store_true", help="Print machine-readable JSON")
     return cli
 
@@ -245,7 +258,20 @@ def main():
             return 0
         if args.command == "history":
             return history(args)
-        if args.command == "investigate":
+        if args.command == "bridge":
+            if args.html:
+                if args.notes or args.table or args.memory or args.alternate or args.json:
+                    raise ValueError("Use --html alone to export the interactive page")
+                from .lab_export import export
+                export(args.html, "bridge")
+                print(f"Offline analogy test saved to {args.html}")
+                return 0
+            from . import bridge
+            rows = bridge.run(args)
+            if args.prompt:
+                print(rows)
+                return 0
+        elif args.command == "investigate":
             from .inquiry import investigate
             rows = investigate(args)
             if args.prompt:

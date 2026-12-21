@@ -1,5 +1,11 @@
 # Curious Loop releases
 
+## 0.9.0
+
+- [Test a cross-domain analogy](https://263311487-ux.github.io/curious-loop/bridge.html) with two notes and two tables. Replay a saved proposal or paste one from your own agent. The browser checks both quotations and both predictions locally. Download a standalone copy or create one with `curious-loop bridge --html experiment.html`.
+- Run `curious-loop bridge --demo`, then add `--alternate` to change the second synthetic sample while keeping the predictions fixed. [Use your own inputs](docs/bridge.md) with a saved JSON reply or an explicit local Ollama call.
+- Revisit a saved pair with `bridge --recheck` or `pulse --table A.csv --second-table B.csv`. Rechecks use the original predictions, preserve both earlier comparisons and stay quiet on unchanged results.
+
 ## 0.8.0
 
 - [Paste two notes](https://263311487-ux.github.io/curious-loop/connect.html) in English or Chinese. Inspect both excerpts, compare strict and loose screening and copy a prompt to design an experiment. The page works offline. Create your own copy with `curious-loop connect --html notes.html`.

@@ -7,12 +7,13 @@ from tempfile import TemporaryDirectory
 import time
 from types import SimpleNamespace
 
-from . import docs_probe, engine, experiment, holdout, inquiry, interests, ollama, planner, wander
+from . import bridge, docs_probe, engine, experiment, holdout, inquiry, interests, ollama, planner, wander
 
 
 def _validate(args):
     if args.demo:
         if (args.notes or args.memory or args.loose or args.table or args.csv or args.manifest or args.ollama
+                or args.second_table
                 or args.model_budget is not None or args.checks != 1 or args.interval != 60
                 or args.explore_every != 3):
             raise ValueError("--demo uses bundled inputs and its own temporary notebook and budget")
@@ -29,7 +30,9 @@ def _validate(args):
         raise ValueError("--model-budget requires --ollama and must be 1–3")
     if len(args.notes) > 12:
         raise ValueError("Choose at most 12 notes")
-    paths = [*args.notes, *(p for p in (args.table, args.manifest, args.csv) if p)]
+    if args.second_table and (len(args.notes) != 2 or not args.table or args.ollama is not None):
+        raise ValueError("--second-table needs two --notes and --table. Omit --ollama for local paired rechecks")
+    paths = [*args.notes, *(p for p in (args.table, args.second_table, args.manifest, args.csv) if p)]
     names = {p.name.casefold() for p in paths if p.name.strip() and p.name.isprintable()}
     if len(names) != len(paths):
         raise ValueError("Choose distinct, printable input filenames")
@@ -40,7 +43,9 @@ def _inputs(args, primary):
     if sum(len(text.encode()) for text in docs.values()) > engine.MAX_INPUT:
         raise ValueError("Choose notes totaling at most 1 MiB")
     prepared = None
-    if args.table or args.ollama:
+    if args.second_table:
+        prepared = bridge.inputs(args.notes, [args.table, args.second_table], docs=docs)
+    elif args.table or args.ollama:
         prepared = inquiry.inputs(primary, args.table, text=docs[primary.name])
     candidates = []
     if args.csv:
@@ -104,7 +109,7 @@ def _model(args, primary, prepared, book, leads, reviews, remaining):
 
 
 def _reason(row, due, leads):
-    if row["kind"] == "inquiry":
+    if row["kind"] in ("inquiry", "bridge"):
         if row["status"] != row["prior_status"]:
             return "New data changed the verdict on a saved prediction."
         return "The means or sample sizes changed on a saved prediction."
@@ -128,7 +133,11 @@ def _pass(args, remaining):
     prepared, candidates, withheld = _inputs(args, primary)
     book = engine.Notebook(args.memory)
     leads, reviews = book.load()
-    changed = inquiry.revisit(primary, args.table, leads, reviews, prepared=prepared) if args.table else []
+    changed = []
+    if args.second_table:
+        changed = bridge.revisit(prepared, leads, reviews)
+    elif args.table:
+        changed = inquiry.revisit(primary, args.table, leads, reviews, prepared=prepared)
     due = planner.next_open_index(leads) % args.explore_every == 0
     options = SimpleNamespace(notes=primary, csv=args.csv, manifest=args.manifest, wander=False)
     ranked = planner.plan(options, candidates, leads, reviews, exploration_due=due)

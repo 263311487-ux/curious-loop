@@ -8,6 +8,7 @@ import re
 
 
 _SCRIPTS = {"lab": ("lab-core.js", "lab-inquiry.js", "lab.js"),
+            "bridge": ("../lab/lab-core.js", "bridge-core.js", "bridge.js"),
             "connect": ("connect-core.js", "connect.js")}
 _POLICY = "script-src 'self'"
 
@@ -26,7 +27,9 @@ def render(tool="lab") -> str:
     hashes = []
     inline = []
     for name in _SCRIPTS[tool]:
-        source = folder.joinpath(name).read_text(encoding="utf-8-sig")
+        asset = (files("curious").joinpath("lab").joinpath("lab-core.js")
+                 if name == "../lab/lab-core.js" else folder.joinpath(name))
+        source = asset.read_text(encoding="utf-8-sig")
         if not source.strip() or re.search(r"</?script\b|<!--|\x00", source, re.I):
             raise ValueError(f"Cannot inline {name}. Check for empty content or HTML delimiters.")
         digest = b64encode(sha256(source.encode("utf-8")).digest()).decode("ascii")

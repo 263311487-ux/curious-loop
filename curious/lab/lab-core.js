@@ -110,6 +110,27 @@ const LabCore = (() => {
     return schema
   }
 
+  // Compare two already validated CSVs. Keep complete rows together, including
+  // repeats, so equal group means or equal column totals cannot hide differences.
+  function sameSample(aCsv, bCsv) {
+    function records(csv) {
+      const lines = csv.replace(/^\uFEFF/, "").split(/\r\n?|\n/).filter(Boolean)
+      const header = fields(lines.shift(), 1)
+      const group = header.indexOf("group")
+      const columns = header.filter(name => name !== "group").sort()
+      const order = columns.map(name => header.indexOf(name))
+      const rows = lines.map((line, i) => {
+        const values = fields(line, i + 2)
+        const numbers = order.map(j => decimal(values[j], i + 2).toString())
+        return JSON.stringify([values[group], ...numbers])
+      })
+      return {columns, rows: rows.sort()}
+    }
+    const a = records(aCsv), b = records(bCsv)
+    const equal = (x, y) => x.length === y.length && x.every((entry, i) => entry === y[i])
+    return equal(a.columns, b.columns) && equal(a.rows, b.rows)
+  }
+
   function mean(sum, count) {
     const n = sum < 0n ? -sum : sum
     const d = scale * BigInt(count)
@@ -150,7 +171,7 @@ const LabCore = (() => {
     }
   }
 
-  return Object.freeze({parse, check})
+  return Object.freeze({parse, check, sameSample})
 })()
 
 if (typeof module !== "undefined" && module.exports) module.exports = LabCore

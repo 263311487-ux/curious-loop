@@ -1,0 +1,25 @@
+{
+  "mechanism": "Waiting for a complete batch delays access to the first usable item.",
+  "question": "Does releasing a smaller batch reduce the time to first access in both settings?",
+  "a": {
+    "line": 1,
+    "quote": "The bakery waits for a full tray before putting the rolls on the counter.",
+    "test": {
+      "metric": "wait_min",
+      "left": "half_tray",
+      "right": "full_tray",
+      "relation": "lt"
+    }
+  },
+  "b": {
+    "line": 1,
+    "quote": "The photo app uploads every image before revealing the first preview.",
+    "test": {
+      "metric": "preview_s",
+      "left": "cover_first",
+      "right": "all_images",
+      "relation": "lt"
+    }
+  },
+  "falsifier": "Half trays reduce mean customer wait, but uploading the cover first increases mean time to the first preview."
+}

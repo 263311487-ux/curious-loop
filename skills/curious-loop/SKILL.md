@@ -17,9 +17,15 @@ If a notebook is in scope, use `python -m curious interests --memory DIR --json`
 
 For two named Markdown notes in a checkout, `python -m curious connect A.md B.md --json` compares them without creating a notebook. Look for a null receipt before reporting a connection. Under `--loose` a weak match can yield a question. Use that mode when brainstorming. Check that the term refers to the same measurable factor in both excerpts. A shared word, date or label alone rarely merits an interruption. A standalone private workspace is available with `python -m curious connect --html NEW_FILE.html`.
 
+## Test a shared idea
+
+With two named notes and a numeric CSV for each, start with `python -m curious bridge --notes A.md --notes B.md --table A.csv --table B.csv --prompt`. Use the numbered notes and schemas only. Do not inspect the measurements before proposing both predictions. If you already saw them, disclose that. Pick one plausible mechanism, quote each source, predict each mean comparison and name a way the analogy could break. Return `{}` if no comparison is defensible.
+
+When given a bridge prompt, return only the requested JSON. If asked to check a saved proposal, replace `--prompt` with `--proposal FILE --json`. Check each side separately. Explain which prediction failed and which observation would distinguish two possible explanations. Keep any causal account tentative. With an approved private notebook, use `--memory DIR` on the initial check and `--recheck --memory DIR` with the same four inputs on later passes. Do not change the direction to fit the data.
+
 ## Run a bounded check
 
-When a user has authorized an ongoing check and a private notebook, use `python -m curious pulse --notes PATH --memory DIR --json` for a single pass. Name each additional note with another `--notes PATH`. Pair only the first with `--table PATH` to revisit earlier predictions or `--manifest PATH` to compare scripts. A pass reports at most one receipt. Empty output on success means stay quiet. Check the exit status before interpreting silence. Use `--explain` to inspect a quiet decision. Use a finite `--checks N --interval SECONDS` in the foreground only within the user's chosen budget. Never install a schedule implicitly. Leave Ollama off unless the user chose a trusted local model. A scheduled run has no implied approval to call a model.
+When a user has authorized an ongoing check and a private notebook, use `python -m curious pulse --notes PATH --memory DIR --json` for a single pass. Name each additional note with another `--notes PATH`. Pair only the first with `--table PATH` to revisit earlier predictions or `--manifest PATH` to compare scripts. To revisit a saved bridge, supply exactly two notes and use `--table A.csv --second-table B.csv`. This mode rechecks paired tests locally and disallows a model call. A pass reports at most one receipt. Empty output on success means stay quiet. Check the exit status before interpreting silence. Use `--explain` to inspect a quiet decision. Use a finite `--checks N --interval SECONDS` in the foreground only within the user's chosen budget. Never install a schedule implicitly. Leave Ollama off unless the user chose a trusted local model. A scheduled run has no implied approval to call a model.
 
 ## Follow the evidence
 
