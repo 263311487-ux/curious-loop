@@ -15,6 +15,11 @@ def parser():
     sub = cli.add_subparsers(required=True, dest="command")
     lab = sub.add_parser("lab", help="Save the offline experiment lab as a single HTML file")
     lab.add_argument("--html", type=Path, required=True, help="New .html file to create")
+    connect = sub.add_parser("connect", help="Compare two Markdown notes without writing a notebook")
+    connect.add_argument("notes", nargs="*", type=Path, help="Two notes with different filenames")
+    connect.add_argument("--loose", action="store_true", help="Allow a question based on shared wording alone")
+    connect.add_argument("--json", action="store_true", help="Show the match, the reason and any open question")
+    connect.add_argument("--html", type=Path, help="Create a standalone page instead of reading notes")
     demo = sub.add_parser("demo", help="Try a bundled case offline")
     demo.add_argument("--case", choices=("synthetic", "stones"), default="synthetic",
                       help="Synthetic benchmark (default) or historical kidney stone counts")
@@ -35,6 +40,7 @@ def parser():
     pulse.add_argument("--demo", action="store_true", help="Run three accelerated passes on synthetic inputs")
     pulse.add_argument("--notes", action="append", type=Path, default=[],
                        help="Repeat up to 12 times. First file pairs with a table, manifest or model")
+    pulse.add_argument("--loose", action="store_true", help="Allow weaker matches between notes")
     pulse.add_argument("--memory", type=Path, help="Private project notebook (required outside --demo)")
     pulse.add_argument("--table", type=Path, help="Numeric CSV to revisit saved predictions")
     pulse.add_argument("--csv", type=Path, help="Grouped success counts for a reversal check")
@@ -187,6 +193,30 @@ def main():
             from .lab_export import export
             export(args.html)
             print(f"Offline lab saved to {args.html}")
+            return 0
+        if args.command == "connect":
+            if args.html:
+                if args.notes or args.json or args.loose:
+                    raise ValueError("Use --html alone to export the interactive page")
+                from .lab_export import export
+                export(args.html, "connect")
+                print(f"Offline note comparison saved to {args.html}")
+            else:
+                from .wander import compare
+                if len(args.notes) != 2 or args.notes[0].name.casefold() == args.notes[1].name.casefold():
+                    raise ValueError("Supply two distinct note filenames or --html NEW_PAGE.html")
+                result = compare({p.name: engine.read(p) for p in args.notes}, loose=args.loose)
+                if args.json:
+                    print(json.dumps(result))
+                elif result["receipt"]:
+                    print({"weak": "Shared wording only. Check the meanings first.",
+                           "marked": "At least one note marks this phrase.",
+                           "change": "Both passages mention a change or quantity."}[result["reason"]])
+                    show(engine.select([result["receipt"]], 1))
+                elif result["term"]:
+                    print(f"QUIET · The shared wording “{result['term']}” alone is a weak clue.")
+                else:
+                    print("QUIET · No shared phrase to compare.")
             return 0
         if args.command == "pulse":
             from .pulse import pulse

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "curious-loop"
-version = "0.7.0"
+version = "0.8.0"
 description = "Give your AI agent a question to investigate and evidence to check."
 requires-python = ">=3.10"
 readme = "README.md"
@@ -21,4 +21,8 @@ Homepage = "https://github.com/263311487-ux/curious-loop"
 packages = ["curious"]
 
 [tool.setuptools.package-data]
-curious = ["data/stones.csv", "data/pulse.json", "lab/lab.html", "lab/lab-core.js", "lab/lab-inquiry.js", "lab/lab.js"]
+curious = [
+    "data/stones.csv", "data/pulse.json", "data/signals.json",
+    "lab/lab.html", "lab/lab-core.js", "lab/lab-inquiry.js", "lab/lab.js",
+    "connect/connect.html", "connect/connect-core.js", "connect/connect.js",
+]

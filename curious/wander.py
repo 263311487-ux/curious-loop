@@ -1,25 +1,16 @@
 """Find one testable analogy in explicitly supplied Markdown notes."""
 
+from itertools import chain
 import re
 from typing import NamedTuple
 
-from . import interests
+from . import interests, signals
 
 _HEADING = re.compile(r" {0,3}#{1,6}[ \t]+(.+)")
 _FENCE = re.compile(r" {0,3}(\x60{3,}|~{3,})")
 _TOKEN = re.compile(r"[a-zA-Z][\w.-]*", re.ASCII)
 _HAN = re.compile(r"[\u3400-\u9fff]+")
-_STOP = set("""
-    about after also another before between both could each every example first from have
-    into just like more most must need only other over same should some such than that
-    their them then there these they this those time under very were what when where
-    which while will with would your todo note notes test tests using data here much
-    without does make results result across open question different through longer
-    agent agents system model models file files text example project change
-    这个 那个 这些 那些 可能 需要 可以 我们 他们 还是 一个 没有 已经 如何 是否
-    如果 但是 以及 所以 然后 发现 问题 结果 变化 测试 数据 系统 时间 记录
-    因为 通过 之间 使用 时候 现在 什么 这里 不同 需要一个 我们可以
-""".split())
+_STOP = signals.LEGACY
 
 
 def _terms(line):
@@ -153,6 +144,7 @@ class _Mention(NamedTuple):
     pos: int
     signature: str
     marked: bool
+    change: bool
 
 
 def _sentences(text):
@@ -196,10 +188,14 @@ def _concepts(sentence, vocabulary):
         yield term, pos, False
 
 
-def _index_note(index, name, text, vocabulary):
+def _index_note(index, name, text, vocabulary, focused):
     for number, line, start, sentence in _sentences(text):
         signature = re.sub(r"[\W_]+", "", sentence).casefold()
-        for term, pos, marked in _concepts(sentence, vocabulary):
+        positions = signals.cues(sentence) if focused else []
+        words = _concepts(sentence, vocabulary)
+        if focused:
+            words = chain(words, signals.phrases(sentence))
+        for term, pos, marked in words:
             if term not in index:
                 if len(index) >= 65_536:
                     continue
@@ -207,17 +203,18 @@ def _index_note(index, name, text, vocabulary):
             hits = index[term]
             if hits is None:
                 continue
+            changed = bool(positions) and signals.nearby(positions, pos, term)
             if hits and hits[-1].name == name:
-                if not marked or hits[-1].marked:
+                if (marked, changed) <= (hits[-1].marked, hits[-1].change):
                     continue
                 hits.pop()  # Prefer a later explicit mention in the same note.
             if len(hits) == 2:
                 index[term] = None
                 continue
-            hits.append(_Mention(name, number, line, start + pos, signature, marked))
+            hits.append(_Mention(name, number, line, start + pos, signature, marked, changed))
 
 
-def across(documents: dict[str, str], limit: int = 12) -> list[dict]:
+def _rank(documents, limit, focused):
     """Suggest one untested analogy per pair of explicitly supplied notes.
 
     Index at most 65,536 concepts, continuing to check their document frequency
@@ -243,7 +240,7 @@ def across(documents: dict[str, str], limit: int = 12) -> list[dict]:
     vocabulary = _vocabulary(documents)
     index = {}
     for name in sorted(documents):
-        _index_note(index, name, documents[name], vocabulary)
+        _index_note(index, name, documents[name], vocabulary, focused)
     best = {}
     for term, hits in index.items():
         if not hits or len(hits) != 2:
@@ -252,17 +249,45 @@ def across(documents: dict[str, str], limit: int = 12) -> list[dict]:
         if a.signature == b.signature:
             continue
         pair = (a.name, b.name)
-        score = (a.marked + b.marked, len(term) * (1 if term.isascii() else 2))
+        marks = a.marked + b.marked
+        supported = focused and a.change and b.change and signals.informative(term)
+        score = (marks, bool(supported), len(term) * (1 if term.isascii() else 2))
         if pair not in best or score > best[pair][0]:
             best[pair] = score, term, hits
     ranked = sorted(best.values(), key=lambda row: row[0], reverse=True)
-    return [_across_lead(term, hits) for _, term, hits in ranked[:limit]]
+    return ranked[:limit]
+
+
+def across(documents: dict[str, str], limit: int = 12, *, focused=False, loose=False) -> list[dict]:
+    """Keep the original loose API. Pulse opts into screening on each pass."""
+    return [_across_lead(term, hits) for score, term, hits in _rank(documents, limit, focused)
+            if loose or not focused or score[0] or score[1]]
+
+
+def screen(documents: dict[str, str], *, loose=False):
+    """Return one match per pair and count pairs withheld by the focused rule."""
+    ranked = _rank(documents, 66, True)
+    rows = [_across_lead(term, hits) for score, term, hits in ranked if loose or score[0] or score[1]]
+    return rows, len(ranked) - len(rows)
+
+
+def compare(documents: dict[str, str], *, loose=False) -> dict:
+    """Inspect the best shared phrase without adding it to any notebook."""
+    if not isinstance(documents, dict) or len(documents) != 2:
+        raise ValueError("Choose two notes.")
+    ranked = _rank(documents, 1, True)
+    if not ranked:
+        return {"term": None, "reason": "none", "passages": [], "receipt": None}
+    score, term, hits = ranked[0]
+    reason = "marked" if score[0] else "change" if score[1] else "weak"
+    return {"term": term, "reason": reason,
+            "passages": [{"file": h.name, "line": h.number, "text": _excerpt(h.line, h.pos)} for h in hits],
+            "receipt": _across_lead(term, hits) if loose or reason != "weak" else None}
 
 
 def _across_lead(term, hits):
     left, right = (hit.name for hit in hits)
-    steps = [{"label": f"{name}:{number}", "detail": f"“{_excerpt(line, pos)}”"}
-             for name, number, line, pos, _, _ in hits]
+    steps = [{"label": f"{h.name}:{h.number}", "detail": f"“{_excerpt(h.line, h.pos)}”"} for h in hits]
     tags = interests.topics({"status": "open", "question": " ".join(s["detail"] for s in steps)})
     observation = f"Only these two notes share “{term}” in the scanned passages."
     if tags:

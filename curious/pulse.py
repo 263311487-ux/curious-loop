@@ -12,7 +12,7 @@ from . import docs_probe, engine, experiment, holdout, inquiry, interests, ollam
 
 def _validate(args):
     if args.demo:
-        if (args.notes or args.memory or args.table or args.csv or args.manifest or args.ollama
+        if (args.notes or args.memory or args.loose or args.table or args.csv or args.manifest or args.ollama
                 or args.model_budget is not None or args.checks != 1 or args.interval != 60
                 or args.explore_every != 3):
             raise ValueError("--demo uses bundled inputs and its own temporary notebook and budget")
@@ -48,12 +48,14 @@ def _inputs(args, primary):
     if args.manifest:
         for row in docs_probe.discover(docs[primary.name], primary.name, engine.read(args.manifest)):
             candidates.append({**row, "manifest": args.manifest.name})
+    withheld = 0
     if len(docs) > 1:
-        candidates.extend(wander.across(docs, limit=66))
+        connections, withheld = wander.screen(docs, loose=args.loose)
+        candidates.extend(connections)
     for name, text in docs.items():
         candidates.extend(wander.discover(text, name, limit=32))
         candidates.extend(engine.leads(text, name))
-    return prepared, candidates
+    return prepared, candidates, withheld
 
 
 def _model(args, primary, prepared, book, leads, reviews, remaining):
@@ -123,7 +125,7 @@ def _reason(row, due, leads):
 
 def _pass(args, remaining):
     primary = args.notes[0] if args.notes else None
-    prepared, candidates = _inputs(args, primary)
+    prepared, candidates, withheld = _inputs(args, primary)
     book = engine.Notebook(args.memory)
     leads, reviews = book.load()
     changed = inquiry.revisit(primary, args.table, leads, reviews, prepared=prepared) if args.table else []
@@ -134,10 +136,10 @@ def _pass(args, remaining):
     fresh = (r for r in [*changed, *ranked] if engine.identify(r) not in known)
     rows = engine.select(fresh, 1, book)
     if rows:
-        return rows[0], _reason(rows[0], due, leads), 0
+        return rows[0], _reason(rows[0], due, leads), 0, withheld
     if args.ollama:
-        return _model(args, primary, prepared, book, leads, reviews, remaining)
-    return None, "No new lead or changed comparison to report.", 0
+        return (*_model(args, primary, prepared, book, leads, reviews, remaining), withheld)
+    return None, "No new lead or changed comparison to report.", 0, withheld
 
 
 def _run(args):
@@ -145,12 +147,16 @@ def _run(args):
     for number in range(1, args.checks + 1):
         if number > 1 and not args.demo:
             time.sleep(args.interval)
-        row, reason, used = _pass(args, remaining)
+        row, reason, used, withheld = _pass(args, remaining)
         remaining -= used
         if row or args.explain or args.demo:
             event = {"pass": number, "action": "report" if row else "quiet", "receipt": row}
             if args.explain or args.demo:
-                event.update(reason=reason, model_calls=used, model_budget_left=remaining)
+                if withheld:
+                    pairs = "pair" if withheld == 1 else "pairs"
+                    reason += f" Filtered weak matches in {withheld} note {pairs}. Use --loose to include them."
+                event.update(reason=reason, model_calls=used, model_budget_left=remaining,
+                             weak_pairs_held=withheld)
             yield event
 
 

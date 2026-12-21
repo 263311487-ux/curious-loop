@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="Compare two notes, spot a shared phrase and turn a possible connection into an experiment. Runs in your browser without uploading your notes.">
+<title>Curious Loop · What connects two notes?</title>
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+:root{--ink:#201d40;--purple:#4835cd;--muted:#5b5777;--paper:#eff0fc;--navy:#25214e;--rule:#cacbe2;--green:#007569}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 "Segoe UI",Arial,sans-serif}
+main{width:min(1120px,91%);margin:auto}
+a,button,summary,label{cursor:pointer;text-underline-offset:4px}
+button,textarea{font:inherit;color:inherit}
+button{padding:0;background:none;border:none}
+button,a,summary{font-size:15px;font-weight:600}
+a{color:var(--purple)}
+:focus-visible{outline:3px solid #c14427;outline-offset:4px}
+svg{display:block;flex-shrink:0}
+header,nav,footer,.row,.choice,.switch,.file,.brand,.state,.privacy{display:flex;align-items:center;gap:12px}
+header,footer,.row{justify-content:space-between}
+header{padding:24px 0 30px}
+.brand{font-weight:700;color:var(--ink);font-size:22px;letter-spacing:-.8px;text-decoration:none;gap:9px}
+nav{gap:18px}
+nav a,nav button{font-size:14px;color:var(--ink)}
+#language{border:1px solid #bfc0d8;border-radius:24px;padding:6px 15px}
+#language:hover{background:#fff}
+h1,h2,p,blockquote{margin:0}
+h1{font:700 clamp(42px,4.5vw,62px)/1.1 "Trebuchet MS",Arial,sans-serif;letter-spacing:-.055em}
+h1 em{font-family:Georgia,serif;color:var(--purple)}
+html[lang=zh] h1{letter-spacing:-.035em;line-height:1.18}
+html[lang=zh] em{font-style:normal}
+.intro{margin:11px 0 25px;color:var(--muted);font-size:17px;flex-wrap:wrap;gap:7px 20px}
+.privacy{gap:7px;font-size:14px;color:var(--green);font-weight:600}
+.toolbar{margin:0 0 15px;flex-wrap:wrap;gap:12px 20px}
+.choice{gap:7px;flex-wrap:wrap}
+.choice button{color:#493d8d;border-radius:24px;font-size:14px;padding:8px 15px;background:#e0def8}
+.choice button[aria-pressed=true]{background:var(--purple);color:#fff}
+.choice button:hover{box-shadow:0 0 0 2px #b9b3ec}
+.choice [data-case=draft][aria-pressed=false]{background:#fff}
+.switch{font-size:15px;gap:9px;font-weight:600;user-select:none;min-height:28px}
+#loose{appearance:none;margin:0;border:1px solid #7e7b9b;position:relative;width:36px;height:22px;flex-shrink:0;border-radius:20px;background:#dddff0;cursor:pointer;transition:background .15s}
+#loose::before{content:"";position:absolute;top:3px;left:3px;width:14px;height:14px;background:#625e80;border-radius:50%;transition:transform .15s}
+#loose:checked{background:var(--purple);border-color:var(--purple)}
+#loose:checked::before{transform:translateX(14px);background:white}
+.workspace{display:grid;grid-template-columns:1fr 1.1fr;align-items:start;gap:24px}
+.inputs{display:grid;gap:15px;min-width:0}
+.note{border:1px solid #d7d7ed;background:white;border-radius:22px;padding:18px 22px 12px;box-shadow:0 6px 20px #38328207;min-width:0}
+.note:focus-within{outline:2px solid var(--purple);outline-offset:1px}
+.note:has([aria-invalid=true]){border-color:#ad3615}
+.file{font-weight:650;gap:10px}
+.letter{display:grid;place-items:center;width:29px;height:29px;color:#3c2baf;background:#eae6ff;border-radius:8px}
+.b{color:#00675c;background:#d4f4eb}
+.letter,.bytes,.state,.source{font:600 13px/1.5 Consolas,"Courier New",monospace}
+.bytes{font-weight:400;color:var(--muted)}
+.bytes.over{color:#a32916;font-weight:700}
+textarea{display:block;padding:0 1px;width:100%;height:104px;min-height:78px;margin-top:12px;line-height:1.55;resize:vertical;background:#fff;border:0;outline:none;overflow-wrap:anywhere}
+textarea:focus-visible{outline:none}
+@supports not selector(:has(*)){textarea:focus-visible{outline:2px solid var(--purple)}}
+textarea::placeholder{color:#696589}
+.hint,.help{color:var(--muted);font-size:14px}
+#clear{display:flex;align-items:center;gap:5px;font-size:14px;color:var(--purple);white-space:nowrap}
+#clear:disabled{color:#797692;cursor:default}
+#clear:hover:enabled{text-decoration:underline;text-underline-offset:3px}
+#result{border-radius:24px;background:var(--navy);color:#fff;padding:25px 29px;overflow-wrap:anywhere;min-width:0;box-shadow:0 9px 24px #3832820e}
+#result :focus-visible{outline-color:#fbd18b}
+.state{color:#a0eddd;text-transform:uppercase;letter-spacing:.065em;gap:9px}
+.state::before{content:"";display:block;width:9px;height:9px;border:2px solid currentColor;border-radius:50%}
+#result[data-state=quiet] .state,#result[data-state=empty] .state{color:#cbc5fd}
+#result[data-state=error] .state,#result[data-reason=weak][data-state=open] .state{color:#ffcc98}
+h2{font-size:clamp(23px,2.1vw,29px);line-height:1.23;letter-spacing:-.028em;margin:10px 0}
+html[lang=zh] h2{line-height:1.36}
+#term{color:#c9bfff}
+#why,.help{color:#d0ceec;line-height:1.5}
+#why{font-size:15px}
+#quotes{margin:22px 0;position:relative;padding-left:28px}
+#quotes::before{content:"";position:absolute;width:16px;top:25%;bottom:25%;left:5px;border:2px solid #8b81cd;border-right:none;border-radius:13px 0 0 13px}
+#quotes::after{content:"";position:absolute;top:50%;left:0;width:8px;height:8px;background:#ded9ff;border:3px solid var(--navy);border-radius:50%;transform:translateY(-50%)}
+blockquote{display:grid;grid-template-columns:auto 1fr;align-items:baseline;gap:10px;color:#eeedff;line-height:1.55;font-size:15px}
+blockquote+blockquote{margin-top:14px}
+.source{white-space:nowrap;color:#c9bfff}
+blockquote+blockquote .source{color:#a0eddd}
+mark{background:#dcd6ff;color:#271b78;border-radius:4px;padding:1px 2px;font-weight:600;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+blockquote+blockquote mark{background:#aeeedf;color:#083e37}
+#result[data-state=quiet] mark{background:#47436c;color:#fff}
+#actions{border-top:1px solid #4a456e;padding-top:18px;position:relative}
+#copy{display:flex;align-items:center;gap:8px;border-radius:24px;background:white;color:#322684;padding:10px 16px}
+#copy:hover{background:#e7e2ff}
+#copy:disabled{opacity:.7}
+#preview{margin:9px 0 0}
+#preview summary{color:#dedaff;text-decoration:underline;text-decoration-color:#837cbc;font-size:14px;list-style-position:inside;width:fit-content}
+#prompt{white-space:pre-wrap;overflow-wrap:anywhere;color:#eceaff;font:14px/1.55 Consolas,monospace;margin:17px 0 0;border-left:2px solid #afa4fd;padding-left:13px}
+.help{margin-top:10px;font-size:13px}
+#guide{margin-top:19px;color:#d8d5f4;font-size:15px}
+footer{margin-top:32px;border-top:1px solid var(--rule);padding:20px 0 32px;flex-wrap:wrap}
+footer a{font-size:14px}
+@media(min-width:985px){
+ #preview{margin:0}
+ #preview summary{position:absolute;top:30px;right:0}
+}
+@media(max-width:890px){
+ main{max-width:660px}
+ .workspace{display:flex;flex-direction:column;align-items:stretch;gap:16px}
+ .intro{margin:10px 0 18px;font-size:16px}
+ header{padding:20px 0 25px}
+ .toolbar{margin-bottom:12px}
+ .inputs{gap:10px}
+ .note{padding:12px 16px 8px;border-radius:17px}
+ textarea{height:78px;margin-top:7px}
+ .choice{gap:6px}
+ .choice button{padding:7px 12px}
+ #result{padding:21px;border-radius:20px}
+ #quotes{margin:17px 0}
+ footer{margin-top:21px}
+}
+@media(max-width:565px){
+ .brand{font-size:18px;gap:6px}
+ .brand svg{width:30px;height:30px}
+ nav{gap:9px}
+ nav a,nav button{font-size:13px}
+ #language{padding:5px 10px}
+ h1{font-size:clamp(29px,7.65vw,42px)}
+ .privacy{font-size:13px}
+ .choice button{font-size:13px;padding:8px 10px}
+ .toolbar{gap:12px}
+ .switch{font-size:14px}
+ .file{font-size:15px}
+ .letter{width:24px;height:24px}
+ .bytes{font-size:12px}
+ .hint,#clear{font-size:13px}
+ .note{padding:10px 13px 7px}
+ textarea{line-height:1.42;height:70px;min-height:65px;margin-top:6px}
+ #result{padding:17px 16px}
+ blockquote{font-size:14px;gap:7px}
+ #quotes{padding-left:20px}
+ #quotes::before{width:10px}
+ h2{font-size:21px}
+ #why,#guide{font-size:14px}
+}
+@media(max-width:370px){
+ .choice button{padding:7px 8px}
+ h1{font-size:7.7vw}
+ .brand{font-size:16px}
+ .brand svg{width:24px}
+ #language{padding:5px 7px}
+ .hint{font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(forced-colors:active){#loose{appearance:auto}#loose::before{display:none}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<a class="brand" id="home" href="index.html"><svg width="39" height="39" viewBox="0 0 44 44" aria-hidden="true"><ellipse cx="22" cy="22" rx="11" ry="21" transform="rotate(42 22 22)" fill="none" stroke="#4835cd" stroke-width="3.5"/><ellipse cx="22" cy="22" rx="11" ry="21" transform="rotate(-42 22 22)" fill="none" stroke="#4835cd" stroke-width="3.5"/><circle cx="22" cy="22" r="4" fill="#c14427"/></svg>Curious Loop</a>
+<nav><a href="https://github.com/263311487-ux/curious-loop">GitHub ↗</a><button id="language">中文</button></nav>
+</header>
+<h1><span data-zh="两段笔记，">What connects </span><em data-zh="有什么联系？">two notes?</em></h1>
+<div class="row intro">
+<p data-zh="改写任意一段，找找值得验证的共同点。">Edit either note to find an idea worth testing.</p>
+<p class="privacy"><svg width="16" height="18" viewBox="0 0 16 18" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true"><rect x="2" y="7" width="12" height="9" rx="2"/><path d="M5 7V5a3 3 0 0 1 6 0v2M8 10v3"/></svg><span data-zh="只在当前页计算，不上传">Checked on this page. No uploads.</span></p>
+</div>
+<div class="row toolbar">
+<div class="choice" role="group" aria-label="Examples" id="examples">
+<button data-case="delay" data-zh="录音棚和温室">Studio &amp; garden</button>
+<button data-case="calendar" data-zh="同一天的巧合">Coincidence</button>
+<button data-case="batch" data-zh="批量大小">Batch size</button>
+<button data-case="draft" data-zh="我的笔记" hidden>My notes</button>
+</div>
+<label class="switch"><input type="checkbox" id="loose"><span data-zh="允许弱关联">Allow weak matches</span></label>
+</div>
+<div class="workspace">
+<section class="inputs" id="inputs" aria-label="Notes">
+<div class="note">
+<div class="row"><label class="file" for="left"><span class="letter">A</span><span id="nameA"></span></label><span class="bytes" id="countA"></span></div>
+<textarea id="left" spellcheck="false" autocorrect="off" autocapitalize="off" autocomplete="off" aria-describedby="countA"></textarea>
+</div>
+<div class="note">
+<div class="row"><label class="file" for="right"><span class="letter b">B</span><span id="nameB"></span></label><span class="bytes" id="countB"></span></div>
+<textarea id="right" spellcheck="false" autocorrect="off" autocapitalize="off" autocomplete="off" aria-describedby="countB"></textarea>
+</div>
+<div class="row"><span class="hint" data-zh="每段最多 8 KiB，自动比较。">Auto-check · 8 KiB per note</span>
+<button id="clear"><svg width="14" height="16" viewBox="0 0 16 18" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linecap="round" aria-hidden="true"><path d="M2 4H14M6 4V2H10V4M4 7L5 16H11L12 7M7 8V13M9 8V13"/></svg><span data-zh="清空两段">Clear both</span></button>
+</div>
+</section>
+<section id="result" data-state="empty">
+<div role="status" aria-atomic="true">
+<div class="state" id="status"></div>
+<h2 id="question"><span id="start"></span><span id="term"></span><span id="end"></span></h2>
+<p id="why"></p>
+</div>
+<div id="quotes" hidden>
+<blockquote><span class="source" id="sourceA"></span><span id="quoteA"></span></blockquote>
+<blockquote><span class="source" id="sourceB"></span><span id="quoteB"></span></blockquote>
+</div>
+<p id="guide" hidden></p>
+<div id="actions" hidden>
+<button id="copy" aria-live="polite"><svg width="18" height="18" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.7" fill="none" aria-hidden="true"><rect x="7" y="7" width="10" height="11" rx="2"/><path d="M4 13a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2"/></svg><span id="copyText"></span></button>
+<details id="preview"><summary data-zh="预览提示词">Preview prompt</summary><pre id="prompt"></pre></details>
+<p class="help" data-zh="提示词包含两段引文。发给 AI 前请检查内容。">The prompt includes both excerpts. Review it before sharing with an AI.</p>
+</div>
+<noscript>Enable JavaScript to compare two notes locally. 请启用 JavaScript 在本页比较两段笔记。</noscript>
+</section>
+</div>
+<footer>
+<a id="back" href="index.html" data-zh="← 返回首页">← Back home</a>
+<a id="pulse" href="pulse.html" data-zh="看三轮主动探索 →">Watch three check-ins →</a>
+<a id="lab" href="lab.html" data-zh="用数据验证预测 →">Test a prediction on your CSV →</a>
+</footer>
+</main>
+<script src="connect-core.js"></script>
+<script src="connect.js"></script>
+</body>
+</html>

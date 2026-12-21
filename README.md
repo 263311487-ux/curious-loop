@@ -2,7 +2,15 @@
 
 **Give your AI a question to pursue while you're away.** It can revisit a prediction when the evidence changes, connect two notes you never thought to compare, and stay quiet when it has nothing new.
 
-[Watch three check-ins](https://263311487-ux.github.io/curious-loop/pulse.html) · [Test your own CSV](https://263311487-ux.github.io/curious-loop/lab.html) · [Try the demo](https://263311487-ux.github.io/curious-loop/) · [简体中文](README.zh-CN.md) · [Agent skill](skills/curious-loop/SKILL.md) · [Exploration journal](https://263311487-ux.github.io/curious-loop/journal.html)
+[Compare your notes](https://263311487-ux.github.io/curious-loop/connect.html) · [Watch three check-ins](https://263311487-ux.github.io/curious-loop/pulse.html) · [Test your own CSV](https://263311487-ux.github.io/curious-loop/lab.html) · [简体中文](README.zh-CN.md) · [Agent skill](skills/curious-loop/SKILL.md) · [Exploration journal](https://263311487-ux.github.io/curious-loop/journal.html)
+
+**What do a bakery and a print shop have in common?** Both could cut their batch size. Would that shorten the wait for the first loaf and the first print? [Paste two notes](https://263311487-ux.github.io/curious-loop/connect.html) or [open the offline version](https://github.com/263311487-ux/curious-loop/releases/download/v0.8.0/curious-loop-connect.html). Switch on weak matches to see what the filter held back. [How often it missed a useful connection](docs/connect.md#what-we-measured).
+
+```sh
+python -m curious connect examples/studio.md examples/greenhouse.md
+```
+
+### What happens on its own?
 
 In a synthetic support pilot, live drafts took **53 seconds** per ticket vs **42** for complete drafts. A new sample puts live drafts at **34**. Curious Loop repeats the original prediction, reports the reversal, then spots a question about feedback delay in a recording studio and a greenhouse. On the third pass it stays quiet.
 
@@ -10,7 +18,7 @@ In a synthetic support pilot, live drafts took **53 seconds** per ticket vs **42
 python -m curious pulse --demo
 ```
 
-Run this in the checkout or use `curious-loop pulse --demo` after installation. The command runs the checks offline in a temporary notebook. You can also [download the interactive replay](https://github.com/263311487-ux/curious-loop/releases/download/v0.7.0/curious-loop-pulse.html) and open it in a browser. [Bring your own notes, set a budget or add a local model](docs/pulse.md).
+Run this in the checkout or use `curious-loop pulse --demo` after installation. The command runs the checks offline in a temporary notebook. You can also [download the interactive replay](https://github.com/263311487-ux/curious-loop/releases/download/v0.8.0/curious-loop-pulse.html) and open it in a browser. [Bring your own notes, set a budget or add a local model](docs/pulse.md).
 
 ### Which question would you pick?
 
@@ -20,7 +28,7 @@ Tell it that latency matters. It asks whether a video could show its first frame
 
 ## Quick start
 
-**In a browser** · [Open the prediction lab](https://263311487-ux.github.io/curious-loop/lab.html) or [download a single HTML file](https://github.com/263311487-ux/curious-loop/releases/download/v0.7.0/curious-loop-lab.html). Replay a saved prediction, make your own or ask an AI. No install or API key needed for local checks.
+**In a browser** · [Open the prediction lab](https://263311487-ux.github.io/curious-loop/lab.html) or [download a single HTML file](https://github.com/263311487-ux/curious-loop/releases/download/v0.8.0/curious-loop-lab.html). Replay a saved prediction, make your own or ask an AI. No install or API key needed for local checks.
 
 1. Write a few notes and paste a CSV with a `group` column and numeric metrics. Or try the included synthetic tickets.
 2. Preview the prompt. It contains your notes, labels, row count and earlier question summaries, without the CSV measurements. Only paste it into a chat you trust.
@@ -119,6 +127,7 @@ A follow-up links to its parent. A review is a claim supplied by you or your age
 | [Grouped results](examples/results.csv) | Does the overall winner lose to a rival in every shared group? | Raw counts in JSON, rates, equal-weight comparison |
 | [Markdown](examples/notes.md) + [package.json](examples/package.json) | Is a literal npm script name absent? | Line reference, exact mismatch and possible alternative |
 | Markdown notes | Loose ends like unchecked boxes, TODO, untested, 待验证, 尚未实测 | Open question and a proposed control |
+| [Two notes](docs/connect.md) | Is the same phrase marked or near a change or measurement in both? | Two excerpts and a question, or the reason for silence |
 | [Distant sections](examples/garden.md) | Does a rare shared term point to a useful analogy? | Two passages and a test that could break the analogy |
 
 ```sh

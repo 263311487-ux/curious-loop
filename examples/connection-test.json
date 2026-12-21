@@ -1,0 +1,194 @@
+[
+  {
+    "id": "en-kettle",
+    "language": "en",
+    "left": "The second pot of green tea tasted a lot less bitter. I let the kettle cool while I found the strainer, so I want to check the water temperature next time.",
+    "right": "A piece of red cotton bled onto the white trim in the wash. I've got scraps left to see how much dye comes out at each water temperature.",
+    "target": "water temperature",
+    "why": "Vary the temperature in each case and compare bitterness or dye loss."
+  },
+  {
+    "id": "zh-stall",
+    "language": "zh",
+    "left": "周末出摊，隔壁卖花的大姐教我把价签立起来。果然少了好多人凑过来问价格。",
+    "right": "换了新手机才发现，天气软件右上角的那朵花是花粉预报的入口。",
+    "target": null,
+    "why": "一个是摊位上的商品，一个是界面图标，花只在字面上重合。"
+  },
+  {
+    "id": "en-choir",
+    "language": "en",
+    "left": "I can hold the first note of the chorus on my own. As soon as the altos join in, my pitch drifts flat.",
+    "right": "Our tent pitch was right by the gate. Every camper who arrived after dark swept a pair of headlights across the flysheet.",
+    "target": null,
+    "why": "Pitch means the frequency of a note in one entry and a campsite in the other."
+  },
+  {
+    "id": "zh-slant",
+    "language": "zh",
+    "left": "昨晚拿两本字典垫着画板画水彩，天空那块蓝全积在底边了。下回把画板的倾斜角度调小些。",
+    "right": "给小车搭的纸板坡道老是差一点才够冲过门槛。孩子在侧面标了三道线，说要挨个试坡道的倾斜角度。",
+    "target": "倾斜角度",
+    "why": "改变斜面与水平面的夹角，可以观察颜料积聚的位置和小车能否越过门槛。"
+  },
+  {
+    "id": "zh-soak",
+    "language": "zh",
+    "left": "今早打豆浆，碗底剩了好些硬豆瓣。昨晚临睡前才想起泡豆子，浸泡时间比平时短了三小时。",
+    "right": "从旧瓶子上揭标签，第一张一撕就碎，最后一张倒是整片滑下来了。我想记一下浸泡时间，看泡多久能省掉刮胶这一步。",
+    "target": "浸泡时间",
+    "why": "分别控制材料泡在水里的时长，记录硬豆瓣的数量和标签的完整程度。"
+  },
+  {
+    "id": "en-saturday",
+    "language": "en",
+    "left": "I finally got around to it. The squeak in the pantry door was coming from the top hinge, and a drop of oil took care of it.",
+    "right": "I finally got around to it. Sorted the holiday photos by town and now I can find the ones from the ferry without scrolling forever.",
+    "target": null,
+    "why": "The repeated opening reports that a chore got done and gives no common setting to vary."
+  },
+  {
+    "id": "en-studio",
+    "language": "en",
+    "left": "There’s a low rumble under the quiet bits of my voice recording. Turning down the fan speed on the desk unit helped more than moving the mic.",
+    "right": "The little clay dishes near the blower curled up at the rims overnight. I'll leave a few test pieces out at a lower fan speed before I make another batch.",
+    "target": "fan speed",
+    "why": "Both fans have adjustable speeds, with audible rumble and rim curl as separate outcomes."
+  },
+  {
+    "id": "zh-register",
+    "language": "zh",
+    "left": "排练时我把第二段的节拍数错了，难怪每次进副歌都比鼓手早一拍。",
+    "right": "便利店门口那台拍立得坏了，我按了两下快门也没出照片。店员说可以去楼上拍。",
+    "target": null,
+    "why": "音乐里的一拍表示节奏单位，去楼上拍指拍照。"
+  },
+  {
+    "id": "en-rows",
+    "language": "en",
+    "left": "I squeezed a few extra lines into the train timetable for our club trip. Now I keep following the wrong departure across the page, so I'm putting the row spacing back up.",
+    "right": "The hoe just barely fits between my carrots. A bit more row spacing would save me a lot of pulling weeds by hand.",
+    "target": "row spacing",
+    "why": "The gap between adjacent rows can be widened to test reading errors and ease of weeding."
+  },
+  {
+    "id": "zh-shelf",
+    "language": "zh",
+    "left": "书架旁边那盆绿萝最近老往窗户那边歪，转了半圈，过了几天又歪回去了。",
+    "right": "在书架旁边找到一盒旧磁带，拿铅笔把松出来的带子慢慢卷回去，居然还能听。",
+    "target": null,
+    "why": "书架旁边只是找到磁带的地点，磁带的修复过程与这个位置无关。"
+  },
+  {
+    "id": "en-draft",
+    "language": "en",
+    "left": "The first draft of my wedding toast took seven minutes to read aloud. Cutting the story about the bus got it under five.",
+    "right": "There's a draft coming in under the back door. The corner of the hall rug lifts every time the wind picks up.",
+    "target": null,
+    "why": "A version of a speech and a current of air share a spelling."
+  },
+  {
+    "id": "zh-speaker",
+    "language": "zh",
+    "left": "把音箱从地上挪到矮凳上，坐沙发上终于听清了电影里的对白。想再换个高凳试试摆放高度的影响。",
+    "right": "这周市集的明信片几乎都卖的是顶排那几张。明天把上下两排对调，看看是图案讨喜，还是摆放高度占了便宜。",
+    "target": "摆放高度",
+    "why": "改变物件离地的高度，可以分别比较对白清晰度和明信片销量。"
+  },
+  {
+    "id": "zh-window",
+    "language": "zh",
+    "left": "我把厨房窗户开了条缝，煎完鱼的味道散得快多了。",
+    "right": "写报告时误关了浏览器窗口，幸好用快捷键把刚查到的几页资料都恢复了。",
+    "target": null,
+    "why": "厨房窗户和浏览器窗口没有可对应的通风条件。"
+  },
+  {
+    "id": "en-table",
+    "language": "en",
+    "left": "I counted the loose change at the kitchen table after dinner. Rolling the coins by denomination made the recount much quicker.",
+    "right": "I sketched a pear at the kitchen table while the soup simmered. A soft pencil was just right for the shadow under the stem.",
+    "target": null,
+    "why": "The kitchen table is incidental to both the counting method and the pencil choice."
+  },
+  {
+    "id": "zh-grains",
+    "language": "zh",
+    "left": "这包咖啡磨得太细了，手冲壶都放下好一会儿，滤杯还在滴水。准备把磨豆机调粗两格，只改颗粒大小。",
+    "right": "给模型车站铺碎石，远看像堆了一地大土豆。打算用两种筛子分一分，拍张近照比较哪种颗粒大小更像真的道砟。",
+    "target": "颗粒大小",
+    "why": "把颗粒按尺寸分组，可以比较咖啡滤完的用时和模型的比例感。"
+  },
+  {
+    "id": "en-club",
+    "language": "en",
+    "left": "At book club the same two people usually jump in first. When I left a longer pause after each question, three quieter readers spoke up.",
+    "right": "I tried a round of trivia on the old smart speaker. A longer pause after each question gave me time to answer before it read out the solution.",
+    "target": "pause after each question",
+    "why": "Adjust the silence in seconds and count who speaks or how many answers arrive in time."
+  },
+  {
+    "id": "zh-evening",
+    "language": "zh",
+    "left": "天一黑就收工。院子这面墙刚刷完第一遍，等明早干透再看看有没有漏刷的地方。",
+    "right": "天一黑就收工。今天在湖边捡到一块特别圆的石头，刚好能压住摊开的乐谱。",
+    "target": null,
+    "why": "相同的收工时间没有参与墙面覆盖情况或石头压纸效果的比较。"
+  },
+  {
+    "id": "en-scale",
+    "language": "en",
+    "left": "The kitchen scale reads six grams with nothing on it. Setting it on a flat tile instead of the folded tea towel brought it back to zero.",
+    "right": "I drew the garden plan to scale on graph paper and finally saw why the shed wouldn't fit behind the lilac.",
+    "target": null,
+    "why": "A weighing device and a ratio on a drawing are different concepts."
+  },
+  {
+    "id": "zh-light",
+    "language": "zh",
+    "left": "昨晚打桌球，白球上反光的那一块亮得晃眼。把台子正上方的灯光亮度调低一档，球边缘看得清楚多了。",
+    "right": "用手机拍手作耳环，银色的花纹全白了。固定好曝光以后，试着一点点降低灯光亮度，终于能拍出细线条。",
+    "target": "灯光亮度",
+    "why": "调节照明强弱，可比较人眼辨认球边缘和照片保留花纹细节的效果。"
+  },
+  {
+    "id": "en-box",
+    "language": "en",
+    "left": "I can get a crisp fold on the little paper cranes until I reach the tail. I'm keeping the squares the same size and changing the paper thickness for the next few.",
+    "right": "The office printer grabs two sheets at once from the cheap pack. I saved the wrappers so I can check whether the paper thickness makes a difference to how often it jams.",
+    "target": "paper thickness",
+    "why": "Try sheets of different thicknesses and compare fold quality or feed failures."
+  },
+  {
+    "id": "zh-pitch",
+    "language": "zh",
+    "left": "同样一款面包，早上开门就去排队反而等得久。下次十点再去，顺便看看排队时间能短多少。",
+    "right": "新买的路由器能给下载任务排队，昨晚把几部电影排到最后，先传完了作业。",
+    "target": null,
+    "why": "前者记录顾客等候时长，后者调整任务次序。排队这个动作本身没有指定同一个量。"
+  },
+  {
+    "id": "en-salt",
+    "language": "en",
+    "left": "On the bench at the seaside I noticed my little wooden whistle sounded much lower than it did at home. I'd like to see how the air temperature affects that first note.",
+    "right": "I put the bread dough in the spare room where the air temperature stays around 18 degrees. It took nearly twice as long to rise as it did in the warm kitchen.",
+    "target": "air temperature",
+    "why": "Set different ambient temperatures and measure note frequency or dough rising time."
+  },
+  {
+    "id": "zh-spin",
+    "language": "zh",
+    "left": "洗完床单一抖开全是折痕，尤其是四个角。周末再洗的时候把脱水转速从一千二降到八百试试。",
+    "right": "第一次在拉坯机上做碗，转盘转速一快，碗口就开始往外甩。慢下来还能勉强收个圆边。",
+    "target": "转速",
+    "why": "洗衣机内筒和拉坯转盘都能调每分钟转数，结果分别看折痕和碗口形状。"
+  },
+  {
+    "id": "en-light",
+    "language": "en",
+    "left": "A light lunch was enough before the train ride. I still had the apple in my bag when we got to the coast.",
+    "right": "The porch light flickers whenever it rains. I wrote down which evenings it happened so I can tell the landlord.",
+    "target": null,
+    "why": "Light describes a small meal in one note and names a fixture in the other."
+  }
+]

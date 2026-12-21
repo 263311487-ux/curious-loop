@@ -1,0 +1,130 @@
+[
+  {
+    "id": "en-cider",
+    "language": "en",
+    "left": "We lined the apple bin with felt and still got a ring of bruises. Cutting the drop height from two feet to six inches made a much bigger difference.",
+    "right": "The blue glaze spatters right past the rim of the platter when I stand up to drip it. I'd like to vary the drop height and measure the widest splashes on scrap tiles.",
+    "target": "drop height",
+    "why": "A longer fall may make the impact more pronounced. Compare bruise area on fruit and splash diameter on clay."
+  },
+  {
+    "id": "en-channel",
+    "language": "en",
+    "left": "On the second walk through the marsh I finally caught the little bubbling sound before the heron called. Left channel only.",
+    "right": "A family of ducks has moved into the channel behind the allotments. The gardener says it used to carry runoff all the way to the mill.",
+    "target": null,
+    "why": "Channel means one side of a recording in the first note and a waterway in the second. The bird sightings do not supply a shared measurement."
+  },
+  {
+    "id": "en-stand",
+    "language": "en",
+    "left": "I miss the last word of the street names on our ticket printer. An extra half millimetre of letter spacing seems to help even at the same point size.",
+    "right": "Watching the rehearsal from the back row, I kept reading BURN as BUM on the big canvas flag. Could we try wider letter spacing before we repaint the whole thing?",
+    "target": "letter spacing",
+    "why": "Increasing the gap between letters might reduce misreadings in both tiny print and distant lettering. Count errors with the same readers."
+  },
+  {
+    "id": "en-terms",
+    "language": "en",
+    "left": "The pottery studio put “No refunds after the first session” in the welcome email. I still need to find out if the fee covers firing.",
+    "right": "I borrowed “No refunds after the first session” from an old swimming contract to test how curly quotes look in the new typeface. The closing one floats a bit high.",
+    "target": null,
+    "why": "One writer is checking registration terms. The other uses the same sentence as a type specimen."
+  },
+  {
+    "id": "en-porch",
+    "language": "en",
+    "left": "The bottom row of logs was still damp in May. This winter I'll put half the pile on slats to leave an air gap underneath.",
+    "right": "My linocuts dried overnight on the wire shelf, but the ones laid flat on the workbench were tacky till lunch. I wonder how much of an air gap the paper needs.",
+    "target": "air gap",
+    "why": "Space beneath a damp surface may speed drying. Compare time to dry with and without a gap under each material."
+  },
+  {
+    "id": "en-ferry",
+    "language": "en",
+    "left": "The 14 March ferry ticket turned up in my coat. There's a terrific sketch of a gull on the back, probably Nina's.",
+    "right": "In the 14 March build the search box finally keeps the cursor when I switch languages. I can close that issue.",
+    "target": null,
+    "why": "The date identifies a ticket and a software version. Neither observation compares outcomes across dates."
+  },
+  {
+    "id": "en-orchard",
+    "language": "en",
+    "left": "Three people turned up to prune the pear trees after we'd packed away the ladders. Next month I'll cut the reminder interval from a week to a day and keep a tally of late arrivals.",
+    "right": "Our library app sends a nudge five days before a loan runs out. Would a shorter reminder interval mean fewer overdue books?",
+    "target": "reminder interval",
+    "why": "Both refer to the time between a reminder and a deadline. Shortening it might reduce the share of people who are late."
+  },
+  {
+    "id": "en-card",
+    "language": "en",
+    "left": "I picked up a secondhand folding table for the craft fair. For the record, it just fits in the little blue car with both back seats down.",
+    "right": "For the record, the soft clicking on the piano track was the dog's nails on the floor. I quite like it now.",
+    "target": null,
+    "why": "The repeated phrase is a conversational aside. It describes no property of either the table or the recording."
+  },
+  {
+    "id": "zh-river",
+    "language": "zh",
+    "left": "河边那家修车铺搬到桥西了，门口还挂着原先的招牌，写着小周补胎。",
+    "right": "这次年夜饭我爸又做了他的招牌菜，出锅前撒一把炒过的松子，盘底一点都没剩。",
+    "target": null,
+    "why": "一处说的是店门口的牌子，另一处说的是拿手菜，没法按同一个量来比较。"
+  },
+  {
+    "id": "zh-stencil",
+    "language": "zh",
+    "left": "丝网印的帆布袋晾了一夜，叠起来还是粘。下次拿同样的油墨，分三档试试涂层厚度，看看多久能收袋。",
+    "right": "补书架时刷得最厚的那块过了两天还有指印。木蜡油的涂层厚度要是减半，周末前能放书吗？",
+    "target": "涂层厚度",
+    "why": "涂得越厚，表面可能越晚干透。两边都能按厚度分组，记录不再粘手需要多久。"
+  },
+  {
+    "id": "zh-index",
+    "language": "zh",
+    "left": "翻到外婆那本菜谱的最后才发现有个目录，里面把咸点和甜点分开了，倒是好找。",
+    "right": "昨晚导照片时硬盘快满了，临时把输出目录换到了台式机上，今天记得拷回来。",
+    "target": null,
+    "why": "菜谱目录是条目索引，输出目录是文件的存放位置，两段话里没有共同调整的因素。"
+  },
+  {
+    "id": "zh-tiles",
+    "language": "zh",
+    "left": "用小方砖拼门牌号，退到马路对面看，那个八就糊成一团了。把数字和底色的明度差拉大点再试。",
+    "right": "奶奶摸黑找床头收音机，老按错开关。我拿几种灰色贴纸贴在按键上，想看明度差多大她才能一眼认出来。",
+    "target": "明度差",
+    "why": "主体和背景的明暗差异可能影响辨认。改变明度差，分别记录认错数字和按错键的次数。"
+  },
+  {
+    "id": "zh-hall",
+    "language": "zh",
+    "left": "社团借排练厅的单子上写了句“请于周五前交回”，可负责人这周都在外地，得找人代签。",
+    "right": "孩子用废纸折了架飞机，机翼上正好露出“请于周五前交回”几个字，像一封催人回家的信。",
+    "target": null,
+    "why": "同一句话在借用单上是办理要求，在纸飞机上是偶然露出的文字。后一件事不受交回期限约束。"
+  },
+  {
+    "id": "zh-cue",
+    "language": "zh",
+    "left": "剪有声绘本时把每道谜语和答案之间的停顿时长缩到一秒，小朋友还没猜就听见答案了。",
+    "right": "展厅那台互动投影，脚印亮起来以后过半秒就开始播示范，好多人连脚都没抬。明天把这段停顿时长调到三秒看看。",
+    "target": "停顿时长",
+    "why": "在提示和示范或答案之间多留一点时间，可能会有更多人先自己尝试，可以统计主动回应的比例。"
+  },
+  {
+    "id": "zh-floor",
+    "language": "zh",
+    "left": "说来也巧，搬家那天我在沙发底下找到了小学丢的那枚校徽，别针已经弯了。",
+    "right": "说来也巧，师傅刚把窗帘装好，楼对面的霓虹灯就拆走了，这下晚上总算能睡个安稳觉。",
+    "target": null,
+    "why": "两段用相同的口头语讲碰巧发生的事，这句话本身没有可调节或测量的含义。"
+  },
+  {
+    "id": "zh-drain",
+    "language": "zh",
+    "left": "给阳台的薄荷换盆，浇透以后水在土面上积了好一会儿。准备用同一袋浮石筛出两种颗粒大小，分别装盆计时。",
+    "right": "咖啡店新来的豆子磨到老刻度，冲完一壶足足多花了一分钟。先不改水量，单看颗粒大小对滤完这壶水要多久有多大影响。",
+    "target": "颗粒大小",
+    "why": "较粗的颗粒之间可能留下更宽的水流通道，两边都能比较同量的水通过不同粒径材料所需的时间。"
+  }
+]

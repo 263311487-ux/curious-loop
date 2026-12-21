@@ -9,6 +9,7 @@ on:
       - pilot.html
       - stones.html
       - pulse.html
+      - curious/connect/**
       - curious/lab/**
       - curious/lab_export.py
       - curious/__main__.py
@@ -38,6 +39,7 @@ jobs:
         run: |
           mkdir _public
           cp index.html benchmark.html journal.html pilot.html stones.html pulse.html _public/
+          python -m curious connect --html _public/connect.html
           python -m curious lab --html _public/lab.html
       - uses: actions/upload-pages-artifact@v3
         with:

@@ -1,5 +1,11 @@
 # Curious Loop releases
 
+## 0.8.0
+
+- [Paste two notes](https://263311487-ux.github.io/curious-loop/connect.html) in English or Chinese. Inspect both excerpts, compare strict and loose screening and copy a prompt to design an experiment. The page works offline. Create your own copy with `curious-loop connect --html notes.html`.
+- Compare two files without saving anything using `curious-loop connect A.md B.md`. Pulse now filters weak cross-file matches by default. Use `--explain` to see the number withheld, or `--loose` to allow them.
+- [Reproduce the comparison](docs/connect.md#what-we-measured) on 24 unseen synthetic pairs. The default stayed silent on all 12 negatives and missed six positives. Loose mode found 11 of 12 target phrases and reported seven negatives.
+
 ## 0.7.0
 
 - [Watch three passes](https://263311487-ux.github.io/curious-loop/pulse.html) or run `curious-loop pulse --demo` offline. A saved prediction changes verdict, two notes suggest an analogy and the third pass stays quiet.

@@ -2,7 +2,15 @@
 
 **没人追问时，让 AI 自己找下一步值得查的事。** 数据变了，它会复查旧预测。两份笔记有共同线索，它会提出新问题。没新发现，就保持安静。
 
-[看三轮主动探索](https://263311487-ux.github.io/curious-loop/pulse.html?lang=zh) · [用自己的数据试试](https://263311487-ux.github.io/curious-loop/lab.html?lang=zh) · [在线体验](https://263311487-ux.github.io/curious-loop/?lang=zh) · [English](README.md) · [给 AI 的探索指引](skills/curious-loop/SKILL.md) · [探索日志](https://263311487-ux.github.io/curious-loop/journal.html?lang=zh)
+[用自己的笔记试试](https://263311487-ux.github.io/curious-loop/connect.html?lang=zh) · [看三轮主动探索](https://263311487-ux.github.io/curious-loop/pulse.html?lang=zh) · [用自己的数据试试](https://263311487-ux.github.io/curious-loop/lab.html?lang=zh) · [English](README.md) · [给 AI 的探索指引](skills/curious-loop/SKILL.md) · [探索日志](https://263311487-ux.github.io/curious-loop/journal.html?lang=zh)
+
+**面包店和打印店有什么共同点？** 两家都试着减小每批处理量。第一炉面包和第一份印件，会不会都能更早交付？[粘贴自己的两段笔记](https://263311487-ux.github.io/curious-loop/connect.html?lang=zh)，或[下载离线版](https://github.com/263311487-ux/curious-loop/releases/download/v0.8.0/curious-loop-connect.html)。勾选“允许弱关联”，可以查看被筛掉的提问。[实测中哪些问题会漏掉](docs/connect.md#中文说明)。
+
+```sh
+python -m curious connect examples/studio.md examples/greenhouse.md
+```
+
+### 没人追问时，它会做什么？
 
 在一组模拟客服工单里，实时草稿组平均 **53 秒**关单，完整草稿组 **42 秒**。换一组数据，实时组降到 **34 秒**。第一轮，程序发现同一个预测的检验结果反转了。第二轮，它把录音棚和温室两份笔记里的“反馈延迟”联系起来。第三轮，没有新消息。
 
@@ -10,7 +18,7 @@
 python -m curious pulse --demo
 ```
 
-在仓库里运行上面的命令，或安装后用 `curious-loop pulse --demo`。它会用临时笔记本离线复算。无需安装就能[下载三轮探索的离线演示](https://github.com/263311487-ux/curious-loop/releases/download/v0.7.0/curious-loop-pulse.html)，用浏览器打开即可。也可以[指定自己的文件、限制检查次数或接入本地模型](docs/pulse.md#中文上手)。
+在仓库里运行上面的命令，或安装后用 `curious-loop pulse --demo`。它会用临时笔记本离线复算。无需安装就能[下载三轮探索的离线演示](https://github.com/263311487-ux/curious-loop/releases/download/v0.8.0/curious-loop-pulse.html)，用浏览器打开即可。也可以[指定自己的文件、限制检查次数或接入本地模型](docs/pulse.md#中文上手)。
 
 ### 你会先追问哪一条？
 
@@ -20,7 +28,7 @@ python -m curious pulse --demo
 
 ## 快速开始
 
-**浏览器体验**　[打开实验台](https://263311487-ux.github.io/curious-loop/lab.html?lang=zh) 或[下载单文件离线版](https://github.com/263311487-ux/curious-loop/releases/download/v0.7.0/curious-loop-lab.html)。可以重放示例、自己做预测，或者让 AI 提问。浏览器内的计算无需安装软件或提供密钥。
+**浏览器体验**　[打开实验台](https://263311487-ux.github.io/curious-loop/lab.html?lang=zh) 或[下载单文件离线版](https://github.com/263311487-ux/curious-loop/releases/download/v0.8.0/curious-loop-lab.html)。可以重放示例、自己做预测，或者让 AI 提问。浏览器内的计算无需安装软件或提供密钥。
 
 1. 写几句背景，粘贴或选择 CSV。表格里要有一列叫 `group`，其他列填数值。也可以直接用模拟工单试。
 2. 预览提示词，确认可以分享再发给 AI。提示词包含笔记全文、列名、组名、总行数和之前的问题摘要，不包含 CSV 的测量值。

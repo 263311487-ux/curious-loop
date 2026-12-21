@@ -34,7 +34,7 @@ curious-loop pulse --notes design.md --notes research.md --memory .curious/proje
 - A numeric `--table` needs a `group` column and numeric metrics. Seed predictions with [investigate](inquiry.md) or explicitly enable a model for new ones. A fresh notebook with a table alone has no predictions to revisit. Each latest, undismissed test keeps its original direction. It needs the same filenames and the original quotation on its cited line or at just one new location. Missing quotes, groups or metrics skip that test. Reordering rows or changing only unrelated numbers stays quiet.
 - Saved predictions with changed verdicts come first, then changed means or sample sizes. Next come changes to grouped `--csv` or documentation `--manifest` checks, requested follow-ups, mix checks, fresh counterexamples and open questions. [Explicit votes](topics.md) inform the open-question ranking. Every third new top-level question or connection favors unseen topics by default. Adjust with `--explore-every 2` through `100`.
 - Choose up to 12 distinct UTF-8 notes totaling at most 1 MiB. The first pairs with the table, manifest or optional model. With a table or model, that first note must fit 24 KiB and 500 lines. Avoid reusing a filename across unrelated inputs. Keep a separate private notebook per project. Local JSON can contain excerpts and results. Never publish your private notebook.
-- Word overlap is a heuristic. Mark a distinctive phrase with backticks in two notes to help the engine spot it. An open receipt is a suggestion for a test. The program never executes instructions in a note.
+- [Cross-note questions](connect.md) now favor marked terms and passages with change or measurement cues on both sides. Use `--loose` to include weaker matches. `--explain` reports the number of pairs filtered before deduplication. Word overlap is a heuristic. Mark a distinctive phrase with backticks in two notes to help the engine spot it. An open receipt is a suggestion for a test. The program never executes instructions in a note.
 
 ## A separate agent tried the next question
 
@@ -70,7 +70,7 @@ python -m curious pulse --notes design.md --notes research.md --memory .curious/
 
 第一轮立即开始，之后每轮结束等 60 秒再查。每轮最多报一条，默认只检查一次。去掉 `--explain` 后，没有新线索就不输出。Ctrl+C 可以中止。程序不会安装定时任务。一次最多 60 轮，每轮间隔 5 至 3600 秒。
 
-若要复验旧预测，先用 `investigate` 把预测存入同一记忆目录。再给 `pulse` 提供同名的首份笔记和 `--table` 数据表。可以直接复制[上面的四条命令](#use-a-private-notebook)，观察结论翻转、跨笔记联想、静默和恢复旧数据后的再次翻转。已忽略、缺少引文或找不到分组和指标的预测会跳过。共同用词只能提示一个可能的联系。
+若要复验旧预测，先用 `investigate` 把预测存入同一记忆目录。再给 `pulse` 提供同名的首份笔记和 `--table` 数据表。可以直接复制[上面的四条命令](#use-a-private-notebook)，观察结论翻转、跨笔记联想、静默和恢复旧数据后的再次翻转。已忽略、缺少引文或找不到分组和指标的预测会跳过。共同用词只能提示一个可能的联系。[跨笔记联想](connect.md#中文说明)默认优先选择标记词或两边都出现变化、测量线索的词。用 `--loose` 可以纳入弱关联。
 
 只读取指定资料和项目记忆。最多 12 份笔记，合计不超过 1 MiB。带表格或模型时首份笔记限 24 KiB、500 行。每个项目请分开存放记忆，记录里可能有原文。默认离线。指定 `--ollama MODEL` 后，只有本地线索用完才会请求提问。首份笔记、表结构、分组名、行数、近期问题摘要和结果状态、相关偏好可能发给该服务。只使用可信的本地服务。每轮至多一次生成，整次运行默认一次，可用 `--model-budget 2` 或 `3` 增加。模型拒答或重复时会保存空的标记文件，防止相同上下文在重启后反复调用。
 

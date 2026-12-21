@@ -1,0 +1,22 @@
+[
+  {"id":"en-batch","language":"en","left":"At the bakery, a smaller batch size got the first loaves onto the shelf sooner.","right":"We doubled batch size for photo exports. Customers waited longer for their first proof.","target":"batch size","why":"Vary the number of items processed together and time the first usable output."},
+  {"id":"en-pitch","language":"en","left":"Raising the pitch made the flute easier to hear above the strings.","right":"A shorter pitch helped the founders get a second meeting.","target":null,"why":"The musician means sound frequency. The founders mean a presentation."},
+  {"id":"en-overlap","language":"en","left":"Extra overlap between aerial photos left fewer gaps in the stitched map.","right":"Roofers increased the overlap of adjacent shingles to keep rain out.","target":"overlap","why":"Change the fraction covered twice and count breaks in coverage."},
+  {"id":"en-template","language":"en","left":"Prepared for internal circulation only.\nThe ferry needs a new timetable.","right":"Prepared for internal circulation only.\nTwo portraits are on loan.","target":null,"why":"Only the stock distribution notice is shared."},
+  {"id":"en-cooldown","language":"en","left":"A longer `cooldown` stopped the doorbell from ringing twice for one visitor.","right":"Adding a cooldown to price alerts cut the number of duplicate messages.","target":"cooldown","why":"Vary the minimum time between triggers and count unwanted repeats."},
+  {"id":"en-calendar","language":"en","left":"The costume fitting moved to Thursday after lunch.","right":"Thursday is when the pottery shop gets new clay.","target":null,"why":"Two unrelated events happen to share a weekday."},
+  {"id":"en-padding","language":"en","left":"Increasing padding around each button reduced accidental taps on the touchscreen.","right":"More padding between glass jars meant fewer chipped rims in transit.","target":"padding","why":"Vary the protective margin around neighboring objects and measure accidental contact."},
+  {"id":"en-link","language":"en","left":"Read the [installation guide](guide.md) before mounting the shelf.","right":"See the [installation guide](guide.md) to set up the font.","target":null,"why":"A generic navigation label occurs in unrelated instructions."},
+  {"id":"en-sample","language":"en","left":"Lowering the `sampling rate` hid short bursts of noise in the field recording.","right":"At a higher `sampling rate`, our smart meter caught brief power spikes.","target":"sampling rate","why":"Compare the proportion of short events detected at several readings per second."},
+  {"id":"en-heading","language":"en","left":"# Maintenance\nOil the bicycle chain every month.","right":"# Maintenance\nArchive old invoices each winter.","target":null,"why":"A shared section heading alone gives no particular variable to compare."},
+  {"id":"zh-apple","language":"zh","left":"苹果发布了新的平板电脑。","right":"果园里最早成熟的苹果已经装箱。","target":null,"why":"一处指公司，一处指水果。"},
+  {"id":"zh-spacing","language":"zh","left":"菜畦里把幼苗间距拉大后，叶片很少互相遮挡。","right":"缩小展架上相框的间距，边上的照片就容易被挡住。","target":"间距","why":"改变相邻物体之间的距离，观察被遮住的面积。"},
+  {"id":"zh-template","language":"zh","left":"本页仅供内部参考。\n新开的海边步道全长两公里。","right":"本页仅供内部参考。\n这台钢琴上个月刚调过音。","target":null,"why":"相同的部分只有页首说明。"},
+  {"id":"zh-spin","language":"zh","left":"风扇转速越高，桌上的纸条飘得越远。","right":"把陶轮的转速调低，飞到围裙上的泥点少了。","target":"转速","why":"可以分别调节每分钟旋转的圈数，记录纸条或泥点飞出的距离。"},
+  {"id":"zh-location","language":"zh","left":"摄影展明年搬去杭州。","right":"杭州寄来的咖啡豆今天到了。","target":null,"why":"地名碰巧相同，两件事之间没有可核对的联系。"},
+  {"id":"zh-lead","language":"zh","left":"车站广播的`提前量`增加了两分钟，错过检票的旅客变少了。","right":"烘焙课试着增加预热的提前量，面团发好时炉温更容易达标。","target":"提前量","why":"比较提前多久开始准备与未能按时就绪的比例。"},
+  {"id":"zh-duplicate","language":"zh","left":"画室随记。湿度升高，纸张卷边。","right":"湿度升高，纸张卷边。摘自昨天的随记。","target":null,"why":"第二份笔记只是照录了同一条观察。"},
+  {"id":"zh-sampling","language":"zh","left":"缩短采样间隔后，气象站能捕捉到几秒钟的阵风。","right":"录舞蹈动作时，采样间隔太长会漏掉快速转身。","target":"采样间隔","why":"调整两次测量相隔的时长，统计漏掉了多少短暂事件。"},
+  {"id":"zh-completed","language":"zh","left":"- [x] 把旧书架搬到仓库","right":"- [x] 去仓库领取画笔","target":null,"why":"两件已完成的差事都提到了仓库，没有共同的待检验因素。"},
+  {"id":"zh-thickness","language":"zh","left":"窗帘的`厚度`加了一倍，清晨透进来的光明显变少。","right":"减小灯罩的`厚度`，书桌上的照度会提高吗？","target":"厚度","why":"在各自材质和光源固定时，比较薄厚对透光量的影响。"}
+]
