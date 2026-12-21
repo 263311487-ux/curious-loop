@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "curious-loop"
+version = "0.1.0"
+description = "Give your AI agent a question to investigate and evidence to check."
+requires-python = ">=3.10"
+readme = "README.md"
+license = {file = "LICENSE"}
+dependencies = []
+
+[project.scripts]
+curious-loop = "curious.__main__:main"
+
+[project.urls]
+Homepage = "https://github.com/263311487-ux/curious-loop"
+
+[tool.setuptools]
+packages = ["curious"]

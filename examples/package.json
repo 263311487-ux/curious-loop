@@ -1,0 +1,7 @@
+{
+  "name": "synthetic-example",
+  "private": true,
+  "scripts": {
+    "evaluation": "echo example"
+  }
+}

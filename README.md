@@ -1,0 +1,75 @@
+# Curious Loop
+
+**Give your AI agent a question you forgot to ask.** It can revisit an unfinished thought, test a prediction against your data, and bring back a counterexample with the steps to reproduce it.
+
+[简体中文](README.zh-CN.md) · [Agent skill](skills/curious-loop/SKILL.md) · [Try the data](examples/results.csv) · [How it works](#how-it-works)
+
+> **Atlas won 83% to 37%. Should we ship it?**
+> Curious Loop checked each difficulty level. Birch won both. Give each model the same mix of easy and hard tasks and the ranking flips.
+
+![Synthetic evaluation. Reweighting the groups changes Atlas from 83 to 55 percent and Birch from 37 to 65 percent.](docs/experiment.png)
+
+Run it in a checkout with Python 3.10+. No API key or runtime dependencies.
+
+```sh
+git clone https://github.com/263311487-ux/curious-loop.git
+cd curious-loop
+python -m curious demo
+```
+
+Open [index.html](index.html) locally to move the difficulty slider. The example is synthetic. Small groups contain only ten trials. Re-test on matched tasks before making a release decision.
+
+## Try it with your agent
+
+Give a coding agent the [standalone skill](skills/curious-loop/SKILL.md) and a narrow scope. For clients that support the skills CLI, use `npx skills add 263311487-ux/curious-loop --skill curious-loop`. You can also point your agent directly at the file in this checkout.
+
+> Use Curious Loop on the files in examples/. Which assumption would change my release decision? Check one, show the evidence, and leave me one useful question.
+
+The skill guides the host model through question selection, a prediction, a control and a follow-up. It can work from the text alone. The optional Python companion runs a few specific checks deterministically and remembers what it already surfaced. Host model use follows your client's data and cost settings.
+
+## Follow a loose end
+
+```sh
+python -m curious run --notes examples/notes.md --manifest examples/package.json --memory .curious
+python -m curious run --notes examples/notes.md --manifest examples/package.json --memory .curious
+```
+
+The first pass finds a documented npm script missing from the paired manifest. The second skips it and returns a question about a cached ranking. A third has no new leads. Use a fresh memory folder for this walkthrough.
+
+After checking a lead, replace ID with its printed 20-character ID and supply the actual result and evidence. This example records the documentation finding.
+
+```sh
+python -m curious record ID --memory .curious --result "The names differ" --evidence "notes.md line 3 vs package.json scripts" --follow-up "Did evaluation replace evaluate in the release guide?"
+python -m curious run --memory .curious
+```
+
+A follow-up links to its parent. A review is a claim supplied by you or your agent. The CLI never silently upgrades it to a verified fact.
+
+## How it works
+
+| What you give it | What it checks | What comes back |
+| --- | --- | --- |
+| [Grouped results](examples/results.csv) | Does the overall winner lose to a rival in every shared group? | Raw counts in JSON, rates, equal-weight comparison |
+| [Markdown](examples/notes.md) + [package.json](examples/package.json) | Is a literal npm script name absent? | Line reference, exact mismatch and possible alternative |
+| Markdown notes | Loose ends like unchecked boxes, TODO, untested, 待验证, 尚未实测 | Open question and a proposed control |
+| [Distant sections](examples/garden.md) | Does a rare shared term point to a useful analogy? | Two passages and a test that could break the analogy |
+
+```sh
+python -m curious run --csv examples/results.csv --json
+python -m curious run --notes examples/garden.md --wander
+python -m curious run --notes examples/notes.md --memory .curious --checks 3 --interval 60 --quiet
+```
+
+A pass prioritizes measured discrepancies, saved follow-ups, optional connections and ordinary open questions, in that order. Use `--limit 3` to surface up to three per pass. Checks run immediately, then at the given interval, in the foreground. Press Ctrl+C to stop. Multiple passes require memory and emit only new results. With `--json` each nonempty pass emits one JSON array per line. A single JSON pass returns an array even when empty.
+
+### Bounds and privacy
+
+- Supply individual UTF-8 files up to 1 MiB each. The Python tool reads named files and its own memory folder. It never runs commands found in a document, crawls directories for inputs or calls a model. No daemon or schedule is installed.
+- Without `--memory`, results go to stdout. With it, new leads and reviews are saved once each as plain JSON. These can contain source quotes. Use a separate private directory per project. Source labels use basenames. Each saved lead accepts one review. Only new evidence or a new question should bring a lead back.
+- The CSV check uses integer counts and exact fractions. It requires a unique overall winner and at least two shared groups. It checks for a strict reversal on common support. It does not estimate causality or statistical significance.
+- The docs check covers simple inline commands and labelled shell fences. The question and connection checks are heuristics. Connections use word overlap in nonadjacent headings, not embeddings. The CLI cannot perform arbitrary science. A host agent or human chooses how to test an open lead.
+- [Design notes and examples](docs/method.md) · [MIT license](LICENSE)
+
+## Help improve the next question
+
+Run `python -m unittest discover -s tests`. To contribute, bring a tiny invented example where the tool missed an important question or drew an unhelpful connection. Include the control case where it should stay quiet. Please keep real notes, conversations and memory folders private.

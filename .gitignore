@@ -1,0 +1,10 @@
+__pycache__/
+*.py[cod]
+.venv/
+.curious/
+*.egg-info/
+build/
+dist/
+*.receipt.json
+*.zip
+.env*
