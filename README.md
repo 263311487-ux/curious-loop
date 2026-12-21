@@ -2,7 +2,7 @@
 
 **Give your AI a reason to ask a second question.** It can revisit unfinished work, look beyond your usual interests and check a prediction against data you keep out of the prompt.
 
-[Try the demo](https://263311487-ux.github.io/curious-loop/) · [简体中文](README.zh-CN.md) · [Agent skill](skills/curious-loop/SKILL.md) · [Exploration journal](https://263311487-ux.github.io/curious-loop/journal.html)
+[Test your own CSV](https://263311487-ux.github.io/curious-loop/lab.html) · [Try the demo](https://263311487-ux.github.io/curious-loop/) · [简体中文](README.zh-CN.md) · [Agent skill](skills/curious-loop/SKILL.md) · [Exploration journal](https://263311487-ux.github.io/curious-loop/journal.html)
 
 Tell it that latency matters. It asks whether a video could show its first frame sooner. Switch on exploration and it notices a different risk in the same three notes. **Will the extra build minutes exhaust the free trial?**
 
@@ -10,7 +10,11 @@ Tell it that latency matters. It asks whether a video could show its first frame
 
 ## Quick start
 
-**In a browser** · [Choose a topic and copy the resulting prompt](https://263311487-ux.github.io/curious-loop/). The prompt includes the sample notes. Paste it into a chat to design a test. The page simulates feedback locally and makes no model calls.
+**In a browser** · [Open the prediction lab](https://263311487-ux.github.io/curious-loop/lab.html) or [download a single HTML file](https://github.com/263311487-ux/curious-loop/releases/download/v0.6.0/curious-loop-lab.html). Replay a saved prediction, make your own or ask an AI. No install or API key needed for local checks.
+
+1. Write a few notes and paste a CSV with a `group` column and numeric metrics. Or try the included synthetic tickets.
+2. Preview the prompt. It contains your notes, labels, row count and earlier question summaries, without the CSV measurements. Only paste it into a chat you trust.
+3. Paste the JSON reply back. The browser checks the quote and compares the two group means. Copy the updated prompt to ask a different question. [What stays local](docs/inquiry.md#browser-lab).
 
 **In a Codex project** · Run this with Node.js to add the [skill](skills/curious-loop/SKILL.md) to the current project. It installs instructions only. Your agent uses its normal permissions, privacy and billing settings.
 
@@ -30,7 +34,7 @@ cd curious-loop
 python -m curious demo --case stones --loop
 ```
 
-For a command that works outside the checkout, install with `python -m pip install .` in a virtual environment. Then use `curious-loop demo --case stones --loop`.
+For a command that works outside the checkout, install with `python -m pip install .` in a virtual environment. Then use `curious-loop demo --case stones --loop`. Run `curious-loop lab --html lab.html` to create a fresh offline lab.
 
 ## Two checks against public sources
 

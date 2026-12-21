@@ -40,7 +40,7 @@ aside{min-width:0}article section{min-width:0}.answer b{overflow-wrap:anywhere}
 <p data-zh="给它一份笔记。它会找出没做完的实验，核对证据，记住你认为有用的问题。">Give your agent a notebook. It finds unfinished experiments, checks predictions and remembers which questions you found useful.</p>
 <div class="actions">
 <button class="journal" id="copy" data-zh="复制这次追问" aria-live="polite">Copy agent prompt</button>
-<a class="more" href="stones.html" data-zh="用真实数据试试 →">Try real data →</a>
+<a class="more" href="lab.html" data-zh="用自己的数据试试 →">Try your own CSV →</a>
 </div>
 <p class="help" data-zh="复制后直接发给 AI。提示词自带模拟笔记，无需安装。">Paste it into your AI chat. It includes all three sample notes.</p>
 <details id="instructions"><summary data-zh="预览提示词和安装方式">Preview prompt and setup</summary>
@@ -67,7 +67,7 @@ python -m curious demo --case stones --loop</code></details>
 <div class="answer" aria-live="polite"><div class="row"><span class="cap" data-zh="优先追问">Next question</span><code id="source"></code></div><b id="next"></b><p id="why"></p></div>
 </aside>
 </article>
-<footer><div><a href="pilot.html" data-zh="试一次模型盲测 →">Try a blind prediction →</a><a href="benchmark.html" data-zh="寻找排名反转 →">Test a ranking →</a><a href="journal.html" data-zh="看探索记录 →">Inspect the journal →</a></div><span data-zh="模拟反馈演示 · 选择仅在当前页生效">Simulated feedback · Choices stay on this page</span></footer>
+<footer><div><a href="stones.html" data-zh="复算公开数据 →">Explore real data →</a><a href="pilot.html" data-zh="试一次模型盲测 →">Try a blind prediction →</a><a href="benchmark.html" data-zh="寻找排名反转 →">Test a ranking →</a><a href="journal.html" data-zh="看探索记录 →">Inspect the journal →</a></div><span data-zh="模拟反馈演示 · 选择仅在当前页生效">Simulated feedback · Choices stay on this page</span></footer>
 </main>
 <script>
 const el=id=>document.getElementById(id)

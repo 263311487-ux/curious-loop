@@ -1,5 +1,11 @@
 # Curious Loop releases
 
+## 0.6.0
+
+- [Try your own inputs](https://263311487-ux.github.io/curious-loop/lab.html) in the bilingual prediction lab. Paste notes and a numeric CSV, replay the example, ask your own agent or make a prediction yourself.
+- Verify the quotation, compare group means exactly and pass the verdict back for a different question. A session ends after at most three checks. Download selected results as JSON.
+- Run `curious-loop lab --html lab.html` to save a standalone file for offline use. The browser does not send your notes or CSV to a service. Review the [prompt contents and limits](docs/inquiry.md#browser-lab) before sharing anything.
+
 ## 0.5.0
 
 - Give an agent room to explore. `run --memory DIR --explore-every 2 --explain` favors an unseen topic on every second new open question. The count survives restarts. Reviews and evidence checks do not consume turns. Existing notebooks work unchanged. [Ranking rules](docs/topics.md)

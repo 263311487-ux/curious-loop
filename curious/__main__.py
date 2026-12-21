@@ -13,6 +13,8 @@ def parser():
     cli = argparse.ArgumentParser(prog="curious-loop", description="Find one question worth testing.")
     cli.add_argument("--version", action="version", version=__version__)
     sub = cli.add_subparsers(required=True, dest="command")
+    lab = sub.add_parser("lab", help="Save the offline experiment lab as a single HTML file")
+    lab.add_argument("--html", type=Path, required=True, help="New .html file to create")
     demo = sub.add_parser("demo", help="Try a bundled case offline")
     demo.add_argument("--case", choices=("synthetic", "stones"), default="synthetic",
                       help="Synthetic benchmark (default) or historical kidney stone counts")
@@ -166,6 +168,11 @@ def main():
             stream.reconfigure(errors="backslashreplace")
     args = parser().parse_args()
     try:
+        if args.command == "lab":
+            from .lab_export import export
+            export(args.html)
+            print(f"Offline lab saved to {args.html}")
+            return 0
         if args.command == "interests":
             if not args.memory.is_dir():
                 raise ValueError("Choose an existing memory directory")

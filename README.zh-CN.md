@@ -2,7 +2,7 @@
 
 **让 AI 多问一句，还会自己找证据。** 它可以重拾没做完的实验，偶尔跳出你熟悉的主题，再用没放进提示词的数据检验预测。
 
-[在线体验](https://263311487-ux.github.io/curious-loop/?lang=zh) · [English](README.md) · [给 AI 的探索指引](skills/curious-loop/SKILL.md) · [探索日志](https://263311487-ux.github.io/curious-loop/journal.html?lang=zh)
+[用自己的数据试试](https://263311487-ux.github.io/curious-loop/lab.html?lang=zh) · [在线体验](https://263311487-ux.github.io/curious-loop/?lang=zh) · [English](README.md) · [给 AI 的探索指引](skills/curious-loop/SKILL.md) · [探索日志](https://263311487-ux.github.io/curious-loop/journal.html?lang=zh)
 
 告诉它你在意时延，它会先问视频能不能更早显示第一帧。勾选“这次优先探索陌生主题”，它会从同一份笔记里发现另一个风险。**免费额度能覆盖新增的构建时长吗？**
 
@@ -10,7 +10,11 @@
 
 ## 快速开始
 
-**浏览器体验**　[选一个主题，复制这次追问](https://263311487-ux.github.io/curious-loop/?lang=zh)，直接发给你常用的 AI。提示词自带模拟笔记，网页只在本地演示选择过程，不调用模型。
+**浏览器体验**　[打开实验台](https://263311487-ux.github.io/curious-loop/lab.html?lang=zh) 或[下载单文件离线版](https://github.com/263311487-ux/curious-loop/releases/download/v0.6.0/curious-loop-lab.html)。可以重放示例、自己做预测，或者让 AI 提问。浏览器内的计算无需安装软件或提供密钥。
+
+1. 写几句背景，粘贴或选择 CSV。表格里要有一列叫 `group`，其他列填数值。也可以直接用模拟工单试。
+2. 预览提示词，确认可以分享再发给 AI。提示词包含笔记全文、列名、组名、总行数和之前的问题摘要，不包含 CSV 的测量值。
+3. 把 AI 回复的 JSON 粘贴回来，浏览器会核对引文、比较两组均值。复制更新后的提示词，让 AI 根据结果追问。每次最多三轮，可以下载包含引文和均值的验证记录。
 
 **在 Codex 项目中使用**　在项目目录里用 Node.js 运行下方命令。它只安装[探索指引](skills/curious-loop/SKILL.md)，不包含示例文件和 Python 工具。模型权限、隐私和费用设置沿用你的客户端。
 
@@ -30,7 +34,7 @@ cd curious-loop
 python -m curious demo --case stones --loop
 ```
 
-想在任意目录使用命令行工具，可在虚拟环境中运行 `python -m pip install .`，之后用 `curious-loop demo --case stones --loop` 即可复算。
+想在任意目录使用命令行工具，可在虚拟环境中运行 `python -m pip install .`，之后用 `curious-loop demo --case stones --loop` 即可复算。用 `curious-loop lab --html lab.html` 可以生成一份新的离线实验台。
 
 ## 用两份公开资料试试
 

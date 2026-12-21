@@ -24,3 +24,5 @@ jobs:
         working-directory: ${{ runner.temp }}
       - run: curious-loop demo --case stones --loop --json
         working-directory: ${{ runner.temp }}
+      - run: curious-loop lab --html curious-loop-offline.html
+        working-directory: ${{ runner.temp }}

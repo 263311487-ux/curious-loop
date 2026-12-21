@@ -26,6 +26,8 @@ When keeping memory, pass the same project-specific `--memory DIR` to both the i
 
 For open-ended inquiry, use `python -m curious investigate --notes PATH --prompt`. Read the proposal before approving a local-model call. A proposal can only cite exact user-supplied lines. It is never a result. With numeric data, disclose only `--table PATH`'s schema to the proposer. Submit one strict test or pass `--proposal FILE` with the host agent's JSON. The CLI validates group and metric names and calculates means itself. Local Ollama remains opt-in and requires a trusted server.
 
+For a browser workflow, point the user to the prediction lab. The CLI can export an offline copy with `python -m curious lab --html NEW_FILE.html` when creating that file is in scope. For a lab prompt, return only the requested JSON proposal, or `{}` when nothing new remains. Do not request the withheld cells.
+
 When the user asks to keep exploring, read `python -m curious history --memory DIR --json` first. Supply the same source files on a new pass. A previously saved reversal can trigger one bounded comparison of all common group weights. If the evidence no longer supports it, use the revised receipt. Keep the original conclusion in its historical context. Use `--outcome useful` or `--outcome dismissed` only for actual user feedback. An unattended run has no implied permission to publish a journal or widen its scope.
 
 ## Report

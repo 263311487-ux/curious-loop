@@ -8,6 +8,9 @@ on:
       - journal.html
       - pilot.html
       - stones.html
+      - curious/lab/**
+      - curious/lab_export.py
+      - curious/__main__.py
       - .github/workflows/pages.yml
   workflow_dispatch:
 permissions:
@@ -27,10 +30,14 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
       - name: Copy only the public examples
         run: |
           mkdir _public
           cp index.html benchmark.html journal.html pilot.html stones.html _public/
+          python -m curious lab --html _public/lab.html
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _public

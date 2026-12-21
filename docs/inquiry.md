@@ -1,5 +1,27 @@
 # Let your agent ask, then check its prediction
 
+## Browser lab
+
+[Open the lab](https://263311487-ux.github.io/curious-loop/lab.html) or run `python -m curious lab --html experiment.html` in a checkout to write a standalone HTML file. Use a fresh filename. Open it in a recent browser with JavaScript enabled. No local server or Python process needs to stay running. The HTML file attached to the release contains the same synthetic inputs and bundled scripts.
+
+**Replay** checks two saved predictions against eight synthetic tickets. **Predict myself** turns a line you select into the source for a comparison. **Ask an AI** prepares a prompt for a chat of your choice. The page itself makes no model calls. Review what would be shared, copy it to a fresh chat, then paste the JSON response back. A single JSON code fence is accepted. The CLI expects plain JSON.
+
+For a custom run, select **Use my data**. A simple input might say “The team expects reminders to shorten the wait. Could reminders also cause more support requests?” Use two or more observations per group, in a table like this one.
+
+```csv
+group,wait_days,requests
+reminder,2,1
+reminder,4,2
+none,5,0
+none,3,0
+```
+
+- A prediction cites a line from the notes and selects one metric, two groups and a direction. The browser checks the quote and computes exact means from decimal input. A tie fails either strict prediction.
+- Copy the refreshed prompt to continue after a surprise. Changing the wording or swapping the two groups cannot make the same comparison new. The lab stops at three checks, when no group and metric combinations remain, or when the model returns `{}`. Editing the inputs starts over.
+- The prompt contains **all notes**, metric names, group names, total row count, and earlier questions, tests and verdicts. The lab omits raw measurement cells, per-group counts and computed means. Text or names you supply may reveal sensitive information or the answer. Review each prompt before copying. Anything you paste into a model follows that service’s policies.
+- No upload, telemetry, local storage or background job is used by the page. Inputs and results stay in page memory. Clipboard history, browser extensions and files you download are outside the page’s control. The optional results JSON contains quoted excerpts, predictions, group counts and means. It omits the raw CSV. Each `checks[i].proposal` can be saved as plain JSON and replayed with the same notes and table in the CLI.
+- Use a new matched sample for independent verification. Trying multiple questions on one table is exploratory. A match does not demonstrate cause, significance or model quality.
+
 ## Start without a model server
 
 ```sh

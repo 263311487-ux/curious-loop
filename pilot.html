@@ -34,7 +34,7 @@ h1{font:700 clamp(37px,5.1vw,66px)/1.09 "Trebuchet MS",Arial;letter-spacing:-.05
 <table><thead><tr><th data-zh="模式">Mode</th><th data-zh="首字 / 秒">First text (s)</th><th data-zh="关单 / 秒">Close (s)</th><th data-zh="修正次数">Corrections</th></tr></thead><tbody id="rows"></tbody></table>
 <code style="overflow-wrap:anywhere">python -m curious investigate --notes examples/pilot.md --table examples/pilot.csv --proposal examples/pilot.proposal.json --proposal examples/pilot.followup.json</code>
 </details>
-<footer><a href="https://github.com/263311487-ux/curious-loop/tree/main/examples" data-zh="查看提案和数据 ↗">Inspect proposals and data ↗</a><button id="reset" data-zh="重新预测">Try again</button></footer>
+<footer><a href="lab.html" id="lab" data-zh="用自己的数据验证 →">Check your own data →</a><a href="https://github.com/263311487-ux/curious-loop/tree/main/examples" data-zh="查看提案和数据 ↗">Inspect proposals and data ↗</a><button id="reset" data-zh="重新预测">Try again</button></footer>
 </main>
 <script>
 const id=k=>document.getElementById(k)
@@ -48,6 +48,7 @@ function chart(col){
 }
 function draw(){
  document.documentElement.lang=zh?'zh':'en'
+ id('lab').href='lab.html'+(zh?'?lang=zh':'')
  id('back').href='./index.html'+(zh?'?lang=zh':'')
  id('language').textContent=zh?'English':'中文'
  for(const [n,en] of text)n.innerHTML=zh?n.dataset.zh:en

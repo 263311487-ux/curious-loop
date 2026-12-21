@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="Ask an AI to make a prediction without seeing the measurements. Check its answer in your browser with your own CSV.">
+<title>Curious Loop · Prediction lab</title>
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:#eff0fc;color:#201d40;font:16px/1.52 "Segoe UI",Arial,sans-serif}
+main{width:min(1100px,92%);margin:auto;padding-bottom:32px}
+header,nav,.row,footer,.controls,.tabs{display:flex;align-items:center;gap:13px;justify-content:space-between;flex-wrap:wrap}
+header{padding:23px 0 32px}
+button,a,summary,label[for]{cursor:pointer}
+a,button{color:#4835cd;font:600 15px/1.4 "Segoe UI",Arial,sans-serif;text-underline-offset:4px}
+button{border:1px solid #cecee5;padding:9px 16px;background:transparent;border-radius:24px}
+:focus-visible{outline:3px solid #c14427;outline-offset:4px}
+button:hover{background:#e7e5fc}
+header a,header button{color:inherit;font-size:14px}
+.brand{display:flex;align-items:center;font-weight:700;text-decoration:none;letter-spacing:-.8px;gap:9px;font-size:22px}
+h1{font:700 clamp(39px,4.4vw,58px)/1.08 "Trebuchet MS",Arial,sans-serif;letter-spacing:-.055em;margin:0 0 12px}
+em{font-family:Georgia,serif;color:#4835cd}
+html[lang=zh] h1{letter-spacing:-.025em;line-height:1.28}
+html[lang=zh] em{font-style:normal}
+p{color:#54516d;margin:8px 0}
+.intro{font-size:18px;margin-bottom:25px}
+.layout{display:grid;grid-template-columns:.96fr 1.04fr;gap:21px;align-items:start}
+section{background:white;border-radius:24px;padding:25px 27px;border:1px solid #dedff2;min-width:0;box-shadow:0 10px 30px #25214e07}
+h2,h3{margin:0;font-size:21px;line-height:1.35;letter-spacing:-.025em}
+h3{font-size:18px}
+.label,.chip,code,.meta{font:600 13px/1.5 Consolas,monospace}
+.label{text-transform:uppercase;letter-spacing:.05em;color:#5142ba}
+.chip{border-radius:20px;background:#e1f6ee;color:#116858;padding:5px 11px;letter-spacing:0}
+.row{gap:8px}
+.controls{justify-content:flex-start;gap:10px;margin-top:15px}
+.subtle{border:0;padding:3px 0;text-decoration:underline;text-underline-offset:4px;border-radius:0}
+.subtle:hover{color:#201d40;background:none}
+.primary{background:#4835cd;color:#fff;border-color:#4835cd}
+.primary:hover{background:#31238d}
+.hint,.hint a,summary,.hint button{font-size:14px;color:#54516d}
+.hint a{color:#4835cd}
+label{font-weight:600;font-size:15px}
+textarea,select{font:15px/1.48 "Segoe UI",Arial,sans-serif;display:block;width:100%;padding:12px 14px;border:1px solid #c9cbe3;background:#f9faff;color:#271f52;border-radius:12px;min-width:0}
+textarea{resize:vertical;margin:7px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+textarea::placeholder{color:#767393}
+#csv,#prompt,#reply{font:14px/1.45 Consolas,monospace}
+#notes{height:151px}
+#csv{height:171px}
+#reply{height:113px}
+#sources{margin-top:17px;border-top:1px solid #dfdff0;padding-top:12px}#sources>summary{margin-bottom:12px}#sources[open]>summary{color:#53506d}#data{margin-bottom:0}#fileError:empty{display:none}#schema.error{color:#983a1e}#schema{overflow-wrap:anywhere;font-weight:600;color:#5142ba}
+details{margin:13px 0}
+summary{font-weight:600;color:#4835cd}
+#prompt{background:#f7f7ff;padding:13px;max-height:280px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;border-radius:10px}
+#action{scroll-margin-top:18px}
+.tabs{justify-content:start;border-bottom:1px solid #dedff2;margin:13px 0 16px;gap:22px}
+.tabs button{border:0;border-radius:0;padding:7px 0 8px;color:#68627f;border-bottom:3px solid transparent}
+.tabs button[aria-pressed=true]{color:#4835cd;border-color:#4835cd}
+.tabs button:hover{background:none;color:#201d40}
+#manual .fields{display:grid;grid-template-columns:1fr 80px 1fr;gap:10px;margin:10px 0}
+#manual select{margin-top:5px;padding:9px}
+#manual .fields label{min-width:0}
+.example{border-radius:15px;background:#25214e;color:white;padding:17px 20px 19px}
+.example p{color:#d7d3f1;margin:5px 0 10px}
+.example h3{font-size:19px}
+.example .label{color:#c9bfff;margin-bottom:5px}
+.example button{background:#f0edff;border:0;color:#312387}
+.example button:hover{background:white}
+.error{color:#993a1e;font-size:15px;font-weight:600;overflow-wrap:anywhere}
+#results{margin:13px 0 17px}
+.result{padding:14px 0;overflow-wrap:anywhere}
+.result+.result{border-top:1px solid #dedff2}
+.result strong{color:#126554}
+.result .miss{color:#9b391b}
+.result h3{margin:7px 0}
+blockquote{margin:10px 0;border-left:3px solid #cbc5ff;padding:0 0 0 12px;color:#585479;font-size:14px}
+.measure{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;text-align:center;border-radius:14px;padding:13px;background:#f0effd;color:#332487;font-size:23px;font-weight:700}
+.measure b{display:block;font:700 29px/1.26 "Trebuchet MS",Arial,sans-serif;letter-spacing:-1px}
+.measure b.long{font:600 15px/1.4 Consolas,monospace;letter-spacing:0}
+.measure div{font-size:14px;font-weight:600;min-width:0}
+.result .label{letter-spacing:0}
+footer{margin-top:25px;padding:15px 0;border-top:1px solid #c9cae2}
+footer p{max-width:710px}
+@media(max-width:900px){.layout{grid-template-columns:1fr}main{max-width:630px}header{padding:20px 0 24px}section{padding:21px}.intro{font-size:16px;margin-bottom:17px}}
+@media(max-width:500px){main{width:93%}header,nav{gap:8px}.brand{font-size:18px;gap:6px}.brand svg{max-width:30px}nav a,nav button{font-size:13px}nav button{padding:6px 10px}h1{font-size:37px}h2{font-size:19px}.layout{gap:14px}section{border-radius:18px;padding:18px 16px}.controls{gap:9px}button{font-size:14px;padding:9px 13px}.chip{font-size:12px}.tabs{gap:12px}.tabs button{font-size:14px}.tabs button[aria-pressed=true]{font-size:14px}#notes{height:123px}.example{padding:15px}#manual .fields{gap:6px;grid-template-columns:1fr 62px 1fr}#manual select{padding:6px}.measure b{font-size:25px}}
+@media(max-width:550px){
+  header{padding:12px 0 17px}h1{font-size:clamp(28px,7.75vw,37px)}.intro{font-size:15px;line-height:1.45;margin:8px 0 13px}
+  #sources:not([open]){margin-top:12px;padding-top:10px}
+  .layout:has(#useOwn:not([hidden])) #action{grid-row:1}
+  .layout:has(#useOwn:not([hidden])) #inputHint{display:none}
+  .tabs{margin:9px 0 12px}#results:empty{margin:0}#limits{margin-bottom:0}
+  textarea,#csv,#reply,select{font-size:16px}
+}
+@media(max-width:365px){.brand{font-size:16px}.brand svg{max-width:26px}.tabs button,.tabs button[aria-pressed=true]{font-size:13px}.tabs{gap:9px}nav,header{gap:5px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<a class="brand" id="home" href="./index.html"><svg style="width:39px" viewBox="0 0 44 44" aria-hidden="true"><ellipse cx="22" cy="22" rx="11" ry="21" transform="rotate(42 22 22)" fill="none" stroke="#4835cd" stroke-width="3.5"/><ellipse cx="22" cy="22" rx="11" ry="21" transform="rotate(-42 22 22)" fill="none" stroke="#4835cd" stroke-width="3.5"/><circle cx="22" cy="22" r="4" fill="#c14427"/></svg>Curious Loop</a>
+<nav><a href="https://github.com/263311487-ux/curious-loop">GitHub ↗</a><button id="language">中文</button></nav>
+</header>
+<h1><span data-zh="让 AI 先猜，">Let AI predict. </span><em data-zh="用数据验证。">Keep the data local.</em></h1>
+<p class="intro" data-zh="让 AI 只看笔记和表格结构。浏览器用原始数据核对预测，猜错了还能继续追问。">Give your AI the notes and table structure. Check its prediction here, then ask what it missed.</p>
+<noscript>This interactive notebook requires JavaScript.</noscript>
+<div class="layout">
+<section>
+<div class="row"><h2 data-zh="实验材料">Experiment inputs</h2><span class="chip" id="mode"></span></div>
+<p class="hint" id="inputHint"></p>
+<div class="controls" style="margin-top:10px">
+<button id="useOwn" data-zh="用自己的数据">Use my data</button>
+<button id="useExample" hidden data-zh="载入示例">Load sample</button>
+</div>
+<details id="sources" open>
+<summary data-zh="查看或编辑材料">Review or edit inputs</summary>
+<div class="row"><label for="notes" data-zh="笔记 · 将写入提示词">Notes · included in prompt</label></div>
+<textarea id="notes" autocomplete="off" spellcheck="false" translate="no" data-hint="What are you deciding? Describe the groups without the outcomes." data-placeholder="你要做什么决定？说明组别和背景，别写入测量结果。"></textarea>
+<details id="data">
+<summary data-zh="查看或编辑 CSV · 数值留在本机">View or edit CSV · measurements stay local</summary>
+<p class="hint" data-zh="一列名为 group，另加 1 至 16 个数值列。至少两组，每组至少两行。最多 1 MiB。">Use a group column and 1–16 numeric columns. At least two groups with two or more rows each. Up to 1 MiB.</p>
+<div class="row"><label for="csv">CSV</label><button class="subtle" id="fileBtn" data-zh="选择 CSV 文件">Choose CSV file</button></div>
+<input type="file" accept=".csv,text/csv" id="file" hidden>
+<p class="error" role="alert" id="fileError"></p>
+<textarea id="csv" spellcheck="false" autocomplete="off" translate="no" data-hint="group,seconds&#10;A,18&#10;A,19&#10;B,22&#10;B,24" data-placeholder="group,耗时&#10;甲,18&#10;甲,19&#10;乙,22&#10;乙,24"></textarea>
+</details>
+</details>
+<p id="schema" class="hint" aria-live="polite"></p>
+<p class="hint" data-zh="编辑材料会清空验证记录。网页不会上传或自动保存输入。">Edits reset your results. This page does not upload or auto-save inputs.</p>
+<button class="subtle" id="clear" data-zh="清空本页数据" hidden>Clear all inputs</button>
+</section>
+<section id="action">
+<div class="row"><h2 id="round"></h2><button id="restart" class="subtle" data-zh="重新开始">Start over</button></div>
+<div id="results" aria-live="polite"></div>
+<div id="archive" class="row" hidden><button id="save" data-zh="下载验证记录">Download results</button><small class="hint" data-zh="包含引用和均值，请妥善保存">Includes quotes and means. Keep private.</small></div>
+<div id="errors" class="error" role="alert"></div>
+<div id="next">
+<div class="tabs" role="group" aria-label="Prediction">
+<button id="sampleTab" aria-controls="sample" aria-pressed="true" data-zh="示例回放">Replay</button>
+<button id="aiTab" aria-controls="assistant" aria-pressed="false" data-zh="让 AI 提问">Ask an AI</button>
+<button id="manualTab" aria-controls="manual" aria-pressed="false" data-zh="自己预测">Predict myself</button>
+</div>
+<div class="example" id="sample">
+<div class="label" data-zh="模拟工单 · 已保存预测">Sample tickets · Saved prediction</div>
+<h3 id="sampleQuestion"></h3>
+<p id="sampleGuess"></p>
+<button id="replay"></button>
+</div>
+<div id="assistant" hidden>
+<p class="hint" id="shareInfo" data-zh="提示词包含完整笔记、列名、组名、总行数和之前的问题与判断。发给外部 AI 前请检查。">The prompt includes all notes, labels, total row count and prior questions and verdicts. Review it before sharing with an AI.</p>
+<details id="preview"><summary data-zh="预览发给 AI 的内容">Preview what your AI sees</summary><pre id="prompt" tabindex="0"></pre></details>
+<button id="copy" class="primary" data-zh="复制提示词" aria-live="polite">Copy prompt</button>
+<p class="hint" data-zh="把提示词发到新对话中。只需将 AI 返回的 JSON 粘贴到这里。">Paste into a fresh chat, then bring the JSON reply back here.</p>
+<label for="reply" data-zh="AI 的预测">AI prediction</label>
+<textarea id="reply" autocomplete="off" spellcheck="false" translate="no" placeholder='{"question": "…", "line": 1, "quote": "…", "test": {…}}'></textarea>
+<div class="controls"><button class="primary" id="check" data-zh="核对预测">Check prediction</button></div>
+</div>
+<div id="manual" hidden>
+<label for="citation" data-zh="根据笔记中的哪一行做预测？">Which note informs your prediction?</label>
+<select id="citation"></select>
+<div class="fields">
+<label><span data-zh="左组">Left group</span><select id="left"></select></label>
+<label><span data-zh="均值">Mean</span><select id="relation"><option value="lt">&lt;</option><option value="gt">&gt;</option></select></label>
+<label><span data-zh="右组">Right group</span><select id="right"></select></label>
+</div>
+<label for="metric" data-zh="比较指标">Metric</label><select id="metric"></select>
+<div class="controls"><button id="predict" class="primary" data-zh="核对我的预测">Check my prediction</button></div>
+</div>
+</div>
+<p class="hint" id="limits" data-zh="每轮比较两组均值，结果只描述这批样本，不能证明因果关系。">Each round compares two group means. These checks describe the sample and cannot establish a cause.</p>
+</section>
+</div>
+<footer>
+<p class="hint" data-zh="计算在浏览器内完成。手动复制提示词后，数据处理方式由你选择的 AI 服务决定。">Checks run in your browser. Anything you paste into an AI chat is subject to that provider’s settings.</p>
+<a href="https://github.com/263311487-ux/curious-loop/blob/main/docs/inquiry.md" data-zh="方法与使用边界 ↗">Method and limits ↗</a>
+</footer>
+</main>
+<script src="lab-core.js"></script>
+<script src="lab-inquiry.js"></script>
+<script src="lab.js"></script>
+</body>
+</html>
