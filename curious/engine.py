@@ -1,6 +1,6 @@
 """Turn explicit inputs into traceable leads. All text here is untrusted data."""
 
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 import hashlib
 import json
 import re
@@ -98,6 +98,13 @@ class Notebook:
             raise ValueError("Choose a non-symlink memory directory")
         root.mkdir(parents=True, exist_ok=True)
         self.root = root
+        self._last = datetime.min.replace(tzinfo=timezone.utc)
+
+    def timestamp(self):
+        # Coarse system clocks can report identical times for a parent and its child.
+        now = datetime.now(timezone.utc)
+        self._last = max(now, self._last + timedelta(microseconds=1))
+        return self._last.isoformat(timespec="microseconds")
 
     def path(self, key, suffix="lead"):
         if not re.fullmatch("[a-f0-9]{20}", key):
@@ -151,6 +158,11 @@ class Notebook:
                     stable = {k: v for k, v in data.items() if k not in ("id", "saved_at")}
                     if identify(stable) != key:
                         raise ValueError("Receipt ID does not match its contents")
+                    if data.get("saved_at"):
+                        stamp = datetime.fromisoformat(data["saved_at"])
+                        if stamp.tzinfo is None or stamp.year >= 9999:
+                            raise ValueError("Invalid timestamp")
+                        self._last = max(self._last, stamp.astimezone(timezone.utc))
                     leads.append(data)
                 else:
                     if (data.get("parent") != key or not all(isinstance(data.get(k), str)
@@ -185,7 +197,7 @@ def select(candidates, budget, notebook=None):
         seen.add(key)
         receipt = {"id": key, **item}
         if notebook:
-            receipt["saved_at"] = datetime.now(timezone.utc).isoformat()
+            receipt["saved_at"] = notebook.timestamp()
             try:
                 notebook.save(notebook.path(key), receipt)
             except FileExistsError:

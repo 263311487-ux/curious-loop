@@ -2,7 +2,7 @@
 
 让 AI 主动追一个你可能忘了问的问题。它可以重拾没做完的实验、检查一条看似确定的结论，把反例、证据和下一步疑问带回来。
 
-[在线体验](https://263311487-ux.github.io/curious-loop/?lang=zh) · [探索日志](https://263311487-ux.github.io/curious-loop/journal.html?lang=zh) · [English](README.md) · [给 AI 的探索指引](skills/curious-loop/SKILL.md) · [原始数据](examples/results.csv) · [设计说明](docs/method.md)
+[试一次盲测](https://263311487-ux.github.io/curious-loop/pilot.html?lang=zh) · [在线体验](https://263311487-ux.github.io/curious-loop/?lang=zh) · [探索日志](https://263311487-ux.github.io/curious-loop/journal.html?lang=zh) · [English](README.md) · [给 AI 的探索指引](skills/curious-loop/SKILL.md) · [原始数据](examples/results.csv) · [设计说明](docs/method.md)
 
 **总成功率 83% 对 37%，该上线 Atlas 吗？** 拆开难度后，Birch 在简单题和难题上都赢了。两个模型拿到的题目比例不同。给双方各一半简单题、一半难题，结果变成 Birch 65%，Atlas 55%。
 
@@ -19,6 +19,20 @@ python -m curious demo
 ```
 
 在本机打开 [index.html](index.html)，点右上角“中文”，自己调节难度。数据为模拟样本，最小分组只有十次试验，真实决策前应使用同一套题复测。
+
+## 让模型自己选问题
+
+[先选一个预测，再揭晓数据](https://263311487-ux.github.io/curious-loop/pilot.html?lang=zh)。模型只看了模拟客服笔记、字段名和组名。它猜实时草稿能更快关单，实测却是 53 秒对 42 秒。得知预测失败后，它追问修正次数，结果是平均 2 次对 0.5 次。每组只有四张模拟工单，不能凭这个结果判断原因。
+
+下面可以离线重放两轮提问，程序会核对引文并从 CSV 独立计算结果。
+
+```sh
+python -m curious investigate --notes examples/pilot.md --table examples/pilot.csv --proposal examples/pilot.proposal.json --proposal examples/pilot.followup.json
+```
+
+换成自己的笔记后，用 `--prompt` 生成提问材料。只把这段输出交给 AI，将其 JSON 回复保存为文件，再用 `--proposal 文件名` 检查。没有表格时只会登记待查假设和反驳条件。
+
+使用已安装的本地模型时，可以指定 `--ollama 模型名 --rounds 2`。这会向 127.0.0.1:11434 上受信任的服务发送指定笔记、表结构和最多六条相关历史问题的摘要。建议在服务端设置 `OLLAMA_NO_CLOUD=1`，不要把敏感内容写进笔记或字段名。最多三轮，空结果或重复问题会提前停止。详见[实验说明](docs/inquiry.md)。
 
 ## 让它自己追问一次
 
@@ -76,6 +90,6 @@ python -m curious run --notes examples/notes.md --memory .curious --checks 3 --i
 
 ## 使用边界
 
-Python 工具只读取指定文件和自己的记忆目录，输入为不超过 1 MiB 的 UTF-8 文件。默认不写入探索记录，不联网，不执行资料中的命令。开启记忆后，引用的原文会保存在本地 JSON，来源按文件名识别，每个项目和同名文件组请用独立私有目录。用 `python -m curious history --memory .curious --json` 查看完整记录和偏好分。导出的日志可能包含私人引文。不要提交真实笔记、对话或记忆文件。
+Python 工具只读取指定文件和自己的记忆目录，输入为不超过 1 MiB 的 UTF-8 文件。默认不写入探索记录，不联网，不执行资料中的命令。只有显式指定 `investigate --ollama` 才连接本地模型服务。开启记忆后，引用的原文会保存在本地 JSON，来源按文件名识别，每个项目和同名文件组请用独立私有目录。用 `python -m curious history --memory .curious --json` 查看完整记录和偏好分。导出的日志可能包含私人引文。不要提交真实笔记、对话或记忆文件。
 
 运行 `python -m unittest discover -s tests` 可复验。欢迎贡献脱敏的最小样例，并附上一组应该保持沉默的对照。项目采用 [MIT 许可证](LICENSE)。

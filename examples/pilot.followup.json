@@ -1,0 +1,11 @@
+{
+  "question": "Do tickets handled with live drafts have more corrections on average than those handled with complete drafts?",
+  "line": 3,
+  "quote": "With the live draft, an early answer was sometimes revised while the operator was copying it.",
+  "test": {
+    "metric": "corrections",
+    "left": "live",
+    "right": "complete",
+    "relation": "gt"
+  }
+}

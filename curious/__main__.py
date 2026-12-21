@@ -14,6 +14,15 @@ def parser():
     cli.add_argument("--version", action="version", version=__version__)
     sub = cli.add_subparsers(required=True, dest="command")
     demo = sub.add_parser("demo", help="Try a synthetic evaluation offline")
+    inquiry = sub.add_parser("investigate", help="Ask a model for a grounded question and check it")
+    inquiry.add_argument("--notes", type=Path, required=True, help="Short Markdown input")
+    inquiry.add_argument("--table", type=Path, help="Withheld numeric CSV, with a group column")
+    inquiry.add_argument("--memory", type=Path, help="Optional project-specific notebook")
+    inquiry.add_argument("--rounds", type=int, default=1, help="Ollama generation limit, 1–3")
+    modes = inquiry.add_mutually_exclusive_group(required=True)
+    modes.add_argument("--prompt", action="store_true", help="Show only the model-facing prompt")
+    modes.add_argument("--proposal", type=Path, action="append", help="Replay one JSON reply, repeat up to three times")
+    modes.add_argument("--ollama", metavar="MODEL", help="Use a trusted local model at 127.0.0.1:11434")
     run = sub.add_parser("run", help="Investigate named files or follow a saved question")
     run.add_argument("--notes", type=Path, help="Markdown notes or README")
     run.add_argument("--manifest", type=Path, help="Corresponding package.json")
@@ -35,7 +44,7 @@ def parser():
     history.add_argument("--memory", type=Path, required=True)
     history.add_argument("--html", type=Path, help="New HTML file to write")
     history.add_argument("--json", action="store_true", help="Return leads, reviews and preferences")
-    for cmd in (demo, run, record):
+    for cmd in (demo, run, record, inquiry):
         cmd.add_argument("--json", action="store_true", help="Print machine-readable JSON")
     return cli
 
@@ -62,6 +71,9 @@ def show(items):
             print("  From", row["parent"])
         for key in ("observation", "prediction", "evidence", "next"):
             print(f"  {key.capitalize():12} {row[key]}")
+        if row.get("origin"):
+            print("  Proposed by ", row["origin"])
+            print("  Falsifier   ", row["falsifier"])
         if row.get("prior_evidence"):
             print("  Earlier check", row["prior_evidence"])
         for i, step in enumerate(row["steps"], 1):
@@ -106,7 +118,13 @@ def main():
     try:
         if args.command == "history":
             return history(args)
-        if args.command == "demo":
+        if args.command == "investigate":
+            from .inquiry import investigate
+            rows = investigate(args)
+            if args.prompt:
+                print(rows)
+                return 0
+        elif args.command == "demo":
             csv = ("variant,group,successes,trials\nAtlas,Easy,81,90\nAtlas,Hard,2,10\n"
                    "Birch,Easy,10,10\nBirch,Hard,27,90\n")
             rows = engine.select(experiment.discover(csv, "synthetic/results.csv"), 1)
@@ -138,7 +156,7 @@ def main():
             print(json.dumps(rows, ensure_ascii=True))
         elif rows:
             show(rows)
-        elif not args.quiet:
+        elif not getattr(args, "quiet", False):
             print("No new leads from these inputs.")
         return 0
     except KeyboardInterrupt:

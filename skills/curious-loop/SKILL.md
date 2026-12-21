@@ -22,6 +22,8 @@ If the Curious Loop checkout is available, run `python -m curious run --notes PA
 
 When keeping memory, pass the same project-specific `--memory DIR` to both the initial `run` and `record`. Only turn it on for an approved folder. Then `python -m curious record ID --memory DIR --result "..." --evidence "..." --follow-up "..."` can attach evidence and a child question to a previously saved lead. Add a reproducible reference. Never claim a check ran just because it was proposed.
 
+For open-ended inquiry, use `python -m curious investigate --notes PATH --prompt`. Read the proposal before approving a local-model call. A proposal can only cite exact user-supplied lines. It is never a result. With numeric data, disclose only `--table PATH`'s schema to the proposer. Submit one strict test or pass `--proposal FILE` with the host agent's JSON. The CLI validates group and metric names and calculates means itself. Local Ollama remains opt-in and requires a trusted server.
+
 When the user asks to keep exploring, read `python -m curious history --memory DIR --json` first. Supply the same source files on a new pass. A previously saved reversal can trigger one bounded comparison of all common group weights. If the evidence no longer supports it, use the revised receipt. Keep the original conclusion in its historical context. Use `--outcome useful` or `--outcome dismissed` only for actual user feedback. An unattended run has no implied permission to publish a journal or widen its scope.
 
 ## Report

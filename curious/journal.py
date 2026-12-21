@@ -4,6 +4,7 @@ from base64 import b64encode
 from collections import defaultdict
 from hashlib import sha256
 from html import escape
+import json
 
 _STATUS = {
     "open": ("Open", "待查"),
@@ -52,6 +53,10 @@ def _trace(row):
         _field("Observation", "观察", row.get("observation"))
         + _field("Prediction", "预测", row.get("prediction"))
         + _field("Prior evidence", "先前依据", row.get("prior_evidence"))
+        + _field("Falsifier", "可推翻条件", row.get("falsifier"))
+        + _field("Proposal source", "提案来源", row.get("origin"))
+        + _field("Test", "检验", json.dumps(row.get("test"), ensure_ascii=False) if row.get("test") else "")
+        + _field("Table", "数据表", row.get("table"))
     )
     steps = "".join(
         f'<li><strong>{_text(s.get("label"))}</strong> {_text(s.get("detail"))}</li>'

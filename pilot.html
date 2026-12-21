@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Curious Loop · The faster draft</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eff0fc;color:#201d40;font:17px/1.52 "Segoe UI",Arial,sans-serif}main{width:min(940px,92%);margin:0 auto;padding:26px 0 48px}header,footer,.line,.choices{display:flex;align-items:center;justify-content:space-between;gap:14px}header a{font-weight:750;text-decoration:none;font-size:21px;letter-spacing:-.8px}button,a{font:inherit;cursor:pointer;color:#4835cd;text-underline-offset:4px}button{border:none;background:white;padding:11px 20px;border-radius:26px;font-weight:600}button:hover{box-shadow:0 0 0 2px #9186ea}button:focus-visible,a:focus-visible{outline:3px solid #ab3920;outline-offset:4px}
+h1{font:700 clamp(37px,5.1vw,66px)/1.09 "Trebuchet MS",Arial;letter-spacing:-.05em;max-width:880px;margin:16px 0 24px}h1 em{font-family:Georgia,serif;color:#4835cd}html[lang=zh] h1{letter-spacing:-.02em;line-height:1.25}html[lang=zh] em{font-style:normal}
+.cap{font:600 13px Consolas,monospace;letter-spacing:1.2px;text-transform:uppercase;color:#5142ba;margin-top:50px}.card{background:#fff;border-radius:25px;padding:28px 34px;margin:22px 0;box-shadow:0 12px 50px #38328209}h2{font-size:22px;line-height:1.35;margin:6px 0 20px}p{color:#514d69;margin:12px 0}.choices{justify-content:start;flex-wrap:wrap;margin:22px 0 4px}.choices button{color:#fff;background:#4835cd}.choices button+button{color:#312987;background:#e9e7ff}.label{font:600 13px Consolas,monospace;color:#5142ba}blockquote{margin:20px 0;border-left:3px solid #8375f2;padding:1px 18px;color:#423789}footer{font-size:14px;flex-wrap:wrap}details{padding:15px 0 22px;color:#514d69}summary{cursor:pointer;font-weight:600}table{width:100%;margin:12px 0;border-collapse:collapse;text-align:left}td,th{border-bottom:1px solid #c6cae2;padding:6px 10px}#verdict{color:#9b351d;font-weight:600}.bar{height:11px;border-radius:10px;background:#eef0fe;margin:6px 0 14px}.bar i{display:block;height:100%;border-radius:10px;background:#5343d4}.bar.live i{background:#c14427}#result{margin:16px 0 22px}.line{font-weight:600}.small{font-size:15px}#secondary{border-top:1px solid #dedcf1;margin-top:25px;padding-top:22px}
+@media(max-width:600px){body{font-size:16px}.card{padding:22px 18px}.cap{margin-top:35px}.choices{gap:10px}.choices button{width:100%}td,th{font-size:13px;padding:5px}h2{font-size:20px}header a{font-size:18px}}
+</style>
+<main>
+<header><a id="back" href="./index.html">← Curious Loop</a><button id="language">中文</button></header>
+<div class="cap" data-zh="实验 02　/　模拟工单 · 模型提问回放">Experiment 02　/　Synthetic tickets · Model replay</div>
+<h1 data-zh="更早看到草稿，<br>真的能<em>更快关单吗？</em>">An answer appears sooner.<br>Does the ticket <em>close faster?</em></h1>
+<p data-zh="模型只看到了客服笔记和数据表结构。它预测实时草稿能缩短平均关单时间。你也可以先选一个答案，再看数据。">A model saw the support notes and column names. It predicted that live drafts would reduce the average time to close a ticket. Make your own prediction before revealing the data.</p>
+<div class="card">
+<div class="label" data-zh="试点笔记　/　第 2 至 4 行">PILOT NOTES　/　LINES 2–4</div>
+<blockquote data-zh="客服觉得实时草稿更快，因为文字马上就出现了。偶尔，他们还在复制，草稿就被改了。完整草稿一次显示全部内容。主管关心的是关单时间。">Operators said the live draft felt faster because text appeared right away. With the live draft, an early answer was sometimes revised while the operator was copying it. A complete draft arrived all at once. Supervisors care about the time until the ticket is closed.</blockquote>
+<h2 id="q" data-zh="哪组的平均关单时间更短？">Which group closed tickets faster on average?</h2>
+<div class="choices" id="choices"><button id="live" data-zh="实时草稿">Live draft</button><button id="complete" data-zh="完整草稿">Complete draft</button></div>
+<div id="result" hidden aria-live="polite">
+<div id="verdict"></div>
+<div id="plot"></div>
+<div id="secondary">
+<div class="label" data-zh="第二轮　/　模型只收到预测失败的反馈">ROUND 2　/　Model told only that its prediction failed</div>
+<h2 data-zh="实时草稿组的平均修正次数更多吗？">Did live drafts require more corrections per ticket?</h2>
+<div class="choices" id="reveal"><button id="revealBtn" data-zh="查看第二轮结果">Reveal the next check</button></div>
+<div id="second" hidden aria-live="polite"><div id="plot2"></div><p data-zh="这次预测成立。每组只有四张模拟工单，无法证明修正导致了延迟。下一步可以在相同任务上比较两个模式。">This prediction held. Four synthetic tickets per group cannot show that corrections caused the delay. Next, compare both modes on matched tasks.</p></div>
+</div>
+</div>
+</div>
+<details id="raw"><summary data-zh="查看原始数据和复现命令">Inspect all eight tickets and reproduce the check</summary>
+<table><thead><tr><th data-zh="模式">Mode</th><th data-zh="首字 / 秒">First text (s)</th><th data-zh="关单 / 秒">Close (s)</th><th data-zh="修正次数">Corrections</th></tr></thead><tbody id="rows"></tbody></table>
+<code style="overflow-wrap:anywhere">python -m curious investigate --notes examples/pilot.md --table examples/pilot.csv --proposal examples/pilot.proposal.json --proposal examples/pilot.followup.json</code>
+</details>
+<footer><a href="https://github.com/263311487-ux/curious-loop/tree/main/examples" data-zh="查看提案和数据 ↗">Inspect proposals and data ↗</a><button id="reset" data-zh="重新预测">Try again</button></footer>
+</main>
+<script>
+const id=k=>document.getElementById(k)
+const rows=[["live",1,52,2],["complete",6,38,0],["live",2,47,1],["complete",7,40,1],["live",1,60,3],["complete",5,49,1],["live",2,53,2],["complete",6,41,0]]
+const text=Array.from(document.querySelectorAll('[data-zh]')).map(n=>[n,n.innerHTML])
+let zh=new URLSearchParams(location.search).get('lang')==='zh', answer='',next=false
+const label=k=>k==='live'?(zh?'实时草稿':'Live draft'):(zh?'完整草稿':'Complete draft')
+function chart(col){
+ const means=['live','complete'].map(k=>{const data=rows.filter(r=>r[0]===k);return data.reduce((s,r)=>s+r[col],0)/data.length})
+ return ['live','complete'].map((k,i)=>'<div class="line"><span>'+label(k)+'</span><span>'+means[i]+(col===2?(zh?' 秒':' s'):(zh?' 次':' per ticket'))+'</span></div><div class="bar '+k+'"><i style="width:'+100*means[i]/Math.max(...means)+'%"></i></div>').join('')
+}
+function draw(){
+ document.documentElement.lang=zh?'zh':'en'
+ id('back').href='./index.html'+(zh?'?lang=zh':'')
+ id('language').textContent=zh?'English':'中文'
+ for(const [n,en] of text)n.innerHTML=zh?n.dataset.zh:en
+ id('choices').hidden=!!answer;id('choices').style.display=answer?'none':'flex'
+ id('result').hidden=!answer;id('second').hidden=!next
+ id('reveal').style.display=next?'none':'flex'
+ id('rows').innerHTML=rows.map(r=>'<tr><td>'+label(r[0])+'</td>'+r.slice(1).map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')
+ if(answer){
+ id('verdict').textContent=zh?'你选了'+label(answer)+'。完整草稿组平均快 11 秒，模型的预测被推翻了。':'You chose '+label(answer)+'. Complete drafts were 11 seconds faster. The model’s prediction failed.'
+ id('plot').innerHTML=chart(2)
+ if(next)id('plot2').innerHTML=chart(3)
+ }
+}
+for(const k of ['live','complete'])id(k).onclick=()=>{answer=k;draw();id('revealBtn').focus()}
+id('language').onclick=()=>{zh=!zh;draw()}
+id('revealBtn').onclick=()=>{next=true;draw();id('second').scrollIntoView({block:'nearest'})}
+id('reset').onclick=()=>{next=false;answer='';id('raw').open=false;draw();id('live').focus()}
+draw()
+</script>
+</html>

@@ -30,6 +30,7 @@ details{border-top:1px solid #cdcee5;padding:16px 0}summary{cursor:pointer;font-
 <p data-zh="Curious Loop 发现两者拿到的题不同。Atlas 的简单题占 90%，Birch 只有 10%。">Curious Loop spotted a difference in the test sets. Atlas got 90% easy tasks. Birch got just 10%.</p>
 <p data-zh="<strong>如果给它们相同的难度配比呢？</strong><br>拖动滑块，用你关心的比例重新算一次。"><strong>What if both faced the same mix?</strong><br>Move the slider to test your own workload.</p>
 <a class="journal" id="journal" href="journal.html" data-zh="查看 AI 接下来追问了什么 →">See what it investigated next →</a>
+<div><a id="pilot" href="pilot.html" data-zh="试试模型盲测，先预测再揭晓 →">Try a blind prediction with the model →</a></div>
 </section>
 <aside>
 <div class="row"><b data-zh="成功率">Success rate</b><span class="cap" data-zh="配比实验">Reweighting test</span></div>
@@ -74,6 +75,7 @@ el('language').onclick=()=>{
  zh=!zh;document.documentElement.lang=zh?'zh':'en'
  for(const [node,en] of texts)node.innerHTML=zh?node.dataset.zh:en
  el('language').textContent=zh?'English':'中文'
+ el('pilot').href=zh?'pilot.html?lang=zh':'pilot.html'
  el('journal').href=zh?'journal.html?lang=zh':'journal.html'
  draw()
 }

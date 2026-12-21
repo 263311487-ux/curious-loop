@@ -1,0 +1,8 @@
+{
+  "question": "Does the same wait time make sense after both mild and severe heat stress?",
+  "line": 8,
+  "quote": "Roots need a cooldown after heat stress.",
+  "prediction": "Recovery takes longer after a higher peak temperature.",
+  "falsifier": "In matched records, recovery time is the same or shorter after a higher peak.",
+  "next": "Compare existing observations for the same cultivar and soil moisture at two peak temperatures. Define recovery before looking at outcomes."
+}

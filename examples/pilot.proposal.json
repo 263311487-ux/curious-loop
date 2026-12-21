@@ -1,0 +1,11 @@
+{
+  "question": "Does the live draft's early feedback actually reduce mean time to close a ticket compared with the complete draft?",
+  "line": 4,
+  "quote": "Supervisors care about the time until the ticket is closed.",
+  "test": {
+    "metric": "close_s",
+    "left": "live",
+    "right": "complete",
+    "relation": "lt"
+  }
+}

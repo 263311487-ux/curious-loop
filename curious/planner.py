@@ -95,11 +95,18 @@ def plan(args, candidates, leads, reviews):
             # Recompute from the current input, and attach it to the matching receipt.
             pending.append(followup.investigate({**row, "id": prior["id"]}))
 
+    # Do not surface a manual follow-up from an older snapshot of the same test.
+    latest_test = {lead["thread"]: lead["id"] for lead in leads
+                   if lead["kind"] == "inquiry" and isinstance(lead.get("thread"), str)}
+    for lead in leads:
+        if (lead["kind"] == "inquiry" and isinstance(lead.get("thread"), str)
+                and latest_test[lead["thread"]] != lead["id"]):
+            stale.add(lead["id"])
     known = {r["id"] for r in leads}
     obsolete = {r["id"] for r in leads if topic(r) and latest[topic(r)]["id"] != r["id"]}
     stale.update(obsolete)
     for r in leads:
-        if r.get("parent") in stale and not topic(r):
+        if r.get("parent") in stale and not topic(r) and r["kind"] != "inquiry":
             stale.add(r["id"])
     active = known - stale - dismissed
     human = engine.Notebook.children(r for r in reviews if r["parent"] in active)
