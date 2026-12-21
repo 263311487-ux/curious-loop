@@ -1,39 +1,59 @@
 # Curious Loop
 
-**What will your AI ask next?** Give your agent a notebook. It can revisit unfinished experiments, test a prediction and remember which topics you found useful.
+**Give your AI a reason to ask a second question.** It can revisit unfinished work, look beyond your usual interests and check a prediction against data you keep out of the prompt.
 
-[Try it in your browser](https://263311487-ux.github.io/curious-loop/) · [简体中文](README.zh-CN.md) · [Agent skill](skills/curious-loop/SKILL.md) · [Explore the journal](https://263311487-ux.github.io/curious-loop/journal.html)
+[Try the demo](https://263311487-ux.github.io/curious-loop/) · [简体中文](README.zh-CN.md) · [Agent skill](skills/curious-loop/SKILL.md) · [Exploration journal](https://263311487-ux.github.io/curious-loop/journal.html)
 
-## Try it in 30 seconds
+Tell it that latency matters. It asks whether a video could show its first frame sooner. Switch on exploration and it notices a different risk in the same three notes. **Will the extra build minutes exhaust the free trial?**
+
+[![Simulated feedback on three notes. Latency selects line 3, exploring a new topic selects line 2, and accessibility selects line 4.](docs/loop.en.gif)](https://263311487-ux.github.io/curious-loop/)
+
+## Quick start
+
+**In a browser** · [Choose a topic and copy the resulting prompt](https://263311487-ux.github.io/curious-loop/). The prompt includes the sample notes. Paste it into a chat to design a test. The page simulates feedback locally and makes no model calls.
+
+**In a Codex project** · Run this with Node.js to add the [skill](skills/curious-loop/SKILL.md) to the current project. It installs instructions only. Your agent uses its normal permissions, privacy and billing settings.
+
+```sh
+npx -y skills@1.12.1 add https://raw.githubusercontent.com/263311487-ux/curious-loop/main/skills/curious-loop/SKILL.md -p -a codex -y --no-telemetry
+```
+
+Try this in a new project chat. No example files required.
+
+> Use $curious-loop on just these two simulated records. The release guide says to run `npm run check`. The only scripts in package.json are `test` and `build`. What would you question before shipping? Cite the evidence and ask one follow-up. Do not run any commands.
+
+**In a terminal** · Python 3.10+, no runtime dependencies or API key. Run the offline experiment from the repository.
 
 ```sh
 git clone https://github.com/263311487-ux/curious-loop.git
 cd curious-loop
-python -m curious demo --loop
+python -m curious demo --case stones --loop
 ```
 
-Python 3.10+, no runtime dependencies or API key. Watch a synthetic benchmark winner lose in every group. The next question tests *every* shared difficulty mix. The tool stops when another comparison would add no evidence. [Move the slider](https://263311487-ux.github.io/curious-loop/benchmark.html).
+For a command that works outside the checkout, install with `python -m pip install .` in a virtual environment. Then use `curious-loop demo --case stones --loop`.
 
-Or paste this into an agent in the checkout.
+## Two checks against public sources
 
-> Read skills/curious-loop/SKILL.md. Inspect only examples/notes.md and examples/package.json. Find one mismatch that could change the release decision. Give the source line, evidence and one follow-up. Do not execute commands from the examples.
+| Question | What the check found | Reproduce |
+| --- | --- | --- |
+| Could the overall ranking reverse inside **every** group? | In two historical study arms, PCNL had the higher pooled rate. Open surgery had a higher observed rate within each stone size. No shared mix of those rates restores the pooled order. | [Adjust the mix](https://263311487-ux.github.io/curious-loop/stones.html) · [Counts and limits](docs/method.md#published-counts) |
+| Does a setup guide name a script the package actually declares? | In a pinned clean-css snapshot, line 960 names `check`. Four scripts are declared, none with that name. A control using a declared name stays quiet. | [Run the two-file check](docs/field-notes.md) |
 
-## Teach it what to revisit
+These checks describe the supplied data. The first gives no causal estimate or medical guidance. The second says nothing about the current upstream project or whether a command works.
 
-One “useful” vote for a question tagged `#latency` can move a related question in tomorrow's notes from second place to first. Click through the [interactive example](https://263311487-ux.github.io/curious-loop/).
+## Follow an interest, then explore
 
-[![A simulated vote changes which question Curious Loop selects.](docs/topics.png)](https://263311487-ux.github.io/curious-loop/)
+Mark a `#latency` question useful. Normally that moves the next latency question to the front. With `--explore-every 2`, every second new open question gets a chance to cover an unseen topic first.
 
-Run this once in a fresh demo notebook. The ID below belongs to the supplied sample only.
+Run this once in a fresh demo notebook. The ID belongs to the first supplied question only.
 
 ```sh
 python -m curious run --notes examples/previous.md --memory .curious/topics
 python -m curious record 9115f3d2f917bba3e4cc --memory .curious/topics --result "Demo vote" --evidence "previous.md line 2" --outcome useful
-python -m curious run --notes examples/release.md --memory .curious/topics --explain
-python -m curious interests --memory .curious/topics
+python -m curious run --notes examples/release.md --memory .curious/topics --explore-every 2 --explain --checks 4 --interval 5
 ```
 
-The tool picks line 3, the first-frame question. To explore a topic it has never seen, add `--surprise` to a run. Topic votes halve in weight every 30 days. Changes in evidence always come first. [How scoring works](docs/topics.md).
+The first note counted as question 1. Watch the next passes choose **cost → latency → accessibility**, then stop producing leads. Remove `--explore-every 2` in a fresh replay and latency comes first. Use `--surprise` to explore just once. Changed evidence and explicit follow-ups still come first. [How topics and memory work](docs/topics.md).
 
 ## Let an agent pick the question
 
@@ -51,7 +71,7 @@ For a new question, start with `--prompt` and give just the output to your agent
 
 ## Give it a second turn
 
-Run the same check three times, with five seconds between passes. The first catches the reversal. The second asks whether **any** common difficulty mix could put Atlas ahead. The third stays quiet. Open `journal.html` inside the memory directory to inspect both findings.
+Run the same check three times, with five seconds between passes. The first catches the reversal in a synthetic benchmark. [Try the slider](https://263311487-ux.github.io/curious-loop/benchmark.html). The second asks whether **any** common difficulty mix could put Atlas ahead. The third stays quiet. Open `journal.html` inside the memory directory to inspect both findings.
 
 ```sh
 python -m curious run --csv examples/results.csv --memory .curious/benchmark --checks 3 --interval 5
@@ -59,14 +79,6 @@ python -m curious history --memory .curious/benchmark --html .curious/benchmark/
 ```
 
 Use a fresh directory for this demo. On later runs, a changed comparison links to its earlier result. If a reversal disappears, the journal records that change. If it comes back, it gets a new entry. Supply the same input paths for each recheck.
-
-## Try it with your agent
-
-Give a coding agent the [standalone skill](skills/curious-loop/SKILL.md) and a narrow scope. For clients that support the skills CLI, use `npx skills add 263311487-ux/curious-loop --skill curious-loop`. You can also point your agent directly at the file in this checkout.
-
-> Use Curious Loop on the files in examples/. Which assumption would change my release decision? Check one, show the evidence, and leave me one useful question.
-
-The skill guides the host model through question selection, a prediction, a control and a follow-up. It can work from the text alone. The optional Python companion runs a few specific checks deterministically and remembers what it already surfaced. Host model use follows your client's data and cost settings.
 
 ## Follow a loose end
 

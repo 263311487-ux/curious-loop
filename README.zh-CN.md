@@ -1,39 +1,59 @@
 # Curious Loop · 好奇心探索引擎
 
-**你的 AI 会接着问什么？** 给它一份笔记，它会找出没做完的实验、检验预测，记住哪些问题对你有用。
+**让 AI 多问一句，还会自己找证据。** 它可以重拾没做完的实验，偶尔跳出你熟悉的主题，再用没放进提示词的数据检验预测。
 
 [在线体验](https://263311487-ux.github.io/curious-loop/?lang=zh) · [English](README.md) · [给 AI 的探索指引](skills/curious-loop/SKILL.md) · [探索日志](https://263311487-ux.github.io/curious-loop/journal.html?lang=zh)
 
-## 用 30 秒试一次
+告诉它你在意时延，它会先问视频能不能更早显示第一帧。勾选“这次优先探索陌生主题”，它会从同一份笔记里发现另一个风险。**免费额度能覆盖新增的构建时长吗？**
+
+[![模拟反馈演示，偏好时延时选第 3 行，探索陌生主题时选第 2 行，偏好无障碍时选第 4 行](docs/loop.zh.gif)](https://263311487-ux.github.io/curious-loop/?lang=zh)
+
+## 快速开始
+
+**浏览器体验**　[选一个主题，复制这次追问](https://263311487-ux.github.io/curious-loop/?lang=zh)，直接发给你常用的 AI。提示词自带模拟笔记，网页只在本地演示选择过程，不调用模型。
+
+**在 Codex 项目中使用**　在项目目录里用 Node.js 运行下方命令。它只安装[探索指引](skills/curious-loop/SKILL.md)，不包含示例文件和 Python 工具。模型权限、隐私和费用设置沿用你的客户端。
+
+```sh
+npx -y skills@1.12.1 add https://raw.githubusercontent.com/263311487-ux/curious-loop/main/skills/curious-loop/SKILL.md -p -a codex -y --no-telemetry
+```
+
+在该项目的新对话中试试这句话，无需准备文件。
+
+> 使用 $curious-loop，只核对这两条模拟记录。① 发布指南要求运行 `npm run check`。② package.json 的 scripts 只有 `test` 和 `build`。发布前你会追问什么？列出证据和下一问，不运行命令。
+
+**在本机复算**　需要 Python 3.10 或更高版本。下载仓库后即可离线运行，无需额外运行依赖或 API 密钥。
 
 ```sh
 git clone https://github.com/263311487-ux/curious-loop.git
 cd curious-loop
-python -m curious demo --loop
+python -m curious demo --case stones --loop
 ```
 
-需要 Python 3.10 或以上版本，命令行演示无需安装依赖或提供 API 密钥。先发现总分第一的模型每组都输了，再验证改变难度配比能否翻盘。没有新证据就停止。也可以[自己调整难度](https://263311487-ux.github.io/curious-loop/benchmark.html?lang=zh)。
+想在任意目录使用命令行工具，可在虚拟环境中运行 `python -m pip install .`，之后用 `curious-loop demo --case stones --loop` 即可复算。
 
-在项目目录里，直接把下面这段交给 AI。
+## 用两份公开资料试试
 
-> 阅读 skills/curious-loop/SKILL.md，只看 examples/notes.md 和 examples/package.json。找出一个会影响发布的矛盾，给出原文行号、证据和下一问。不要执行示例中的命令。
+| 值得追问的问题 | 核对结果 | 自己复验 |
+| --- | --- | --- |
+| 总体领先，怎么会在每组都落后？ | 一项历史研究中，经皮肾镜取石术（PCNL）总体成功率较高，但按结石大小分组后，两组都是开放手术的观察成功率较高。换任何相同配比都无法恢复原顺序。 | [拖动滑块](https://263311487-ux.github.io/curious-loop/stones.html?lang=zh) · [数据和计算方法](docs/method.md#published-counts) |
+| 指南写的命令，在项目里真的有吗？ | clean-css 某个固定版本的说明文档第 960 行提到 `check`，根目录清单列出的四个脚本中没有它。将对照副本中的名字换成已声明的脚本，工具就不再提示。 | [复验文档和脚本清单](docs/field-notes.md) |
 
-## 让下次追问更合你意
+第一个案例只展示历史汇总数据，不能据此推断因果关系或指导医疗决策。第二个案例只核对指定版本的名称，无法判断命令能否运行或上游项目的现状。
 
-把带 `#时延` 的问题标为有用，下次它会优先找同主题的线索。使用 `--surprise`，则优先探索没见过的主题。网页用模拟反馈演示，不会保存选择。
+## 在兴趣和新鲜感之间切换
 
-[![切换主题，查看下一问和选择依据](docs/topics.zh.png)](https://263311487-ux.github.io/curious-loop/?lang=zh)
+把一个带 `#latency` 的问题标为有用，默认会优先寻找同主题的线索。加上 `--explore-every 2`，每选出两个新的开放问题，第二个就优先留给陌生主题。
 
-在全新的示例记忆目录里运行以下命令。此处编号只对应示例文件中的第一条线索。
+在全新的示例记忆目录里运行以下命令。这里的编号只对应示例文件里的第一条线索。
 
 ```sh
 python -m curious run --notes examples/previous.md --memory .curious/topics
 python -m curious record 9115f3d2f917bba3e4cc --memory .curious/topics --result "模拟评价" --evidence "previous.md 第 2 行" --outcome useful
-python -m curious run --notes examples/release.md --memory .curious/topics --explain
-python -m curious interests --memory .curious/topics
+python -m curious run --notes examples/release.md --memory .curious/topics --explore-every 2 --explain --checks 4 --interval 5
 ```
 
-程序优先选择第 3 行的首帧时延问题。中文标签和英文标签分别计分，系统不自动翻译。明确标为有用或忽略的主题权重每 30 天减半，已有证据的变化仍然优先。详见[评分设计](docs/topics.md)。
+上次的问题计为第 1 条，随后依次选择**成本 → 时延 → 无障碍**，第四次检查不再重复。换一个空目录从头重放，去掉 `--explore-every 2`，就会先选时延。想临时探索一次，用 `--surprise`。证据变化和人工追问仍然优先。中英文标签分别计分。详见[主题评分与记忆](docs/topics.md)。
 
 ## 让模型自己选问题
 
@@ -56,17 +76,9 @@ python -m curious run --csv examples/results.csv --memory .curious/benchmark --c
 python -m curious history --memory .curious/benchmark --html .curious/benchmark/journal.html
 ```
 
-第一次发现反转，第二次主动验证有没有一种相同配比能让 Atlas 反超，第三次没有新发现就保持安静。打开生成的 journal.html 可以查看证据和上下级关系。更新数据并再次提供同名文件后，如果反转消失，会留下修正记录。旧现象重现时也会重新报告。
+第一次发现[模拟排名反转](https://263311487-ux.github.io/curious-loop/benchmark.html?lang=zh)，第二次主动验证有没有一种相同配比能让 Atlas 反超，第三次没有新发现就保持安静。打开生成的 journal.html 可以查看证据和上下级关系。更新数据并再次提供同名文件后，如果反转消失，会留下修正记录。旧现象重现时也会重新报告。
 
 试试 `python -m curious run --notes examples/connections.zh.md --wander --memory .curious/notes`。连续运行会依次追问“反馈延迟”“恢复时间”和笔记里未做的实验。
-
-## 让 AI 自己挑问题
-
-把 [SKILL.md](skills/curious-loop/SKILL.md) 交给你的 AI。支持 skills 命令行的客户端也可使用 `npx skills add 263311487-ux/curious-loop --skill curious-loop`。可以直接说：
-
-> 使用 Curious Loop，只看 examples 里的材料。挑一个可能改变发布决定的疑问，先预测，再做对照，给我证据和一个值得继续查的问题。
-
-宿主 AI 负责选问题、设计实验和解释结论。模型调用的费用及隐私设置沿用你的客户端。Python 工具可以独立检查指定资料、保存线索、去重和接续追问。
 
 ## 四种探索方式
 

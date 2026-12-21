@@ -56,7 +56,13 @@ def preference(leads, reviews):
     return votes
 
 
-def plan(args, candidates, leads, reviews):
+def next_open_index(leads):
+    """Count saved top-level discoveries, so empty passes and follow-ups cost no turns."""
+    return 1 + sum(row["kind"] in ("question", "connection") and row["status"] == "open"
+                   and "parent" not in row for row in leads)
+
+
+def plan(args, candidates, leads, reviews, *, exploration_due=False):
     latest = {}
     for row in leads:
         key = topic(row)
@@ -118,7 +124,7 @@ def plan(args, candidates, leads, reviews):
     votes = preference(leads, reviews)
     profile = interests.profile(leads, reviews)
     questions.sort(key=lambda item: (-interests.affinity(item, profile), -votes[item["kind"]]))
-    if getattr(args, "surprise", False):
+    if exploration_due or getattr(args, "surprise", False):
         # Within open questions, give first place to wholly unseen topics.
         seen = {name for lead in leads for name in interests.topics(lead)}
         def is_familiar(item):

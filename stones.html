@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Curious Loop · When the ranking flips</title>
+<meta name="description" content="Take four published counts, compare two groups and adjust the mix. See why the overall ranking flips in this historical example of Simpson’s paradox.">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#eff0fc;color:#201d40;font:17px/1.52 "Segoe UI",Arial,sans-serif}
+main{width:min(1080px,91%);margin:auto}
+a,button{font:inherit;color:#4835cd;cursor:pointer;text-underline-offset:4px}
+button{border:1px solid #c5c5dc;border-radius:25px;padding:7px 15px;background:transparent;font-weight:600}
+button:hover{background:#e5e2ff}
+:focus-visible{outline:3px solid #c14427;outline-offset:4px}
+header,nav,.row,footer{display:flex;justify-content:space-between;align-items:center;gap:16px}
+header{padding:26px 0 38px}
+header a,header button{font-size:14px;color:inherit;font-weight:600}
+.brand{font-size:22px;display:flex;gap:9px;align-items:center;letter-spacing:-.8px;text-decoration:none}
+h1,h2,p{margin:0}
+h1{font:700 clamp(42px,4.7vw,65px)/1.05 "Trebuchet MS",Arial,sans-serif;letter-spacing:-.055em;margin:18px 0 22px}
+em{font-family:Georgia,serif;color:#4835cd}
+html[lang=zh] h1{line-height:1.24;letter-spacing:-.03em}
+html[lang=zh] em{font-style:normal}
+h2{font-size:21px;line-height:1.28;letter-spacing:-.026em}
+p{color:#514e6e}
+.cap{font:600 13px/1.45 Consolas,monospace;color:#5142ba;letter-spacing:.05em;text-transform:uppercase}
+article{display:grid;grid-template-columns: .85fr 1.15fr;align-items:center;gap:5%;margin:12px 0 34px}
+table{border-collapse:collapse;width:100%;text-align:right;line-height:1.4;margin:19px 0 14px;font-variant-numeric:tabular-nums}
+tr{border-bottom:1px solid #cccee3}
+th,td{padding:9px 0 9px 7px}
+th{font-size:14px}
+th:first-child{text-align:left;padding-left:0}
+td span{font-size:13px;color:#54516d;margin-right:8px}
+td b{color:#4835cd}
+td:last-child b{color:#007669}
+aside{min-width:0;background:white;padding:27px 32px 25px;border-radius:28px;border:1px solid #dedff4;box-shadow:0 15px 40px #4536930c}
+.labels{font-size:14px;font-weight:650;margin:19px 0 0;color:#514e6e}
+#chart{display:block;width:100%;height:auto;overflow:visible;font:600 16px "Segoe UI",Arial,sans-serif}
+#chart .rate{font:bold 24px "Trebuchet MS",Arial}
+input{width:100%;height:25px;margin:6px 0 5px;cursor:pointer;accent-color:#4835cd}
+label,output{font-weight:650;font-size:16px}
+output{color:#4835cd;font-variant-numeric:tabular-nums}
+.hint,footer,footer button{font-size:14px}
+.result{background:#25214e;padding:17px 21px 20px;border-radius:16px;color:#fff;margin-top:15px}
+.result .cap{color:#c9bfff}
+.result b{display:block;font-size:18px;line-height:1.4;margin:6px 0 0}
+.result p{font-size:14px;color:#d8d6ed;margin-top:8px}
+footer{align-items:start;border-top:1px solid #c5c6de;padding:24px 0 32px;gap:6%}
+footer p{flex:1}footer p+p{margin-top:7px}
+code{font:14px/1.55 Consolas,monospace;overflow-wrap:anywhere}
+details{margin:18px 0 0;font-size:15px}
+summary{cursor:pointer;font-weight:600;color:#4835cd}
+details p{margin-top:10px}
+@media(max-width:910px){main{max-width:600px}header{padding:22px 0 26px}article,footer{display:block}aside{margin-top:23px}footer div{margin-top:13px}h1{margin:12px 0 14px}body{font-size:16px}}
+@media(max-width:510px){.brand{font-size:18px;gap:6px}.brand svg{max-width:30px}nav,header{gap:8px}nav a{font-size:13px}nav button{padding:6px 10px}aside{padding:19px 15px}h1{font-size:38px}h2{font-size:18px}td span{display:block}th,.hint,.labels,footer{font-size:13px}table{margin:10px 0}th,td{padding:6px 0}#chart .rate{font-size:26px}#chart text{font-size:17px}.result{padding:16px}.result b{font-size:17px}header .brand{white-space:nowrap}.cap{font-size:12px}}
+</style>
+<main>
+<header><a class="brand" id="home" href="index.html"><svg style="width:39px" viewBox="0 0 44 44" aria-hidden="true"><ellipse cx="22" cy="22" rx="11" ry="21" transform="rotate(42 22 22)" fill="none" stroke="#4835cd" stroke-width="3.5"/><ellipse cx="22" cy="22" rx="11" ry="21" transform="rotate(-42 22 22)" fill="none" stroke="#4835cd" stroke-width="3.5"/><circle cx="22" cy="22" r="4" fill="#c14427"/></svg>Curious Loop</a>
+<nav><a href="https://github.com/263311487-ux/curious-loop">GitHub ↗</a><button id="language">中文</button></nav>
+</header>
+<article>
+<section>
+<div class="cap" data-zh="公开数据　/　辛普森悖论">Published data　/　Simpson’s paradox</div>
+<h1 data-zh="总体领先，<br><em>为什么分组后落后？</em>">Ahead overall.<br><em>Behind in both<br>groups?</em></h1>
+<p data-zh="1986 年的一项肾结石研究中，经皮肾镜取石术（PCNL）的总体成功率更高。把病例按结石大小拆开，再看一次。">In a 1986 kidney stone study, percutaneous nephrolithotomy (PCNL) had a higher overall success rate. What happens if we split the cases by stone size?</p>
+<table>
+<thead><tr><th scope="col" data-zh="结石大小">Stone size</th><th scope="col" data-zh="开放手术">Open surgery</th><th scope="col">PCNL</th></tr></thead>
+<tbody>
+<tr id="pooled"><th scope="row" data-zh="合计">Overall</th></tr>
+<tr id="small"><th scope="row" data-zh="小">Small</th></tr>
+<tr id="large"><th scope="row" data-zh="大">Large</th></tr>
+</tbody></table>
+<p id="why" class="hint"></p>
+</section>
+<aside>
+<h2 data-zh="两组用同一种配比，结果会怎样？">What if both arms had the same mix?</h2>
+<div class="row labels"><span data-zh="原始比例">Observed</span><span data-zh="相同配比">Shared mix</span></div>
+<svg id="chart" viewBox="0 0 480 208" role="img" aria-labelledby="chartTitle">
+<title id="chartTitle"></title>
+<g stroke="#dedff4" stroke-dasharray="4 5"><path d="M112 16 V192 M368 16 V192"/></g>
+<g id="open" fill="#4835cd"><path fill="none" stroke="#4835cd" stroke-width="4"/><g><circle cx="112" r="6"/><text x="94" y="-5" text-anchor="end"></text><text class="rate" x="94" y="20" text-anchor="end"></text></g><g><circle cx="368" r="6"/><text x="386" y="-5"></text><text class="rate" x="386" y="20"></text></g></g>
+<g id="pcnl" fill="#007669"><path fill="none" stroke="#007669" stroke-width="4" stroke-dasharray="9 5"/><g><circle cx="112" r="6"/><text x="94" y="-5" text-anchor="end"></text><text class="rate" x="94" y="20" text-anchor="end"></text></g><g><circle cx="368" r="6"/><text x="386" y="-5"></text><text class="rate" x="386" y="20"></text></g></g>
+</svg>
+<div class="row"><label for="mix" data-zh="两组各自的小结石占比">Small stones in each arm</label><output id="share" for="mix"></output></div>
+<input id="mix" type="range" min="0" max="100" step="1" value="50">
+<div class="row hint"><span data-zh="全是大结石">All large</span><span data-zh="全是小结石">All small</span></div>
+<div class="result" aria-live="polite">
+<span class="cap" data-zh="追问　/　能让排序变回去吗？">Follow-up　/　Can you flip it back?</span>
+<b id="outcome"></b>
+<p id="bound"></p>
+</div>
+</aside>
+</article>
+<footer>
+<div style="flex:1">
+<p data-zh="只展示原研究 1,052 人中的两组，共 700 例。成功指三个月后结石消失或缩小至不足 2 毫米。治疗分配未经随机化，这些数据无法确定因果关系，也不能作为医疗建议。">These two study arms cover 700 of the original 1,052 patients. Success meant stone-free or reduced to under 2 mm at three months. Assignment was observational. These rates cannot establish a causal effect or guide medical care.</p>
+<p><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6880404/#Tab2" data-zh="Nickerson 与 Brown（2019）表 2">Nickerson &amp; Brown (2019), Table 2</a> · <a href="https://doi.org/10.1136/bmj.292.6524.879" data-zh="Charig 等（1986）原研究">Charig et al. (1986)</a></p>
+</div>
+<div style="flex:1">
+<p><a href="https://github.com/263311487-ux/curious-loop/blob/main/curious/data/stones.csv" data-zh="查看四行计数">See the four CSV rows</a> · <a href="https://github.com/263311487-ux/curious-loop#quick-start" id="setup" data-zh="在本机复算">Reproduce locally</a></p>
+<code>python -m curious demo --case stones --loop</code>
+<details><summary data-zh="它为什么知道何时停止？">How does it know when to stop?</summary>
+<p data-zh="计算每一组内的成功率差。若小结石占比为 p，两种手术的加权差为 p × 小结石组差值 + (1 − p) × 大结石组差值。两个差都是正数，所以结果始终是正数。下一步需要了解当年如何选择治疗方案。">Calculate the difference in observed rates for each size. With a small-stone share of p, the gap is p × the small-stone gap + (1 − p) × the large-stone gap. Both gaps are positive, so their weighted average stays positive. The next question needs new evidence about how treatments were assigned.</p>
+</details></div>
+</footer>
+</main>
+<script id="calculator">
+const rows=[["Open surgery","Small",81,87],["Open surgery","Large",192,263],["PCNL","Small",234,270],["PCNL","Large",55,80]]
+// Retain integer counts through reweighting. Round only at the display boundary.
+const ratio=([n,d])=>n/d
+const pct=pair=>(100*ratio(pair)).toFixed(1)+'%'
+const gap=([n,d])=>(Math.round(10000*n/d)/100).toFixed(2)
+const difference=([a,b],[c,d])=>[a*d-b*c,b*d]
+function arm(name){
+  const cells=rows.filter(row=>row[0]===name)
+  const [small,large]=['Small','Large'].map(size=>cells.find(row=>row[1]===size).slice(2))
+  const observed=[small[0]+large[0],small[1]+large[1]]
+  const share=[small[1],observed[1]]
+  const mix=p=>[p*small[0]*large[1]+(100-p)*large[0]*small[1],100*small[1]*large[1]]
+  return {small,large,observed,share,mix}
+}
+const arms=['Open surgery','PCNL'].map(arm)
+const [openArm,pcnl]=arms
+const bounds=[0,100].map(p=>difference(openArm.mix(p),pcnl.mix(p))).sort((a,b)=>ratio(a)-ratio(b))
+</script>
+<script>
+const el=id=>document.getElementById(id)
+const translations=[...document.querySelectorAll('[data-zh]')].map(n=>[n,n.innerHTML])
+let zh=new URLSearchParams(location.search).get('lang')==='zh'
+function fillTable(){
+  for(const {observed,small,large} of arms){
+    for(const [id,cell] of [['pooled',observed],['small',small],['large',large]]){
+      el(id).insertCell().innerHTML='<span>'+cell.join('/')+'</span> <b>'+pct(cell)+'</b>'
+    }
+  }
+}
+function draw(){
+  const p=Number(el('mix').value)
+  const rates=arms.map(arm=>arm.mix(p))
+  // Keep the observed points stationary. Offset labels where the rates are close.
+  const y=rate=>31+146*(0.935-ratio(rate))/0.25
+  const names=[zh?'开放手术':'Open surgery','PCNL']
+  arms.forEach((arm,i)=>{
+    const group=el(i?'pcnl':'open')
+    const start=y(arm.observed),end=y(rates[i])
+    group.querySelector('path').setAttribute('d','M112 '+start+' L368 '+end)
+    group.querySelectorAll('g').forEach((point,j)=>{
+      point.setAttribute('transform','translate(0 '+(j?end:start)+')')
+      const offset=j?(i?15:-14):(i?-12:14)
+      point.querySelector('text').setAttribute('y',offset-4)
+      point.querySelector('.rate').setAttribute('y',offset+19)
+      point.querySelector('text').textContent=names[i]
+      point.querySelector('.rate').textContent=gap(j?rates[i]:arm.observed)+'%'
+    })
+  })
+  el('share').textContent=el('mix').value+'%'
+  el('chartTitle').textContent=arms.map((arm,i)=>names[i]+' '+gap(arm.observed)+'% → '+gap(rates[i])+'%').join(', ')
+  const diff=gap(difference(...rates))
+  el('outcome').textContent=zh?'用相同配比复算，开放手术组的成功率高出 '+diff+' 个百分点。':'At this mix, the observed rate for open surgery is '+diff+' percentage points higher.'
+}
+function render(){
+  document.documentElement.lang=zh?'zh':'en'
+  document.title=zh?'Curious Loop · 为什么排序变了？':'Curious Loop · When the ranking flips'
+  for(const [n,en] of translations)n.innerHTML=zh?n.dataset.zh:en
+  el('home').href='index.html'+(zh?'?lang=zh':'')
+  el('language').textContent=zh?'English':'中文'
+  el('setup').href='https://github.com/263311487-ux/curious-loop'+(zh?'/blob/main/README.zh-CN.md#快速开始':'#quick-start')
+  const a=pct(openArm.share),b=pct(pcnl.share)
+  el('why').textContent=zh?'小结石的成功率较高。小结石在开放手术组只占 '+a+'，在 PCNL 组却占 '+b+'。':'Small stones had higher success rates. They made up '+a+' of the open surgery arm but '+b+' of the PCNL arm.'
+  const [low,high]=bounds.map(gap)
+  el('bound').textContent=zh?'换任何相同配比，差值都在 '+low+' 到 '+high+' 个百分点之间。继续调比例无法恢复原来的排序。':'Every shared mix gives a gap of about '+low+' to '+high+' percentage points. No shared mix restores the original ranking.'
+  draw()
+}
+el('language').onclick=()=>{zh=!zh;render()}
+el('mix').oninput=draw
+fillTable()
+render()
+</script>
+</html>

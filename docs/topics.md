@@ -17,6 +17,21 @@ Use `record ID --memory DIR --result TEXT --evidence TEXT --outcome useful` afte
 
 With `investigate --prompt` or `investigate --ollama`, the model can see up to eight nonzero topic preferences matching tags or metric names already present in the current input. No unrelated topic names are added. Existing same-source question summaries are still included. [Model privacy](inquiry.md).
 
+## Leave room for a new topic
+
+`run --explore-every N` uses the next open question's position in the selected notebook. Set N to 2–100, use `--memory` and keep the default `--limit 1`. Choose either this option or `--surprise` on any given run. No background process runs. Pass the option again on the next invocation.
+
+The index is one plus the number of saved, top-level open questions and connections, including earlier ones found without this option. Every Nth position applies the same unseen-topic preference as `--surprise`. A note tagged with both an old and a new topic is still familiar. If no eligible fresh topic remains, normal ranking applies. The CLI also considers tags on previously surfaced but unrated questions when deciding what is new.
+
+| With N = 2 | What happens to the next open position |
+| --- | --- |
+| First open question saved, then voted useful | Position 2 is reserved for exploration |
+| Evidence changes, a duplicate is skipped, or the CLI handles a manual follow-up | Position 2 is still next |
+| A new topic is available, so a question about it is saved | Position 3 uses normal ranking |
+| No new topic is available on the next exploration turn | A new question in a familiar topic can still take that turn |
+
+Model inquiries, reviews, checks, follow-ups and empty passes do not advance the index. `--explain --json` shows `open_index`, `explore_every` and `exploration_due` when this option is active. `unseen_boost` tells you whether the selected question actually received the preference. The explanation is not written to the notebook.
+
 ## A small reproducible check
 
 Run `python -m unittest discover -s tests -p test_routing.py` from the checkout. The fixture contains ten synthetic pairs of notes, five English and five Chinese. Each has three unchecked questions with distinct tags. The target tag occurs first in three cases, second in four and third in three.

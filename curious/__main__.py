@@ -6,14 +6,16 @@ from pathlib import Path
 import sys
 import time
 
-from . import __version__, engine, experiment, interests, planner
+from . import __version__, engine, interests, planner
 
 
 def parser():
     cli = argparse.ArgumentParser(prog="curious-loop", description="Find one question worth testing.")
     cli.add_argument("--version", action="version", version=__version__)
     sub = cli.add_subparsers(required=True, dest="command")
-    demo = sub.add_parser("demo", help="Try a synthetic evaluation offline")
+    demo = sub.add_parser("demo", help="Try a bundled case offline")
+    demo.add_argument("--case", choices=("synthetic", "stones"), default="synthetic",
+                      help="Synthetic benchmark (default) or historical kidney stone counts")
     demo.add_argument("--loop", action="store_true", help="Run a two-step experiment and show when it stops")
     profile = sub.add_parser("interests", help="Inspect topics learned from explicit reviews")
     profile.add_argument("--memory", type=Path, required=True)
@@ -37,6 +39,8 @@ def parser():
     run.add_argument("--checks", type=int, default=1, help="Bounded passes, 1–60. Multiple passes require --memory")
     run.add_argument("--interval", type=int, default=60, help="Seconds between passes, 5–3600")
     run.add_argument("--surprise", action="store_true", help="Prefer topics never seen in this notebook")
+    run.add_argument("--explore-every", type=int, metavar="N",
+                     help="Prefer an unseen topic every Nth open question (2–100, needs --memory and --limit 1)")
     run.add_argument("--explain", action="store_true", help="Explain topic ranking for each new question")
     run.add_argument("--quiet", action="store_true", help="Stay silent on no new leads")
     record = sub.add_parser("record", help="Attach a review and optional follow-up once")
@@ -58,6 +62,13 @@ def parser():
 def run(args):
     if not 1 <= args.limit <= 20:
         raise ValueError("--limit must be 1–20")
+    if args.explore_every is not None:
+        if not 2 <= args.explore_every <= 100:
+            raise ValueError("--explore-every must be 2–100")
+        if not args.memory or args.limit != 1:
+            raise ValueError("--explore-every requires --memory and --limit 1")
+        if args.surprise:
+            raise ValueError("Choose either --explore-every or --surprise")
     if not any((args.notes, args.csv, args.memory, args.manifest)):
         raise ValueError("Choose --notes, --csv or a --memory folder with follow-ups")
     if args.wander and not args.notes:
@@ -65,7 +76,11 @@ def run(args):
     items = engine.explore(args.notes, args.manifest, args.csv)
     notebook = engine.Notebook(args.memory) if args.memory else None
     leads, reviews = notebook.load() if notebook else ([], [])
-    ranked = planner.plan(args, items, leads, reviews)
+    due = False
+    if args.explore_every:
+        index = planner.next_open_index(leads)
+        due = index % args.explore_every == 0
+    ranked = planner.plan(args, items, leads, reviews, exploration_due=due)
     rows = engine.select(ranked, args.limit, notebook)
     if args.explain:
         profile = interests.profile(leads, reviews)
@@ -74,10 +89,14 @@ def run(args):
         for row in rows:
             if row["status"] == "open" and not row.get("parent"):
                 tags = interests.topics(row)
+                boosted = (args.surprise or due) and tags and seen.isdisjoint(tags)
                 row["ranking"] = {"topics": tags,
-                                  "unseen_boost": bool(args.surprise and tags and seen.isdisjoint(tags)),
+                                  "unseen_boost": bool(boosted),
                                   "affinity": interests.affinity(row, profile),
                                   "kind_votes": votes[row["kind"]]}
+                if args.explore_every:
+                    row["ranking"].update(open_index=index, explore_every=args.explore_every,
+                                          exploration_due=due)
     return rows
 
 
@@ -90,6 +109,12 @@ def show(items):
         if "ranking" in row:
             rank = row["ranking"]
             tags = ", ".join(rank["topics"]) or "(untagged)"
+            if "explore_every" in rank:
+                print(f"  Open question {rank['open_index']} (explore every {rank['explore_every']}).")
+                if not rank["exploration_due"]:
+                    print("  Regular ranking between exploration turns.")
+                elif not rank["unseen_boost"]:
+                    print("  No unseen topic available this turn. Regular ranking applies.")
             if rank["unseen_boost"]:
                 print("  Prioritized because this topic is new to the notebook.")
             print(f"  Topics: {tags}   /   affinity {rank['affinity']:+.4f}   /   kind votes {rank['kind_votes']:+d}")
@@ -163,17 +188,15 @@ def main():
                 print(rows)
                 return 0
         elif args.command == "demo":
-            csv = ("variant,group,successes,trials\nAtlas,Easy,81,90\nAtlas,Hard,2,10\n"
-                   "Birch,Easy,10,10\nBirch,Hard,27,90\n")
-            rows = engine.select(experiment.discover(csv, "synthetic/results.csv"), 1)
-            if args.loop:
-                from . import followup
-                second = followup.investigate(rows[0])
-                rows.extend(engine.select([second], 1))
-                if followup.investigate(rows[-1]) is None and not args.json:
-                    show(rows)
+            from .demo import replay
+            rows = replay(args.case, args.loop)
+            if args.loop and not args.json:
+                show(rows)
+                if args.case == "stones":
+                    print("STOP · Reweighting these counts cannot establish a causal effect.")
+                else:
                     print("STOP · No further mix test. New matched observations are needed.")
-                    return 0
+                return 0
         elif args.command == "run":
             if not 1 <= args.checks <= 60 or not 5 <= args.interval <= 3600:
                 raise ValueError("Use 1–60 checks, with an interval of 5–3600 seconds")

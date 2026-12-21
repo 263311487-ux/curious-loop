@@ -22,3 +22,5 @@ jobs:
       - run: python -m pip install .
       - run: curious-loop demo --json
         working-directory: ${{ runner.temp }}
+      - run: curious-loop demo --case stones --loop --json
+        working-directory: ${{ runner.temp }}
