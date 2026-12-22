@@ -1,5 +1,11 @@
 # Curious Loop releases
 
+## 0.10.0
+
+- [Choose the next check](https://263311487-ux.github.io/curious-loop/seek.html?sample=c) from two to six competing explanations. Seek compares their predictions before looking at the results. Try the three synthetic samples in a browser or save the offline demo with `curious-loop seek --html seek.html`.
+- Run `curious-loop seek --demo --unexpected`, then add `--audit`. The last candidate fails an extra check. [Reproduce all 27 combinations](docs/seek.md#what-early-stopping-misses) or supply a proposal from your own agent.
+- Save a proposal with `--memory DIR`. Both `seek --recheck` and Pulse reuse the saved limit, tie order and audit setting. New feedback can break ties on new proposals. A repeated submission keeps an existing audit.
+
 ## 0.9.0
 
 - [Test a cross-domain analogy](https://263311487-ux.github.io/curious-loop/bridge.html) with two notes and two tables. Replay a saved proposal or paste one from your own agent. The browser checks both quotations and both predictions locally. Download a standalone copy or create one with `curious-loop bridge --html experiment.html`.

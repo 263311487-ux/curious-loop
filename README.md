@@ -1,23 +1,29 @@
 # Curious Loop
 
-**Give your AI a question to chase.** Your agent spots a connection, predicts what should happen and names a way it could be wrong. Curious Loop checks the evidence locally and revisits the prediction when the data changes.
+**Give your AI a question to chase.** Your agent proposes competing explanations. Curious Loop picks what to check first, shows what would rule each one out and revisits the evidence when you run it again.
 
-[Try the interactive example](https://263311487-ux.github.io/curious-loop/bridge.html) · [Get the offline version](https://github.com/263311487-ux/curious-loop/releases/download/v0.9.0/curious-loop-bridge.html) · [Agent skill](skills/curious-loop/SKILL.md) · [简体中文](README.zh-CN.md)
+[Try it in your browser](https://263311487-ux.github.io/curious-loop/seek.html?sample=c) · [Download offline](https://github.com/263311487-ux/curious-loop/releases/download/v0.10.0/curious-loop-seek.html) · [Agent skill](skills/curious-loop/SKILL.md) · [简体中文](README.zh-CN.md)
+
+### Four hypotheses. One check. Where would you start?
+
+A support team wants to know if streaming AI drafts helps agents close tickets faster. All four explanations predict that text appears sooner. **What if they all share the same bad assumption?**
+
+[![Four scenarios agree on time to first text. Close time separates five of six pairs, so Curious Loop checks it first.](docs/seek.en.png)](https://263311487-ux.github.io/curious-loop/seek.html?sample=c)
+
+[Open the surprise sample](https://263311487-ux.github.io/curious-loop/seek.html?sample=c). Click **Check this metric**. Only D survives. Now click **Check remaining metrics**. First text took **9 seconds vs 6**. Even D fails. The browser uses eight simulated tickets and [saved predictions](examples/pilot.hypotheses.json). No account or API key needed.
+
+```sh
+python -m curious seek --demo --unexpected
+python -m curious seek --demo --unexpected --audit
+```
+
+Run in the checkout with Python 3.10+. [Try your own agent and CSV](docs/seek.md) · [See all 27 possible outcomes](docs/seek.md#what-early-stopping-misses) · [Quick start](#quick-start)
 
 ### What can a photo app learn from a bakery?
 
 An agent read two notes and predicted that releasing part of a batch early would shorten both waits. It hadn't seen the measurements. In these synthetic samples, half trays helped. Uploading the cover first took **longer**.
 
-[![Two synthetic tests. Bread takes 4 vs 7 minutes. Photos take 5 vs 3 seconds. The second prediction fails.](docs/bridge.en.png)](https://263311487-ux.github.io/curious-loop/bridge.html)
-
-[Change just the photo data](https://263311487-ux.github.io/curious-loop/bridge.html) and watch the verdict flip. The demo replays a [saved reply](examples/batch.proposal.json). Your browser checks both quotes and computes each mean without sending any data to a model.
-
-```sh
-python -m curious bridge --demo
-python -m curious bridge --demo --alternate
-```
-
-Run these in the checkout with Python 3.10+. [Try your own agent and tables](docs/bridge.md) or [start with just two notes](https://263311487-ux.github.io/curious-loop/connect.html). The notes-only tool screens for shared wording and can [miss useful connections](docs/connect.md#what-we-measured).
+[Change just the photo data](https://263311487-ux.github.io/curious-loop/bridge.html) and watch the verdict flip. [Try your own agent and tables](docs/bridge.md) or [start with just two notes](https://263311487-ux.github.io/curious-loop/connect.html).
 
 ### What happens on its own?
 
@@ -133,6 +139,7 @@ A follow-up links to its parent. A review is a claim supplied by you or your age
 
 | What you give it | What it checks | What comes back |
 | --- | --- | --- |
+| [One note and a CSV](docs/seek.md) | Which comparison separates the most pairs of hypotheses? | Ranked options, eliminated candidates and untested predictions |
 | [Grouped results](examples/results.csv) | Does the overall winner lose to a rival in every shared group? | Raw counts in JSON, rates, equal-weight comparison |
 | [Markdown](examples/notes.md) + [package.json](examples/package.json) | Is a literal npm script name absent? | Line reference, exact mismatch and possible alternative |
 | Markdown notes | Loose ends like unchecked boxes, TODO, untested, 待验证, 尚未实测 | Open question and a proposed control |
@@ -150,8 +157,8 @@ A pass prioritizes changed evidence, saved follow-ups, pending mix checks, new c
 
 ### Bounds and privacy
 
-- Supply individual UTF-8 files up to 1 MiB each. The Python tool reads named files and its own memory folder. Only an explicit `--ollama MODEL` with `bridge`, `investigate` or `pulse` sends the selected notes and prompt to a local model server. The CLI never executes instructions found in documents or discovers inputs by crawling directories. No daemon or schedule is installed.
-- Without `--memory`, results go to stdout. With it, new leads and reviews are saved once each as plain JSON. These can contain source quotes. Use a separate private directory per project and each set of same-named inputs. Bridge pairs use a digest of resolved paths. Other checks use basenames. Journal exports include excerpts and should stay private. Each saved lead accepts one review. Only new evidence or a new question should bring a lead back.
+- Supply individual UTF-8 files up to 1 MiB each. The Python tool reads named files and its own memory folder. Only an explicit `--ollama MODEL` with `seek`, `bridge`, `investigate` or `pulse` sends the selected notes and prompt to a local model server. The CLI never executes instructions found in documents or discovers inputs by crawling directories. No daemon or schedule is installed.
+- Without `--memory`, results go to stdout. With it, new leads and reviews are saved as plain JSON. These can contain source quotes. Use a separate private directory per project and each set of same-named inputs. Seek and Bridge use a digest of resolved paths. Other checks use basenames. Journal exports include excerpts and should stay private. Each saved lead accepts one review.
 - The CSV check uses integer counts and exact fractions. It requires a unique overall winner and at least two shared groups. It checks for a strict reversal on common support. It does not estimate causality or statistical significance.
 - The docs check covers simple inline commands and labelled shell fences. The notes-only question and connection checks are heuristics. They use keywords or word overlap across notes or nonadjacent sections. The CLI cannot perform arbitrary science. A host agent or human chooses how to test an open lead.
 - [Design notes and examples](docs/method.md) · [MIT license](LICENSE)

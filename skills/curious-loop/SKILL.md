@@ -17,6 +17,12 @@ If a notebook is in scope, use `python -m curious interests --memory DIR --json`
 
 For two named Markdown notes in a checkout, `python -m curious connect A.md B.md --json` compares them without creating a notebook. Look for a null receipt before reporting a connection. Under `--loose` a weak match can yield a question. Use that mode when brainstorming. Check that the term refers to the same measurable factor in both excerpts. A shared word, date or label alone rarely merits an interruption. A standalone private workspace is available with `python -m curious connect --html NEW_FILE.html`.
 
+## Decide which measurement to check first
+
+When two or more explanations could change a decision, use `python -m curious seek --notes NOTE.md --table DATA.csv --prompt` in the checkout. Work from the numbered notes and schema. Disclose if you already saw the measurements. Return only the requested JSON, with an exact quote, two to six named scenarios and a prediction for every numeric column. Use `{}` when the notes cannot support alternatives. Do not invent differences to force a winner.
+
+To test a saved answer, replace `--prompt` with `--proposal FILE --json`. Respect the user's check limit with `--budget 1` through `3`. Explain the first choice, the observations and which predictions are still untested. A lone survivor can still fail. Only add `--audit` when checking every remaining metric is in scope. Those comparisons are additional. Never infer a cause from matching means. With an approved notebook, use `--memory DIR` and later `--recheck --memory DIR` with the same paths. A recheck repeats any saved audit.
+
 ## Test a shared idea
 
 With two named notes and a numeric CSV for each, start with `python -m curious bridge --notes A.md --notes B.md --table A.csv --table B.csv --prompt`. Use the numbered notes and schemas only. Do not inspect the measurements before proposing both predictions. If you already saw them, disclose that. Pick one plausible mechanism, quote each source, predict each mean comparison and name a way the analogy could break. Return `{}` if no comparison is defensible.

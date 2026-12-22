@@ -8,6 +8,7 @@ import re
 
 
 _SCRIPTS = {"lab": ("lab-core.js", "lab-inquiry.js", "lab.js"),
+            "seek": ("../lab/lab-core.js", "seek-core.js", "seek.js"),
             "bridge": ("../lab/lab-core.js", "bridge-core.js", "bridge.js"),
             "connect": ("connect-core.js", "connect.js")}
 _POLICY = "script-src 'self'"

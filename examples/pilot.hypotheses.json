@@ -1,0 +1,41 @@
+{
+  "line": 4,
+  "quote": "Supervisors care about the time until the ticket is closed.",
+  "question": "Does showing text early save enough time to close tickets faster even if operators have to make more corrections?",
+  "left": "live",
+  "right": "complete",
+  "hypotheses": [
+    {
+      "name": "Early review catches mistakes before copying",
+      "prediction": {
+        "first_text_s": "lt",
+        "close_s": "lt",
+        "corrections": "lt"
+      }
+    },
+    {
+      "name": "Head start outweighs extra corrections",
+      "prediction": {
+        "first_text_s": "lt",
+        "close_s": "lt",
+        "corrections": "gt"
+      }
+    },
+    {
+      "name": "Operators wait for stable text before copying",
+      "prediction": {
+        "first_text_s": "lt",
+        "close_s": "eq",
+        "corrections": "eq"
+      }
+    },
+    {
+      "name": "Rework takes longer than the head start saves",
+      "prediction": {
+        "first_text_s": "lt",
+        "close_s": "gt",
+        "corrections": "gt"
+      }
+    }
+  ]
+}

@@ -11,6 +11,12 @@ _TAG = re.compile(r"(?<![\w#/\\])(?<!\]\()#(\w+(?:-\w+)*)")
 
 def topics(row: dict) -> list[str]:
     """Collect distinct tags and inquiry metric names in the same vocabulary."""
+    if row.get("kind") == "seek":
+        # A review concerns the first selection. Unchecked metrics get no votes.
+        first = row.get("first_metric")
+        if isinstance(first, str) and first.strip() and first.isprintable():
+            return [unicodedata.normalize("NFKC", first).strip().casefold()]
+        return []
     inquiry = row.get("kind") == "inquiry"
     if not inquiry and row.get("status") != "open":
         return []

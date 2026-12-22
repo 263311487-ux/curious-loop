@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="Give an agent four competing explanations and three checks. Watch it pick the most revealing measurement, narrow the field and stop early.">
+<title>Curious Loop · What should AI check first?</title>
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+:root{--ink:#201d40;--purple:#4835cd;--navy:#25214e;--muted:#5b5777;--rule:#d8d9ed;--mint:#96ebd7;--soft:#f0edff}
+body{margin:0;background:#eff0fc;color:var(--ink);font:16px/1.5 "Segoe UI",Arial,sans-serif}
+main{width:min(1120px,92%);margin:auto}
+header,nav,footer,.row,.brand,.actions,.options,.choices,.controls,.count,.key{display:flex;align-items:center;gap:12px}
+header,footer,.row,.controls{justify-content:space-between}
+footer,.row,.actions,.controls,.options{flex-wrap:wrap}
+header{padding:22px 0 30px}
+a,button,summary,label{cursor:pointer;color:var(--purple);font:600 15px/1.4 "Segoe UI",Arial,sans-serif;text-underline-offset:4px}
+button{border:none;border-radius:26px;background:transparent;padding:9px 15px}
+button:hover{background:#e3e1fa}
+:focus-visible{outline:3px solid #c14427;outline-offset:4px}
+svg{display:block;flex-shrink:0}
+.brand{font-size:22px;letter-spacing:-.8px;gap:9px;font-weight:700;color:var(--ink);text-decoration:none}
+nav{gap:18px}
+nav a,nav button{color:var(--ink);font-size:14px}
+nav button{padding:7px 15px;border:1px solid #bfc0d8}
+h1,h2,p{margin:0}
+h1{font:700 clamp(42px,4.6vw,62px)/1.08 "Trebuchet MS",Arial,sans-serif;letter-spacing:-.055em}
+h1 em{white-space:nowrap;font-family:Georgia,serif;color:var(--purple)}
+html[lang=zh] h1{letter-spacing:-.035em;line-height:1.22}
+html[lang=zh] em{font:inherit}
+#question{margin:10px 0 22px;font-size:17px;color:var(--muted);text-wrap:pretty}
+.controls{margin-bottom:15px;gap:12px 20px}
+.controls,.controls button,.controls label{font-size:14px}
+.options{gap:10px 20px}
+.choices{gap:4px}
+.choices button{background:white;color:var(--purple);padding:7px 12px}
+.choices button:hover{background:#e3e1fa}
+.choices button[aria-pressed=true]{background:var(--purple);color:white}
+#sample{font-weight:600;color:#006d62}
+#swap,#unexpected{padding:8px;text-decoration:underline}
+#unexpected[aria-pressed=true]{color:white;background:var(--purple);text-decoration:none}
+label{display:flex;align-items:center;gap:7px;color:var(--ink)}
+input{margin:0;width:17px;height:17px;accent-color:var(--purple)}
+#scene{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(345px,1fr);gap:17px}
+.paper,.panel{border-radius:23px;padding:22px 24px}
+.paper{background:white;box-shadow:0 7px 25px #38328207;border:1px solid var(--rule)}
+h2{font-size:21px;line-height:1.32;letter-spacing:-.025em}
+.count{font-weight:650;color:#007267;gap:5px;font-size:15px}
+.count b{font:700 18px Consolas,monospace}
+.hint,.paper p,details p{font-size:14px;color:var(--muted)}
+.paper p{margin:7px 0 13px}
+table{width:100%;table-layout:fixed;border-collapse:collapse;text-align:center;font-size:14px}
+th,td{padding:10px 4px;border-bottom:1px solid #e3e3f2;line-height:1.32}
+tr>:first-child{width:50%;text-align:left;padding-left:0}
+thead th{font-size:13px;color:var(--muted);vertical-align:bottom}
+thead th.active{border-radius:11px 11px 0 0}
+.key{gap:10px;font-weight:500;text-wrap:pretty}
+.letter{display:inline-grid;place-items:center;width:29px;height:29px;flex-shrink:0;background:#eae6ff;color:#4730bd;border-radius:8px;font:700 15px Consolas,monospace}
+td span{font:600 21px/1.2 "Segoe UI",Arial,sans-serif}
+.active{background:var(--soft);color:#4835cd}
+tfoot td.active{border-radius:0 0 11px 11px}
+tfoot td,tfoot th{border:none;padding:11px 3px;color:var(--purple);font-size:15px;font-weight:700}
+tfoot th{color:var(--muted);font-weight:600;font-size:13px}
+.out{color:#737187}
+.out .key>span:last-child{text-decoration:line-through}
+.out .letter{color:#626078;background:#ebebf2}
+.out .active{color:#78728c;background:#f7f6fc}
+.survives .letter{color:#006254;background:#b0f4e2}
+.survives .key{font-weight:650}
+.panel{background:var(--navy);color:white;display:flex;flex-direction:column;scroll-margin-top:12px}
+.panel:focus-visible{outline:3px solid var(--purple)}
+.panel button:focus-visible{outline-color:#ffbe8a}
+.tag{font:600 13px/1.4 Consolas,monospace;color:#c9bfff;letter-spacing:.06em;text-transform:uppercase}
+#reset{display:flex;align-items:center;gap:6px;color:white;font-size:14px;padding:6px 8px;margin:-5px -6px -5px 0}
+#reset:hover,.actions button:hover{background:#443c79}
+.panel h2{font-size:clamp(22px,2.05vw,28px);line-height:1.25;margin:12px 0 8px;text-wrap:pretty}
+.panel p{font-size:15px;color:#e2dff5}
+#fork{margin:18px 0;text-align:center}
+#fork b{font:600 15px/1.35 "Segoe UI",Arial,sans-serif}
+.tree{display:flex;justify-content:center;position:relative;height:33px}
+.tree::before,.tree::after{content:"";position:absolute;top:13px;bottom:0;border:2px solid #a59ae7;border-bottom:none;border-radius:12px 12px 0 0;width:66.666%}
+.tree::after{top:5px;bottom:0;width:0;border:0;border-left:2px solid #a59ae7;border-radius:0}
+.tree i{width:10px;height:10px;background:var(--mint);box-shadow:0 0 0 3px var(--navy);position:absolute;top:9px;transform:rotate(45deg);z-index:1}
+#branches{display:grid;grid-template-columns:repeat(3,1fr)}
+.group{display:grid;justify-items:center;align-content:start;gap:7px;margin:0 3px;padding:9px 0 11px;background:#373167;border-radius:12px;font-size:14px;color:#efecff}
+.group>div{display:flex;gap:5px;justify-content:center}
+.group .letter{background:#696194;color:white}
+.group.match{background:var(--mint);color:#164b47;font-weight:700}
+.match .letter{color:#074b43;background:white}
+.actions{gap:5px 12px;padding-top:9px;margin-top:auto}
+.actions button{font-size:15px;padding:11px 7px;color:white;text-decoration:underline}
+.actions button.primary{background:white;color:#372791;text-decoration:none;padding-inline:19px}
+.actions button.primary:hover{background:#eae7ff}
+#comparison{margin:16px 0;font-size:14px}
+#comparison .row{padding:8px 0;border-top:1px solid #50487e;gap:5px}
+#comparison b{color:var(--mint)}
+#comparison b.failed{color:#ffbe8a}
+#comparison small{color:#cfc9ed}
+#history{margin-top:16px;border-top:1px solid #c8cae1;font-size:15px}
+.step{display:flex;align-items:center;flex-wrap:wrap;gap:5px 20px;border-bottom:1px solid #c8cae1;padding:13px 0}
+.step strong{color:var(--purple)}
+.step b{font-variant-numeric:tabular-nums}
+#history .extra strong{color:#006d62}
+.step small{margin-left:auto;font-size:14px;color:var(--muted)}
+#scene[data-audit=failed] #decision{color:#ffbe8a}
+#scene[data-audit=held] #decision{color:var(--mint)}
+#fine{margin:14px 0 21px}
+details{border-top:1px solid #c8cae1;padding:15px 0}
+details p{margin:10px 0;max-width:90ch}
+pre{font:14px/1.6 Consolas,monospace;margin:10px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+footer{border-top:1px solid #c8cae1;padding:19px 0 32px}
+footer a{font-size:14px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(max-width:1020px){
+ #scene{gap:12px;grid-template-columns:minmax(0,1.5fr) minmax(322px,1fr)}
+ .paper,.panel{padding:19px 17px}
+ tr>:first-child{width:45%}
+ th,td{padding:8px 2px}
+ .key{gap:7px}
+ .actions{gap:4px}
+ .actions button{font-size:14px}
+ .group{font-size:13px}
+}
+@media(max-width:840px){
+ main{max-width:640px}
+ header{padding:18px 0 23px}
+ #scene{grid-template-columns:minmax(0,1fr)}
+ .panel{grid-row:1}
+ .controls{display:grid;gap:8px}
+ .panel h2{margin-top:8px}
+ .panel p{font-size:14px}
+ .actions{padding-top:0;gap:5px 14px}
+ #fork{margin:11px 0 15px}
+ .group{padding:6px 0 9px;gap:4px}
+ .tree{height:27px}
+ .step small{margin-left:0}
+ #question{margin:9px 0 15px;font-size:16px}
+}
+@media(max-width:530px){
+ .brand{font-size:18px;gap:6px}
+ .brand svg{width:30px;height:30px}
+ nav{gap:10px}
+ nav a,nav button{font-size:13px}
+ nav button{padding:6px 11px}
+ header{padding:15px 0 17px}
+ h1{font-size:clamp(28px,7.75vw,40px)}
+ #question{font-size:15px}
+ .options{gap:8px 12px}
+ .controls,.controls button,.controls label{font-size:13px}
+ .choices button{padding:7px 10px}
+ .paper,.panel{padding:16px 14px;border-radius:18px}
+ .row{gap:6px}
+ .actions{gap:4px}
+ .actions button.primary{padding:11px 14px}
+ h2{font-size:18px}
+ .count,.paper p,.hint{font-size:13px}
+ th,td{font-size:13px}
+ thead th,tfoot th{font-size:12px}
+ td span{font-size:18px}
+ .letter{width:24px;height:24px;font-size:13px}
+ .key{align-items:start;gap:5px}
+ .group>div{gap:4px}
+ .tag,.group{font-size:12px}
+ footer{gap:12px 20px}
+}
+@media(max-width:370px){
+ .brand{font-size:16px}
+ .brand svg{width:25px}
+ nav{gap:7px}
+ nav button{padding:6px 8px}
+ .actions button{font-size:13px}
+ .actions button.primary{padding-inline:11px}
+ #reset{font-size:13px}
+ #comparison .row{font-size:13px}
+ .paper,.panel{padding:15px 12px}
+ thead th{font-size:12px;overflow-wrap:anywhere}
+}
+@media(forced-colors:active){
+ button,.group,.letter{border:1px solid}
+ button[aria-pressed=true],.group.match{outline:2px solid}
+ .tree i{forced-color-adjust:none}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+<a class="brand" id="home" href="index.html"><svg width="39" height="39" viewBox="0 0 44 44" aria-hidden="true"><ellipse cx="22" cy="22" rx="11" ry="21" transform="rotate(42 22 22)" fill="none" stroke="#4835cd" stroke-width="3.5"/><ellipse cx="22" cy="22" rx="11" ry="21" transform="rotate(-42 22 22)" fill="none" stroke="#4835cd" stroke-width="3.5"/><circle cx="22" cy="22" r="4" fill="#c14427"/></svg>Curious Loop</a>
+<nav><a href="https://github.com/263311487-ux/curious-loop">GitHub ↗</a><button id="language">中文</button></nav>
+</header>
+<h1><span data-zh="AI 应该">What should AI </span><em data-zh="先查什么？">check first?</em></h1>
+<p id="question"></p>
+<noscript>Enable JavaScript to run this offline demo. 请启用 JavaScript 来体验离线演示。</noscript>
+<div class="controls">
+<div class="options">
+<div class="choices"><span id="sample"></span><button id="swap"></button><button id="unexpected" data-zh="意外样本">Surprise sample</button></div>
+<label><input type="checkbox" id="prefer"><span data-zh="同分时先查修改次数">Check edits first on a tie</span></label>
+</div>
+<div class="choices" role="group" aria-labelledby="limit"><strong id="limit" data-zh="最多检查几项？">Check limit</strong>
+<button data-budget="1">1</button><button data-budget="2">2</button><button data-budget="3">3</button>
+</div>
+</div>
+<div id="scene" data-stage="0" data-stop="ready" data-metric="" data-audit="off">
+<section class="paper" aria-labelledby="candidates">
+<div class="row">
+<h2 id="candidates" data-zh="AI 提出的四种解释">Four hypotheses from AI</h2>
+<div class="count"><b id="remaining"></b><span data-zh="种尚未排除">still in play</span></div>
+</div>
+<p data-zh="预测实时草稿相对完整草稿的均值，↓ 更低，= 相同，↑ 更高。">Predicted means for live drafts vs complete drafts. ↓ Lower, = equal, ↑ higher.</p>
+<table id="matrix"></table>
+</section>
+<section class="panel" id="panel" aria-labelledby="decision" tabindex="-1">
+<div class="row">
+<span class="tag" id="progress"></span>
+<button id="reset"><svg width="15" height="15" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4v5h5M3 9a7 7 0 1 1 2 7"/></svg><span data-zh="重置">Reset</span></button>
+</div>
+<div aria-live="polite" aria-atomic="true">
+<h2 id="decision"></h2>
+<p id="reason"></p>
+<div id="fork">
+<b id="metric"></b>
+<div class="tree" aria-hidden="true"><i></i></div>
+<div id="branches"></div>
+</div>
+<div id="comparison" hidden></div>
+</div>
+<div class="actions">
+<button class="primary" id="next" data-zh="检验这一项 →">Check this metric →</button>
+<button id="run" data-zh="直接看结果">Run to the end</button>
+<button class="primary" id="audit" data-zh="复核剩余指标 →">Check remaining metrics →</button>
+<button id="again"></button>
+</div>
+</section>
+</div>
+<div id="history"></div>
+<p class="hint" id="fine" data-zh="这里用 8 张模拟工单和已保存的 AI 预测，浏览器在本机计算，不调用模型。即使只剩一种解释，也不能证明它就是原因。">This demo uses eight synthetic tickets and saved AI predictions. Your browser computes the checks locally without calling a model. One remaining hypothesis cannot establish a cause.</p>
+<details id="method"><summary data-zh="为什么先查这一项？">How does the engine choose?</summary>
+<p data-zh="把剩下的解释两两配对。每一对只要对某项指标的预测不同，该项就得一分。先查分数最高的指标。同分时优先考虑勾选的偏好，再按表头顺序选。">Compare every pair of remaining hypotheses. A metric gets one point for each pair that predicts different directions. Check the highest score first. Ties use your preference, then column order.</p>
+<p data-zh="比较两组均值后，排除方向不符的解释，再给剩余指标打分。只剩一种、全部被排除、再也无法区分或次数用完时就停止。未检查的预测仍待验证。">After each comparison of group means, drop hypotheses that predicted a different direction. Score again with the survivors. Stop when one or none remain, when the metrics cannot distinguish them, or at the limit. Unchecked predictions remain open.</p>
+<p data-zh="只剩一种解释时，还可以单独复核所有未查指标。复核的额外检查次数不计入自动选择的上限。">When one hypothesis remains, you can separately check every untested metric. These extra checks are outside the automatic limit.</p>
+<p data-zh="更换样本或修改同分偏好会从头开始。增加检查上限可以接着查。">Changing the sample or tie preference starts a new run. Raise the check limit to continue a paused run.</p>
+</details>
+<details id="source"><summary data-zh="查看工单笔记、提问依据和当前样本">Inspect the notes, citation and sample</summary>
+<pre id="notes"></pre><p id="citation"></p><pre id="csv"></pre>
+</details>
+<footer>
+<a id="back" href="index.html" data-zh="← 返回首页">← Back home</a>
+<a id="bridge" href="bridge.html" data-zh="检验一个类比 →">Test an analogy →</a>
+<a id="guide" href="https://github.com/263311487-ux/curious-loop/blob/main/docs/seek.md" data-zh="使用指南 ↗">User guide ↗</a>
+</footer>
+</main>
+<script src="../lab/lab-core.js"></script>
+<script src="seek-core.js"></script>
+<script src="seek.js"></script>
+</body>
+</html>

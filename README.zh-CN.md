@@ -1,23 +1,29 @@
 # Curious Loop · 好奇心探索引擎
 
-**让 AI 自己找一个值得追问的问题。** 它从笔记里找联系，提出预测，说明怎样才算猜错。Curious Loop 在本机核对证据，数据变了就能按原来的预测复查。
+**让 AI 自己找一个值得追问的问题。** AI 提出几种可能的解释，Curious Loop 挑出最能区分它们的指标，在本机核对证据。下次运行时，它还会按原来的预测复查。
 
-[在线体验](https://263311487-ux.github.io/curious-loop/bridge.html?lang=zh) · [下载离线版](https://github.com/263311487-ux/curious-loop/releases/download/v0.9.0/curious-loop-bridge.html) · [给 AI 的探索指引](skills/curious-loop/SKILL.md) · [English](README.md)
+[在线体验](https://263311487-ux.github.io/curious-loop/seek.html?lang=zh&sample=c) · [下载离线版](https://github.com/263311487-ux/curious-loop/releases/download/v0.10.0/curious-loop-seek.html) · [给 AI 的探索指引](skills/curious-loop/SKILL.md) · [English](README.md)
+
+### 四种解释，只能先查一项，你会选什么？
+
+客服一边看 AI 打字，一边处理工单，能更快关单吗？四种解释都假定实时草稿会更早显示第一个字。**万一它们都猜错了呢？**
+
+[![四种解释对首字时间的预测完全一致。关单时间能区分六对解释中的五对，程序决定先查它。](docs/seek.zh.png)](https://263311487-ux.github.io/curious-loop/seek.html?lang=zh&sample=c)
+
+[打开意外样本](https://263311487-ux.github.io/curious-loop/seek.html?lang=zh&sample=c)，点「检验这一项」，只剩解释 D。再点「复核剩余指标」，实时组平均 **9 秒**才看到第一个字，完整组只要 **6 秒**。最后一个解释也被推翻了。演示用 8 张模拟工单和[已保存的预测](examples/pilot.hypotheses.json)，无需账号或密钥。
+
+```sh
+python -m curious seek --demo --unexpected
+python -m curious seek --demo --unexpected --audit
+```
+
+在仓库目录里用 Python 3.10 或更高版本运行。[换成自己的 AI 和数据](docs/seek.md#中文上手) · [复算全部 27 种结果](docs/seek.md#复算全部组合) · [快速开始](#快速开始)
 
 ### 相册应用能从面包店学到什么？
 
 一个 AI 读完两篇笔记，没看测量值就做了预测。面包烤好半盘就上架，相册先传封面，两边的用户都能少等一会儿。结果在这组模拟数据里，买面包确实更快，照片预览却**慢了两秒**。
 
-[![两项模拟实验。面包店等 4 分钟和 7 分钟，相册预览等 5 秒和 3 秒。后一项预测失败。](docs/bridge.zh.png)](https://263311487-ux.github.io/curious-loop/bridge.html?lang=zh)
-
-[只换掉相册那张表](https://263311487-ux.github.io/curious-loop/bridge.html?lang=zh)，看看同一个猜想能否经得起检验。示例重放[已保存的 AI 提案](examples/batch.proposal.json)，浏览器在本机核对两处引文、分别计算均值，不会调用模型。
-
-```sh
-python -m curious bridge --demo
-python -m curious bridge --demo --alternate
-```
-
-在仓库目录里用 Python 3.10 或更高版本运行。可以[换成自己的 AI 和两张表](docs/bridge.md#中文上手)。只有笔记时，也可以[先找共同线索](https://263311487-ux.github.io/curious-loop/connect.html?lang=zh)，看看[哪些有用的联系会被漏掉](docs/connect.md#中文说明)。
+[只换掉相册那张表](https://263311487-ux.github.io/curious-loop/bridge.html?lang=zh)，看看同一个猜想能否经得起检验。还可以[换成自己的 AI 和两张表](docs/bridge.md#中文上手)，或[只用两份笔记找共同线索](https://263311487-ux.github.io/curious-loop/connect.html?lang=zh)。
 
 ### 没人追问时，它会做什么？
 
@@ -148,6 +154,6 @@ python -m curious run --notes examples/notes.md --memory .curious --checks 3 --i
 
 ## 使用边界
 
-Python 工具只读取指定文件和自己的记忆目录，输入为不超过 1 MiB 的 UTF-8 文件。默认不写入探索记录，不联网，不执行资料中的命令。只有在 `bridge`、`investigate` 或 `pulse` 中明确指定 `--ollama MODEL` 才连接本地模型服务。`pulse` 使用指定的私有记忆目录，每轮最多新增一条记录。开启记忆后，引用的原文会保存在本地 JSON，`bridge` 用文件完整路径的摘要区分来源，其他功能按文件名识别，每个项目和同名文件组请用独立私有目录。用 `python -m curious history --memory .curious --json` 查看完整记录和偏好分。导出的日志可能包含私人引文。不要提交真实笔记、对话或记忆文件。
+Python 工具只读取指定文件和自己的记忆目录，输入为不超过 1 MiB 的 UTF-8 文件。默认不写入探索记录，不联网，不执行资料中的命令。只有在 `seek`、`bridge`、`investigate` 或 `pulse` 中明确指定 `--ollama MODEL` 才连接本地模型服务。`pulse` 使用指定的私有记忆目录，每轮最多新增一条记录。开启记忆后，引用的原文会保存在本地 JSON，`seek` 和 `bridge` 用文件完整路径的摘要区分来源，其他功能按文件名识别，每个项目和同名文件组请用独立私有目录。用 `python -m curious history --memory .curious --json` 查看完整记录和偏好分。导出的日志可能包含私人引文。不要提交真实笔记、对话或记忆文件。
 
 运行 `python -m unittest discover -s tests` 可复验。欢迎贡献脱敏的最小样例，并附上一组应该保持沉默的对照。项目采用 [MIT 许可证](LICENSE)。

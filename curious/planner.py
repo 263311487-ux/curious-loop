@@ -103,16 +103,16 @@ def plan(args, candidates, leads, reviews, *, exploration_due=False):
 
     # Do not surface a manual follow-up from an older snapshot of the same test.
     latest_test = {lead["thread"]: lead["id"] for lead in leads
-                   if lead["kind"] in ("inquiry", "bridge") and isinstance(lead.get("thread"), str)}
+                   if lead["kind"] in ("inquiry", "bridge", "seek") and isinstance(lead.get("thread"), str)}
     for lead in leads:
-        if (lead["kind"] in ("inquiry", "bridge") and isinstance(lead.get("thread"), str)
+        if (lead["kind"] in ("inquiry", "bridge", "seek") and isinstance(lead.get("thread"), str)
                 and latest_test[lead["thread"]] != lead["id"]):
             stale.add(lead["id"])
     known = {r["id"] for r in leads}
     obsolete = {r["id"] for r in leads if topic(r) and latest[topic(r)]["id"] != r["id"]}
     stale.update(obsolete)
     for r in leads:
-        if r.get("parent") in stale and not topic(r) and r["kind"] not in ("inquiry", "bridge"):
+        if r.get("parent") in stale and not topic(r) and r["kind"] not in ("inquiry", "bridge", "seek"):
             stale.add(r["id"])
     active = known - stale - dismissed
     human = engine.Notebook.children(r for r in reviews if r["parent"] in active)

@@ -15,6 +15,23 @@ def parser():
     sub = cli.add_subparsers(required=True, dest="command")
     lab = sub.add_parser("lab", help="Save the offline experiment lab as a single HTML file")
     lab.add_argument("--html", type=Path, required=True, help="New .html file to create")
+    seek = sub.add_parser("seek", help="Choose what to check next among competing hypotheses")
+    seek.add_argument("--notes", type=Path, help="Short Markdown note")
+    seek.add_argument("--table", type=Path, help="Held-out numeric CSV")
+    seek.add_argument("--memory", type=Path, help="Private notebook for reviews and rechecks")
+    seek.add_argument("--budget", type=int, help="Automatic comparisons, 1–3 (default 3)")
+    seek.add_argument("--prefer", metavar="METRIC", help="Break ties in favor of one metric")
+    seek.add_argument("--audit", action="store_true", help="Separately check every unused metric after stopping")
+    samples = seek.add_mutually_exclusive_group()
+    samples.add_argument("--alternate", action="store_true", help="Use the second demo sample")
+    samples.add_argument("--unexpected", action="store_true", help="Use the third demo sample")
+    modes = seek.add_mutually_exclusive_group(required=True)
+    modes.add_argument("--demo", action="store_true", help="Use saved hypotheses and synthetic tickets")
+    modes.add_argument("--html", type=Path, help="Export the interactive demo to a new file")
+    modes.add_argument("--prompt", action="store_true", help="Print what the agent would see")
+    modes.add_argument("--proposal", type=Path, help="Check a saved set of hypotheses")
+    modes.add_argument("--ollama", metavar="MODEL", help="Ask a trusted local model for alternatives")
+    modes.add_argument("--recheck", action="store_true", help="Revisit a saved set without calling a model")
     bridge = sub.add_parser("bridge", help="Test an analogy against two separate samples")
     bridge.add_argument("--notes", type=Path, action="append", default=[], help="Repeat for notes A and B")
     bridge.add_argument("--table", type=Path, action="append", default=[], help="Repeat for CSVs A and B, in note order")
@@ -90,7 +107,7 @@ def parser():
     history.add_argument("--memory", type=Path, required=True)
     history.add_argument("--html", type=Path, help="New HTML file to write")
     history.add_argument("--json", action="store_true", help="Return leads, reviews and preferences")
-    for cmd in (demo, run, record, inquiry, bridge):
+    for cmd in (demo, run, record, inquiry, bridge, seek):
         cmd.add_argument("--json", action="store_true", help="Print machine-readable JSON")
     return cli
 
@@ -258,16 +275,18 @@ def main():
             return 0
         if args.command == "history":
             return history(args)
-        if args.command == "bridge":
+        if args.command in ("bridge", "seek"):
             if args.html:
-                if args.notes or args.table or args.memory or args.alternate or args.json:
+                extra = args.command == "seek" and (args.unexpected or args.budget is not None
+                                                    or args.audit or args.prefer is not None)
+                if args.notes or args.table or args.memory or args.alternate or args.json or extra:
                     raise ValueError("Use --html alone to export the interactive page")
                 from .lab_export import export
-                export(args.html, "bridge")
-                print(f"Offline analogy test saved to {args.html}")
+                export(args.html, args.command)
+                print(f"Offline {args.command} demo saved to {args.html}")
                 return 0
-            from . import bridge
-            rows = bridge.run(args)
+            from . import bridge, seek
+            rows = (seek if args.command == "seek" else bridge).run(args)
             if args.prompt:
                 print(rows)
                 return 0

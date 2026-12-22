@@ -7,7 +7,7 @@ from tempfile import TemporaryDirectory
 import time
 from types import SimpleNamespace
 
-from . import bridge, docs_probe, engine, experiment, holdout, inquiry, interests, ollama, planner, wander
+from . import bridge, docs_probe, engine, experiment, holdout, inquiry, interests, ollama, planner, seek, wander
 
 
 def _validate(args):
@@ -109,6 +109,10 @@ def _model(args, primary, prepared, book, leads, reviews, remaining):
 
 
 def _reason(row, due, leads):
+    if row["kind"] == "seek":
+        if row["prior_remaining"] != row["remaining"]:
+            return "The new sample changed which hypotheses still fit the checks."
+        return "A checked mean or sample size changed for the saved hypotheses."
     if row["kind"] in ("inquiry", "bridge"):
         if row["status"] != row["prior_status"]:
             return "New data changed the verdict on a saved prediction."
@@ -138,6 +142,9 @@ def _pass(args, remaining):
         changed = bridge.revisit(prepared, leads, reviews)
     elif args.table:
         changed = inquiry.revisit(primary, args.table, leads, reviews, prepared=prepared)
+        changed.extend(seek.revisit(primary, args.table, leads, reviews, prepared))
+        changed.sort(key=lambda r: (r["prior_remaining"] == r["remaining"] if r["kind"] == "seek"
+                                    else r["status"] == r["prior_status"]))
     due = planner.next_open_index(leads) % args.explore_every == 0
     options = SimpleNamespace(notes=primary, csv=args.csv, manifest=args.manifest, wander=False)
     ranked = planner.plan(options, candidates, leads, reviews, exploration_due=due)
