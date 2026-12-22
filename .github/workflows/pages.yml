@@ -4,6 +4,9 @@ on:
     branches: [main]
     paths:
       - index.html
+      - home.js
+      - topics.html
+      - tools/build_home.py
       - benchmark.html
       - journal.html
       - pilot.html
@@ -42,7 +45,8 @@ jobs:
       - name: Copy only the public examples
         run: |
           mkdir _public
-          cp index.html benchmark.html journal.html pilot.html stones.html pulse.html _public/
+          cp topics.html benchmark.html journal.html pilot.html stones.html pulse.html _public/
+          python -m tools.build_home _public/index.html
           python -m curious paired --html _public/paired.html
           python -m curious seek --html _public/seek.html
           python -m curious bridge --html _public/bridge.html

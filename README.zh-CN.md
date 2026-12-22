@@ -1,8 +1,65 @@
 # Curious Loop · 好奇心探索引擎
 
-**让 AI 找到值得追问的问题。** Curious Loop 从汇总结果里找出容易忽略的变化，在本机核对证据，再提出下一步可以验证的问题。
+**让 AI 主动追问一句。** 从一段笔记出发，让它提出预测、说清怎样推翻预测，再回来核对它引用的原文。
 
-[在线体验](https://263311487-ux.github.io/curious-loop/paired.html?lang=zh) · [下载离线版](https://github.com/263311487-ux/curious-loop/releases/download/v0.11.0/curious-loop-paired.html) · [给 AI 的探索指引](skills/curious-loop/SKILL.md) · [English](README.md)
+[在线体验](https://263311487-ux.github.io/curious-loop/?lang=zh) · [下载离线版](https://github.com/263311487-ux/curious-loop/releases/download/v0.12.0/curious-loop-note.html) · [给 AI 的探索指引](skills/curious-loop/SKILL.md) · [English](README.md)
+
+> 因为提前发送提醒，预约的爽约率从 12% 降到了 8%。
+
+**爽约率下降，是因为更多人按时到场，还是因为更多人提前取消或改期？** AI 提议保留原始预约总数，把到场、取消、改期和爽约分开统计。[查看它引用了哪句话、怎样复测 →](https://263311487-ux.github.io/curious-loop/?sample=reminders&lang=zh)
+
+[![三条模拟笔记。AI 追问，爽约率降低，是因为更多人到场，还是因为更多人提前取消或改期？](docs/note.zh.png)](https://263311487-ux.github.io/curious-loop/?sample=reminders&lang=zh)
+
+示例回放的是 AI 读完模拟笔记后的真实回复。换成自己的笔记，浏览器先用本地规则选句，你决定是否把选中的内容交给 AI。网页只核对引文，预测还需要用观察或实验检验。
+
+| 手头有什么 | 从这里开始 |
+| --- | --- |
+| 一段笔记 | [选一句，让自己的 AI 追问](https://263311487-ux.github.io/curious-loop/?lang=zh) |
+| 两轮逐题结果 | [找出净增 14 题背后的 54 处变化](https://263311487-ux.github.io/curious-loop/paired.html?lang=zh) |
+| 笔记和测量表 | [用两组均值检验预测](https://263311487-ux.github.io/curious-loop/lab.html?lang=zh) |
+| 需要持续关注的问题 | [回放三轮主动探索，看它何时复查、何时停下](https://263311487-ux.github.io/curious-loop/pulse.html?lang=zh) |
+
+## 快速开始
+
+**只有一段笔记**　[打开示例](https://263311487-ux.github.io/curious-loop/?sample=reminders&lang=zh)，点「核对示例回复」。把回复里的行号从 3 改为 2，再点「核对引文」，这次应该会被拒绝。
+
+1. 点「粘贴我的笔记」，输入一段文字，点「找出疑点」。也可以在同一行里手动选一句，点「用选中内容」。
+2. 点「预览给 AI 的提示词」，检查原文和行号，只把愿意分享的内容发给你信任的 AI。
+3. 粘贴 AI 的 JSON 回复，点「核对引文」。引用超出选段会被拒绝，回复 `{}` 表示没有值得追问的问题。[隐私、限制和复验方法](docs/inquiry.md#单段笔记)
+
+也可以在新的 AI 对话里直接试这段话。
+
+```text
+只看这条模拟记录。提醒发得更早以后，预约爽约率从 12% 降到了 8%。
+找一个容易被忽略、可能改变决策的问题。引用原文，做一个预测，
+说明什么结果会推翻它，再设计一个低成本对照。不要调用工具或编造结果。
+```
+
+**已有测量表**　[打开实验台](https://263311487-ux.github.io/curious-loop/lab.html?lang=zh) 或[下载单文件离线版](https://github.com/263311487-ux/curious-loop/releases/download/v0.12.0/curious-loop-lab.html)。可以重放示例、自己做预测，或者让 AI 提问。浏览器内的计算无需安装软件或提供密钥。
+
+1. 写几句背景，粘贴或选择 CSV。表格里要有一列叫 `group`，其他列填数值。也可以直接用模拟工单试。
+2. 预览提示词，确认可以分享再发给 AI。提示词包含笔记全文、列名、组名、总行数和之前的问题摘要，不包含 CSV 的测量值。
+3. 把 AI 回复的 JSON 粘贴回来，浏览器会核对引文、比较两组均值。复制更新后的提示词，让 AI 根据结果追问。每次最多三轮，可以下载包含引文和均值的验证记录。
+
+**在 Codex 项目中使用**　在项目目录里用 Node.js 运行下方命令。它只安装[探索指引](skills/curious-loop/SKILL.md)，不包含示例文件和 Python 工具。模型权限、隐私和费用设置沿用你的客户端。
+
+```sh
+npx -y skills@1.12.1 add https://raw.githubusercontent.com/263311487-ux/curious-loop/main/skills/curious-loop/SKILL.md -p -a codex -y --no-telemetry
+```
+
+在该项目的新对话中试试这句话，无需准备文件。
+
+> 使用 $curious-loop，只核对这两条模拟记录。① 发布指南要求运行 `npm run check`。② package.json 的 scripts 只有 `test` 和 `build`。发布前你会追问什么？列出证据和下一问，不运行命令。
+
+**在本机复算**　需要 Python 3.10 或更高版本。下载仓库后即可离线运行，无需额外运行依赖或 API 密钥。
+
+```sh
+git clone https://github.com/263311487-ux/curious-loop.git
+cd curious-loop
+python -m curious paired --csv curious/data/swebench.csv
+```
+
+想在任意目录使用命令行工具，可在虚拟环境中运行 `python -m pip install .`，之后用 `curious-loop paired --demo` 即可复算。用 `curious-loop lab --html lab.html` 可以生成一份新的离线实验台。
 
 ### 净增 14 题，为什么有 54 题的结果变了？
 
@@ -36,41 +93,13 @@ python -m curious paired --demo
 python -m curious pulse --demo
 ```
 
-在仓库里运行上面的命令，或安装后用 `curious-loop pulse --demo`。它会用临时笔记本离线复算。无需安装就能[下载三轮探索的离线演示](https://github.com/263311487-ux/curious-loop/releases/download/v0.9.0/curious-loop-pulse.html)，用浏览器打开即可。也可以[指定自己的文件、限制检查次数或接入本地模型](docs/pulse.md#中文上手)。
+在仓库里运行上面的命令，或安装后用 `curious-loop pulse --demo`。它会用临时笔记本离线复算。无需安装就能[下载三轮探索的离线演示](https://github.com/263311487-ux/curious-loop/releases/download/v0.12.0/curious-loop-pulse.html)，用浏览器打开即可。也可以[指定自己的文件、限制检查次数或接入本地模型](docs/pulse.md#中文上手)。
 
 ### 你会先追问哪一条？
 
 告诉它你在意时延，它会先问视频能不能更早显示第一帧。勾选“这次优先探索陌生主题”，它会从同一份笔记里发现另一个风险。**免费额度能覆盖新增的构建时长吗？**
 
-[![模拟反馈演示，偏好时延时选第 3 行，探索陌生主题时选第 2 行，偏好无障碍时选第 4 行](docs/loop.zh.gif)](https://263311487-ux.github.io/curious-loop/?lang=zh)
-
-## 快速开始
-
-**浏览器体验**　[打开实验台](https://263311487-ux.github.io/curious-loop/lab.html?lang=zh) 或[下载单文件离线版](https://github.com/263311487-ux/curious-loop/releases/download/v0.9.0/curious-loop-lab.html)。可以重放示例、自己做预测，或者让 AI 提问。浏览器内的计算无需安装软件或提供密钥。
-
-1. 写几句背景，粘贴或选择 CSV。表格里要有一列叫 `group`，其他列填数值。也可以直接用模拟工单试。
-2. 预览提示词，确认可以分享再发给 AI。提示词包含笔记全文、列名、组名、总行数和之前的问题摘要，不包含 CSV 的测量值。
-3. 把 AI 回复的 JSON 粘贴回来，浏览器会核对引文、比较两组均值。复制更新后的提示词，让 AI 根据结果追问。每次最多三轮，可以下载包含引文和均值的验证记录。
-
-**在 Codex 项目中使用**　在项目目录里用 Node.js 运行下方命令。它只安装[探索指引](skills/curious-loop/SKILL.md)，不包含示例文件和 Python 工具。模型权限、隐私和费用设置沿用你的客户端。
-
-```sh
-npx -y skills@1.12.1 add https://raw.githubusercontent.com/263311487-ux/curious-loop/main/skills/curious-loop/SKILL.md -p -a codex -y --no-telemetry
-```
-
-在该项目的新对话中试试这句话，无需准备文件。
-
-> 使用 $curious-loop，只核对这两条模拟记录。① 发布指南要求运行 `npm run check`。② package.json 的 scripts 只有 `test` 和 `build`。发布前你会追问什么？列出证据和下一问，不运行命令。
-
-**在本机复算**　需要 Python 3.10 或更高版本。下载仓库后即可离线运行，无需额外运行依赖或 API 密钥。
-
-```sh
-git clone https://github.com/263311487-ux/curious-loop.git
-cd curious-loop
-python -m curious paired --csv curious/data/swebench.csv
-```
-
-想在任意目录使用命令行工具，可在虚拟环境中运行 `python -m pip install .`，之后用 `curious-loop paired --demo` 即可复算。用 `curious-loop lab --html lab.html` 可以生成一份新的离线实验台。
+[![模拟反馈演示，偏好时延时选第 3 行，探索陌生主题时选第 2 行，偏好无障碍时选第 4 行](docs/loop.zh.gif)](https://263311487-ux.github.io/curious-loop/topics.html?lang=zh)
 
 ## 用两份公开资料试试
 

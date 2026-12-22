@@ -1,8 +1,65 @@
 # Curious Loop
 
-**Give your agent a question worth chasing.** Curious Loop finds something a summary left out, checks it against local evidence and suggests what to test next.
+**Give your AI a question worth investigating.** Start with one sentence. Get a prediction, a way to prove it wrong and a quote you can check.
 
-[Explore the 500 tasks](https://263311487-ux.github.io/curious-loop/paired.html) · [Download offline](https://github.com/263311487-ux/curious-loop/releases/download/v0.11.0/curious-loop-paired.html) · [Agent skill](skills/curious-loop/SKILL.md) · [简体中文](README.zh-CN.md)
+[Try a note](https://263311487-ux.github.io/curious-loop/) · [Download offline](https://github.com/263311487-ux/curious-loop/releases/download/v0.12.0/curious-loop-note.html) · [Agent skill](skills/curious-loop/SKILL.md) · [简体中文](README.zh-CN.md)
+
+> Support tickets fell 30% after the help link was moved, but fewer people opened the help page.
+
+**Did moving the help link leave more users with unresolved problems even as ticket volume fell?** The agent proposed asking users whether their problem was resolved, including those who never opened help. [Check its exact quote and proposed control →](https://263311487-ux.github.io/curious-loop/?sample=support)
+
+[![Three simulated notes. The AI proposes measuring unresolved problems among users who never opened the help page.](docs/note.en.png)](https://263311487-ux.github.io/curious-loop/?sample=support)
+
+The page replays saved AI replies to simulated notes. With your own note, local rules pick a passage. You choose what to copy to your AI. The browser checks the reply against the source. A matching quote leaves the prediction open.
+
+| What you have | Where to start |
+| --- | --- |
+| One note | [Pick a sentence and ask your AI](https://263311487-ux.github.io/curious-loop/) |
+| Two runs on the same tasks | [Inspect 54 changes behind a net gain of 14](https://263311487-ux.github.io/curious-loop/paired.html) |
+| Notes and a table of measurements | [Check a prediction against group means](https://263311487-ux.github.io/curious-loop/lab.html) |
+| A question to revisit | [Watch the agent recheck, explore and stop](https://263311487-ux.github.io/curious-loop/pulse.html) |
+
+## Quick start
+
+**One note, no install.** [Open the notebook](https://263311487-ux.github.io/curious-loop/?sample=reminders) and choose **Check a sample reply**. Change the line number in the reply and click **Check quote** again. The check should fail.
+
+1. Choose **Use my note**. Paste a paragraph and click **Find a lead**, or highlight part of one line and choose **Use selection**.
+2. Choose **Preview AI prompt**. Review the passage and original line number. Copy it into a trusted chat if you want a fresh prediction.
+3. Paste the JSON reply and click **Check quote**. A quote outside the selected passage fails. An empty object `{}` stops the inquiry. [Privacy, limits and replay details](docs/inquiry.md#one-note).
+
+You can also try the idea directly in a new AI chat.
+
+```text
+Use only this simulated observation. No-shows fell from 12% to 8% after reminders moved earlier.
+Ask one overlooked question that could change a decision. Quote the source, make a prediction,
+name a result that would overturn it and propose one low-cost control. Do not run tools or invent results.
+```
+
+**With measurements** · [Open the prediction lab](https://263311487-ux.github.io/curious-loop/lab.html) or [download a single HTML file](https://github.com/263311487-ux/curious-loop/releases/download/v0.12.0/curious-loop-lab.html). Replay a saved prediction, make your own or ask an AI. No install or API key needed for local checks.
+
+1. Write a few notes and paste a CSV with a `group` column and numeric metrics. Or try the included synthetic tickets.
+2. Preview the prompt. It contains your notes, labels, row count and earlier question summaries, without the CSV measurements. Only paste it into a chat you trust.
+3. Paste the JSON reply back. The browser checks the quote and compares the two group means. Copy the updated prompt to ask a different question. [What stays local](docs/inquiry.md#browser-lab).
+
+**In a Codex project** · Run this with Node.js to add the [skill](skills/curious-loop/SKILL.md) to the current project. It installs instructions only. Your agent uses its normal permissions, privacy and billing settings.
+
+```sh
+npx -y skills@1.12.1 add https://raw.githubusercontent.com/263311487-ux/curious-loop/main/skills/curious-loop/SKILL.md -p -a codex -y --no-telemetry
+```
+
+Try this in a new project chat. No example files required.
+
+> Use $curious-loop on just these two simulated records. The release guide says to run `npm run check`. The only scripts in package.json are `test` and `build`. What would you question before shipping? Cite the evidence and ask one follow-up. Do not run any commands.
+
+**In a terminal** · Python 3.10+, no runtime dependencies or API key. Run the offline experiment from the repository.
+
+```sh
+git clone https://github.com/263311487-ux/curious-loop.git
+cd curious-loop
+python -m curious paired --csv curious/data/swebench.csv
+```
+
+For a command that works outside the checkout, install with `python -m pip install .` in a virtual environment. Then use `curious-loop paired --demo`. Run `curious-loop lab --html lab.html` to create a fresh offline lab.
 
 ### The score went up by 14. Why did 54 results change?
 
@@ -36,41 +93,13 @@ An agent read two notes and predicted that releasing part of a batch early would
 python -m curious pulse --demo
 ```
 
-Run this in the checkout or use `curious-loop pulse --demo` after installation. The command runs the checks offline in a temporary notebook. You can also [download the interactive replay](https://github.com/263311487-ux/curious-loop/releases/download/v0.9.0/curious-loop-pulse.html) and open it in a browser. [Bring your own notes, set a budget or add a local model](docs/pulse.md).
+Run this in the checkout or use `curious-loop pulse --demo` after installation. The command runs the checks offline in a temporary notebook. You can also [download the interactive replay](https://github.com/263311487-ux/curious-loop/releases/download/v0.12.0/curious-loop-pulse.html) and open it in a browser. [Bring your own notes, set a budget or add a local model](docs/pulse.md).
 
 ### Which question would you pick?
 
 Tell it that latency matters. It asks whether a video could show its first frame sooner. Switch on exploration and it notices a different risk in the same three notes. **Will the extra build minutes exhaust the free trial?**
 
-[![Simulated feedback on three notes. Latency selects line 3, exploring a new topic selects line 2, and accessibility selects line 4.](docs/loop.en.gif)](https://263311487-ux.github.io/curious-loop/)
-
-## Quick start
-
-**In a browser** · [Open the prediction lab](https://263311487-ux.github.io/curious-loop/lab.html) or [download a single HTML file](https://github.com/263311487-ux/curious-loop/releases/download/v0.9.0/curious-loop-lab.html). Replay a saved prediction, make your own or ask an AI. No install or API key needed for local checks.
-
-1. Write a few notes and paste a CSV with a `group` column and numeric metrics. Or try the included synthetic tickets.
-2. Preview the prompt. It contains your notes, labels, row count and earlier question summaries, without the CSV measurements. Only paste it into a chat you trust.
-3. Paste the JSON reply back. The browser checks the quote and compares the two group means. Copy the updated prompt to ask a different question. [What stays local](docs/inquiry.md#browser-lab).
-
-**In a Codex project** · Run this with Node.js to add the [skill](skills/curious-loop/SKILL.md) to the current project. It installs instructions only. Your agent uses its normal permissions, privacy and billing settings.
-
-```sh
-npx -y skills@1.12.1 add https://raw.githubusercontent.com/263311487-ux/curious-loop/main/skills/curious-loop/SKILL.md -p -a codex -y --no-telemetry
-```
-
-Try this in a new project chat. No example files required.
-
-> Use $curious-loop on just these two simulated records. The release guide says to run `npm run check`. The only scripts in package.json are `test` and `build`. What would you question before shipping? Cite the evidence and ask one follow-up. Do not run any commands.
-
-**In a terminal** · Python 3.10+, no runtime dependencies or API key. Run the offline experiment from the repository.
-
-```sh
-git clone https://github.com/263311487-ux/curious-loop.git
-cd curious-loop
-python -m curious paired --csv curious/data/swebench.csv
-```
-
-For a command that works outside the checkout, install with `python -m pip install .` in a virtual environment. Then use `curious-loop paired --demo`. Run `curious-loop lab --html lab.html` to create a fresh offline lab.
+[![Simulated feedback on three notes. Latency selects line 3, exploring a new topic selects line 2, and accessibility selects line 4.](docs/loop.en.gif)](https://263311487-ux.github.io/curious-loop/topics.html)
 
 ## Two checks against public sources
 

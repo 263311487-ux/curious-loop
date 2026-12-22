@@ -72,7 +72,7 @@ class TopicCLI(TestCase):
         self.assertFalse((self.root / "demo").exists())
 
     def test_public_page_matches_both_example_files(self):
-        page = Path("index.html").read_text(encoding="utf8")
+        page = Path("topics.html").read_text(encoding="utf8")
         for name in ("release.md", "release.zh.md"):
             for line in Path("examples", name).read_text(encoding="utf8").splitlines()[1:]:
                 self.assertIn(line.removeprefix("- [ ] "), page)

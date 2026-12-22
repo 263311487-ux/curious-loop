@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Curious Loop · Give your AI a better next question</title>
+<meta name="description" content="Give your agent a notebook. Pick a topic, follow a lead and check what would change your mind. Try this open-source skill and local CLI.">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eff0fc;color:#201d40;font:17px/1.52 "Segoe UI",Arial,sans-serif}button,a,input{font:inherit;cursor:pointer}button,a{color:inherit}button{border:none;background:none}a{text-underline-offset:4px}button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #c14427;outline-offset:5px}
+main{width:min(1120px,90%);margin:auto}header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:14px}header{padding:30px 0 36px}header strong{font-size:22px;letter-spacing:-.9px;display:flex;align-items:center;gap:10px}header a,header button,footer{font-size:14px;font-weight:600}header button{border:1px solid #c5c5dc;border-radius:30px;padding:5px 15px}
+article{display:grid;grid-template-columns: .87fr 1.13fr;align-items:center;gap:4.5%;padding:20px 0 46px}
+small,code,.cap{font:600 12px/1.5 Consolas,monospace;letter-spacing:1px;text-transform:uppercase;color:#5142ba}h1{font:700 clamp(42px,4.65vw,68px)/1.035 "Trebuchet MS",Arial,sans-serif;letter-spacing:-.057em;margin:22px 0 25px}h1 em{color:#4835cd;font-family:Georgia,serif;letter-spacing:-.055em}
+p{margin:0 0 18px;color:#54516d}p strong{color:#201d40}section{padding-bottom:8px}section p{max-width:425px}aside{background:white;border-radius:30px;padding:30px 34px 28px;box-shadow:0 18px 50px #3832820e;border:1px solid #e1e1f7}aside .cap{color:#615e7f}aside b{font-size:16px}svg{display:block;width:100%;overflow:visible}svg text{font:600 16px "Segoe UI",Arial,sans-serif}svg .value{font:bold 29px "Trebuchet MS",Arial;letter-spacing:-1px}
+.help{font-size:14px;color:#625e80}details{font-size:15px;color:#42405e;margin-top:14px;max-width:430px;overflow-wrap:anywhere}summary{cursor:pointer;font-size:15px;font-weight:600}details p{margin-top:10px}
+h2{font-size:21px;letter-spacing:-.45px;margin:0}.options{display:flex;gap:9px;margin:16px 0 23px;flex-wrap:wrap}.options button{background:#f2f1fc;color:#443989;padding:9px 16px;font-size:15px;border-radius:24px;font-weight:600}.options button[aria-pressed=true]{background:#332487;color:white}.options button:hover{box-shadow:0 0 0 2px #bdb7ed}
+.file{padding:14px 0 11px;border-top:1px solid #e0e0ef}.file .row{padding:0 8px 10px}.entry{display:flex;gap:12px;align-items:baseline;padding:9px 8px;color:#64617b;font-size:15px;border-radius:9px}.entry.chosen{background:#efecff;color:#322684;font-weight:600}.num{min-width:18px;opacity:.8;font:600 13px Consolas,monospace}.answer{position:relative;margin-top:9px;padding:20px 22px;color:white;background:#25214e;border-radius:18px}.answer .cap{color:#c9bfff;font-size:12px}.answer b{display:block;margin:10px 0 12px;font-size:21px;line-height:1.3;letter-spacing:-.4px}.answer p{color:#d0cce9;font-size:14px;margin:0}.answer code{color:#eac6ac}footer{padding:23px 0;border-top:1px solid #c4c6de;color:#514e6d;flex-wrap:wrap}footer div{display:flex;align-items:center;gap:21px;flex-wrap:wrap}footer a{color:#4835cd}footer span{font-size:14px;font-weight:400}
+@media(max-width:850px){aside{margin-top:18px;display:flex;flex-direction:column}.file{order:2;margin-top:15px}.answer{margin-top:0}.options{margin-bottom:12px}header svg{max-width:32px}header .row{gap:9px}header button{padding:5px 9px}header a{font-size:13px}}@media(max-width:575px){header strong{font-size:16px;gap:5px}header{padding-bottom:8px}header .row{gap:8px}aside{padding:20px 14px}.options{gap:6px;margin:12px 0 18px}.options button{font-size:14px;padding:8px 12px}.entry{gap:6px;font-size:14px}h2{font-size:18px}.answer{padding:18px}.answer b{font-size:19px}footer div{gap:16px}h1{margin:12px 0 16px}}
+details{border-top:1px solid #cdcee5;padding:16px 0}footer{flex-wrap:wrap;color:#54516d;padding:16px 0 32px}code{letter-spacing:0;text-transform:none;font-size:14px}html[lang=zh] h1{line-height:1.22;letter-spacing:-.03em}html[lang=zh] em{font-style:normal}
+@media(max-width:850px){main{max-width:590px}article{display:block;padding:10px 0 26px}header{padding:20px 0 25px}section p{max-width:none}h1{max-width:480px}aside{padding:22px 20px}header strong{font-size:18px}header a{display:inline}body{font-size:16px}.legend{font-size:13px}small,aside .cap{font-size:11px}td,th{padding:5px;font-size:13px}#outcome{font-size:15px}}
+.journal{display:inline-flex;align-items:center;font-weight:600;letter-spacing:-.01em;background:#4835cd;color:white;padding:12px 20px;border-radius:25px;text-decoration:none;font-size:15px;margin:6px 0 14px}.journal:hover{background:#201d40}
+.pulse{display:inline-flex;align-items:center;gap:9px;font-weight:650;color:#4935c6;font-size:15px;text-decoration:none;margin-bottom:12px}.pulse:hover{text-decoration:underline}.pulse svg{width:29px;height:18px;flex-shrink:0}.more{font-weight:600;font-size:15px;color:#4835cd;display:inline-block;margin:5px 0 14px}
+.actions{display:flex;flex-wrap:wrap;align-items:center;gap:0 20px}
+details p{margin:12px 0 8px}details code{display:block;white-space:pre-wrap;background:#fff;padding:12px;border-radius:9px;user-select:all;font-size:13px}details button{padding:7px 0;font-weight:600;color:#4835cd}
+.toggle{display:flex;align-items:center;gap:9px;font-size:15px;cursor:pointer;margin:-6px 0 16px}
+.toggle input{width:18px;height:18px;accent-color:#4835cd;margin:0}
+aside{min-width:0}article section{min-width:0}.answer b{overflow-wrap:anywhere}
+@media(min-width:851px){.answer b{min-height:2.6em}header{padding-bottom:20px}article{padding-bottom:34px}}
+@media(max-width:850px){.options{margin-bottom:17px}aside{margin-top:11px}article{padding-bottom:22px}.actions{gap:0 14px}}
+@media(max-width:420px){.actions .journal{padding:10px 14px;font-size:14px}.actions .more{font-size:14px}header .row a{font-size:13px}.options button{padding:8px 10px;font-size:13px}.toggle{font-size:14px}}
+@media(max-width:365px){header strong{font-size:16px}header strong svg{max-width:24px}header,header .row{gap:5px}header button{font-size:12px}aside{padding:17px 13px}.options{gap:5px}.options button{padding:7px 8px}.actions{gap:0 10px}}
+</style>
+<main>
+<header>
+<strong><svg style="width:39px" viewBox="0 0 44 44" aria-hidden="true"><ellipse cx="22" cy="22" rx="11" ry="21" transform="rotate(42 22 22)" fill="none" stroke="#4835cd" stroke-width="3.5"/><ellipse cx="22" cy="22" rx="11" ry="21" transform="rotate(-42 22 22)" fill="none" stroke="#4835cd" stroke-width="3.5"/><circle cx="22" cy="22" r="4" fill="#c14427"/></svg>Curious Loop</strong>
+<div class="row"><a href="index.html" data-zh="返回首页">Home</a><button id="language">中文</button></div>
+</header>
+<article>
+<section>
+<small data-zh="给 AI 的探索工具　/　本地运行">Local CLI　/　Agent skill</small>
+<h1 data-zh="你的 AI 会<br><em>接着问什么？</em>">What will your<br>AI <em>ask next?</em></h1>
+<p data-zh="给它一份笔记。它会找出没做完的实验，核对证据，记住你认为有用的问题。">Give your agent a notebook. It finds unfinished experiments, checks predictions and remembers which questions you found useful.</p>
+<div class="actions">
+<button class="journal" id="copy" data-zh="复制这次追问" aria-live="polite">Copy agent prompt</button>
+<a class="more" href="lab.html" data-zh="用自己的数据试试 →">Try your own CSV →</a>
+</div>
+<p class="help" data-zh="复制后直接发给 AI。提示词自带模拟笔记，无需安装。">Paste it into your AI chat. It includes all three sample notes.</p>
+<a class="pulse" href="paired.html"><svg aria-hidden="true" viewBox="0 0 32 18" fill="none"><path d="M1 10H8L12 2L18 16L22 7L25 10H31" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-zh="净增 14 题，为什么 54 题变了？ →">Net +14. Why did 54 results flip? →</span></a>
+<details id="instructions"><summary data-zh="预览提示词和安装方式">Preview prompt and setup</summary>
+<p id="prompt" style="white-space:pre-line"></p>
+<p data-zh="在项目目录中用 Node.js 安装 Codex 探索指引。只安装指引，不包含 Python 工具。">Run in a Codex project with Node.js. This adds the agent skill only.</p>
+<code id="install">npx -y skills@1.12.1 add https://raw.githubusercontent.com/263311487-ux/curious-loop/main/skills/curious-loop/SKILL.md -p -a codex -y --no-telemetry</code>
+<button id="installCopy" data-zh="复制安装命令" aria-live="polite">Copy install command</button>
+<p data-zh="想要自动复算？使用 Python 3.10 或更高版本，运行下面的命令。">For automatic checks, use Python 3.10+ in the checkout.</p>
+<code>git clone https://github.com/263311487-ux/curious-loop.git
+cd curious-loop
+python -m curious paired --demo
+python -m curious seek --demo --unexpected --audit
+python -m curious bridge --demo
+python -m curious pulse --demo
+python -m curious connect --html notes.html</code></details>
+</section>
+<aside>
+<h2 id="preference" data-zh="哪类问题对你有用？">What did you find useful?</h2>
+<div class="options" role="group" aria-labelledby="preference">
+<button data-tag="none" data-zh="无偏好">No preference</button><button data-tag="latency" data-zh="时延">Latency</button><button data-tag="access" data-zh="无障碍">Accessibility</button>
+</div>
+<label class="toggle"><input type="checkbox" id="surprise"><span data-zh="这次优先探索陌生主题">Explore an unseen topic first</span></label>
+<div class="file"><div class="row"><code data-zh="release.zh.md">release.md</code><span class="help" data-zh="模拟笔记　·　3 条待查">Sample notes　·　3 open</span></div>
+<div class="entry"><span class="num">02</span><span data-zh="#成本 免费试用额度能覆盖新增的构建时长吗？">#cost Does the free trial cover the extra build minutes?</span></div>
+<div class="entry"><span class="num">03</span><span data-zh="#时延 能否在预览加载完成前先显示第一帧？">#latency Can we show a first frame before the full preview loads?</span></div>
+<div class="entry"><span class="num">04</span><span data-zh="#无障碍 调整播放速度后，读屏软件会播报新倍速吗？">#access Does the screen reader announce the new playback speed?</span></div>
+</div>
+<div class="answer" aria-live="polite"><div class="row"><span class="cap" data-zh="优先追问">Next question</span><code id="source"></code></div><b id="next"></b><p id="why"></p></div>
+</aside>
+</article>
+<footer><div><a href="seek.html" data-zh="AI 该先查什么？ →">Pick the first check →</a><a href="bridge.html" data-zh="检验面包店与相册的类比 →">Test an analogy →</a><a href="connect.html" data-zh="比较两份笔记 →">Compare notes →</a><a href="pulse.html" data-zh="看三轮主动探索 →">Watch three check-ins →</a><a href="stones.html" data-zh="复算公开数据 →">Explore real data →</a><a href="pilot.html" data-zh="试一次模型盲测 →">Try a blind prediction →</a><a href="benchmark.html" data-zh="寻找排名反转 →">Test a ranking →</a><a href="journal.html" data-zh="看探索记录 →">Inspect the journal →</a></div><span data-zh="模拟反馈演示 · 选择仅在当前页生效">Simulated feedback · Choices stay on this page</span></footer>
+</main>
+<script>
+const el=id=>document.getElementById(id)
+const translations=[...document.querySelectorAll('[data-zh]')].map(n=>[n,n.innerHTML])
+const choices=[...document.querySelectorAll('[data-tag]')],entries=[...document.querySelectorAll('.entry')]
+let zh=new URLSearchParams(location.search).get('lang')==='zh',active=1
+
+function render(){
+  document.documentElement.lang=zh?'zh':'en'
+  document.title=zh?'Curious Loop · 你的 AI 会接着问什么？':'Curious Loop · What will your AI ask next?'
+  for(const [n,en] of translations)n.innerHTML=zh?n.dataset.zh:en
+  for(const link of document.querySelectorAll('a[href*=".html"]'))link.href=link.getAttribute('href').split('?')[0]+(zh?'?lang=zh':'')
+  el('language').textContent=zh?'English':'中文'
+  choices.forEach((b,i)=>b.setAttribute('aria-pressed',i===active?'true':'false'))
+  // With one simulated vote and no other history, the first note is always unseen.
+  const surprise=el('surprise').checked
+  const picked=surprise?0:active
+  entries.forEach((n,i)=>n.classList.toggle('chosen',i===picked))
+  const notes=entries.map(n=>n.lastElementChild.textContent)
+  const tag=notes[active].split(' ')[0]
+  const line=picked+2
+  el('source').textContent=zh?'第 '+line+' 行':'Line '+line
+  el('next').textContent=notes[picked].split(' ').slice(1).join(' ')
+  let why=zh?'没有偏好，按原文顺序选择第一条。':'No feedback yet. Start with the first question in the notes.'
+  if(active)why=zh?'模拟上次把 '+tag+' 标为有用。它获得 1 分，排到最前。':'One simulated “useful” vote for '+tag+' moves it to the front.'
+  if(surprise)why=active
+    ?(zh?'先跳过看过的 '+tag+'，按行号选第一个陌生主题。':'Skip the familiar '+tag+' topic. Choose the first unseen topic in file order.')
+    :(zh?'三个主题都没见过，按原文顺序选择第一条。':'All three topics are new. File order breaks the tie.')
+  el('why').textContent=why
+  const instruction=zh
+    ?'只看下面这份模拟版本笔记。针对第 '+line+' 行，找出一个可能改变发布决定的假设。引用原文，先做预测，再设计一个低成本对照，说明什么结果会推翻预测，最后给出一个追问。只做设计，不运行命令，不编造结果。'
+    :'Use only the simulated release notes below. Investigate line '+line+'. Find one assumption that could change a release decision. Quote the line, predict an outcome and propose a cheap control. Say what would overturn the prediction and ask one follow-up. Do not run commands or invent results.'
+  el('prompt').textContent=[instruction,'',...notes.map((note,i)=>(i+2)+'. '+note)].join('\n')
+}
+choices.forEach((btn,i)=>btn.onclick=()=>{active=i;render()})
+el('language').onclick=()=>{zh=!zh;render()}
+el('surprise').onchange=render
+function copier(button,source){
+  el(button).onclick=async()=>{
+    try{
+      await navigator.clipboard.writeText(el(source).textContent)
+      el(button).textContent=zh?'已复制 ✓':'Copied ✓'
+    }catch{
+      el('instructions').open=true
+      const r=document.createRange(),s=getSelection()
+      r.selectNodeContents(el(source))
+      s.removeAllRanges()
+      s.addRange(r)
+      el(source).scrollIntoView({block:'center'})
+      el(button).textContent=zh?'请复制选中内容':'Copy the selection'
+    }
+  }
+}
+copier('copy','prompt')
+copier('installCopy','install')
+render()
+</script>
+</html>

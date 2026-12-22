@@ -19,6 +19,7 @@ jobs:
       - run: python -X utf8 -m unittest discover -s tests
       - run: python -X utf8 -m curious demo
       - run: python -X utf8 -m tools.build_demo --check
+      - run: python -X utf8 -m tools.build_home curious-loop-note.html
       - run: python -m pip install .
       - run: curious-loop demo --json
         working-directory: ${{ runner.temp }}

@@ -1,6 +1,6 @@
 # What affects the next question?
 
-Curious Loop rebuilds a topic profile from explicit reviews in the selected notebook. No account, telemetry or background process is involved. The page on GitHub Pages uses simulated feedback in the current tab only.
+Curious Loop rebuilds a topic profile from explicit reviews in the selected notebook. No account, telemetry or background process is involved. The [interactive example](https://263311487-ux.github.io/curious-loop/topics.html) uses simulated feedback in the current tab only.
 
 ## Input
 

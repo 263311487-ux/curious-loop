@@ -27,17 +27,24 @@ def render(tool="lab") -> str:
         if template.count("{{SAMPLE_CSV}}") != 1:
             raise ValueError("Expected one slot for the public comparison")
         template = template.replace("{{SAMPLE_CSV}}", escape(sample))
-    tags = [f'<script src="{name}"></script>' for name in _SCRIPTS[tool]]
+    scripts = {}
+    for name in _SCRIPTS[tool]:
+        asset = (files("curious").joinpath("lab").joinpath("lab-core.js")
+                 if name == "../lab/lab-core.js" else folder.joinpath(name))
+        scripts[name] = asset.read_text(encoding="utf-8-sig")
+    return bundle(template, scripts)
+
+
+def bundle(template: str, scripts: dict[str, str]) -> str:
+    """Embed the explicit, ordered scripts from a trusted page template."""
+    tags = [f'<script src="{name}"></script>' for name in scripts]
     if (template.count(_POLICY) != 1 or template.count("\n".join(tags)) != 1
             or len(re.findall(r"<script\b", template, re.I)) != len(tags)):
         raise ValueError("Unexpected page template. Check the script tags and content policy.")
 
     hashes = []
     inline = []
-    for name in _SCRIPTS[tool]:
-        asset = (files("curious").joinpath("lab").joinpath("lab-core.js")
-                 if name == "../lab/lab-core.js" else folder.joinpath(name))
-        source = asset.read_text(encoding="utf-8-sig")
+    for name, source in scripts.items():
         if not source.strip() or re.search(r"</?script\b|<!--|\x00", source, re.I):
             raise ValueError(f"Cannot inline {name}. Check for empty content or HTML delimiters.")
         digest = b64encode(sha256(source.encode("utf-8")).digest()).decode("ascii")

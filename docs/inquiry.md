@@ -1,5 +1,34 @@
 # Let your agent ask, then check its prediction
 
+## One note
+
+[Open the notebook](https://263311487-ux.github.io/curious-loop/) · [单段笔记](#单段笔记)
+
+Choose a saved example or bring your own note. In the [help-link example](https://263311487-ux.github.io/curious-loop/?sample=support), the agent suggests following up with people who never reached the help page. Asking only people who filed a ticket could hide the very problem we want to measure.
+
+The [three examples in each language](../home.js) use synthetic observations. Six separate Codex chats each received a single numbered passage and instructions to propose a check. The English and Chinese replies were produced independently. **Check a sample reply** loads the saved JSON and checks its quote in your browser. The proposed controls were never run. A new agent may pick a different question or return `{}`.
+
+1. **Use my note** accepts up to 24 KiB of UTF-8 text and 500 lines. **Find a lead** looks for contrasts, causal language, absolute claims, unfinished checks, questions and numerical changes, in that order. It keeps the first occurrence of an identical quote. The English and Chinese rules in [note-leads.js](../curious/lab/note-leads.js) can miss good questions and misread context. They skip common Markdown headings, completed tasks, fenced code and sentences with URLs or backticks. They cannot detect secrets.
+2. **Use selection** works even if no rule matches. Highlight 4–400 printable characters on one line. Review the quote beside the copy button. The prompt contains instructions, a JSON shape and one passage with its original line number. It omits other passages. Shorten the selection if it includes anything private. The page makes no model calls and stores no notes. Clipboard history and any chat you choose to use have their own privacy settings.
+3. Paste a single JSON reply up to 16 KiB. The browser accepts one optional JSON code fence. It verifies the six fields, original line number and exact contiguous quote inside the selected passage. Each string must contain 1–400 printable characters on one line, with at least four characters in the quote. It cannot verify the quality of the prediction or the truth of the claim. A response of `{}` ends the check.
+
+To replay a proposal in Python, save the full original note and the unfenced JSON in separate local files. The CLI checks against the whole cited line. The page also checks that the quote came from the selected passage. The CLI's `investigate --prompt` sends the **whole numbered note** to standard output. Review it before pasting into a chat.
+
+```sh
+python -m curious investigate --notes note.md --proposal reply.json --json
+python -m tools.build_home notebook.html
+```
+
+The second command builds the offline notebook from the checkout. Use a new filename. Links to other demos require a connection. Example links include only one of three fixed sample names and an optional language flag. Your own text never goes in a link.
+
+## 单段笔记
+
+[打开预约提醒示例](https://263311487-ux.github.io/curious-loop/?sample=reminders&lang=zh)。三条中英文模拟笔记分别交给六次独立的 Codex 对话，每次只给一条带行号的原句。点「核对示例回复」可以查看保存的预测、推翻条件和对照方案。中英文回复各自生成，提出的实验都没有实际执行。
+
+点「粘贴我的笔记」后，最多输入 24 KiB、500 行。点「找出疑点」，页面按转折、因果、绝对说法、待核实事项、问句、数值变化的顺序筛选，只保留重复引文第一次出现的位置。规则可能漏掉问题，也无法识别隐私。可以手动选中同一行里的 4 至 400 个可打印字符，点「用选中内容」。
+
+提示词只带当前选段和原行号。确认可分享后再复制到信任的 AI 对话。网页不调用模型，不持久保存笔记。回复上限 16 KiB，需包含六个指定字段，也可以返回 `{}` 停止。网页只核对格式、行号和引文，无法验证预测。剪贴板和外部 AI 的隐私设置由相应服务决定。命令行的 `investigate --prompt` 会输出整份编号笔记，分享前请重新检查。
+
 ## Browser lab
 
 [Open the lab](https://263311487-ux.github.io/curious-loop/lab.html) or run `python -m curious lab --html experiment.html` in a checkout to write a standalone HTML file. Use a fresh filename. Open it in a recent browser with JavaScript enabled. No local server or Python process needs to stay running. The HTML file attached to the release contains the same synthetic inputs and bundled scripts.

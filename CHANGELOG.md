@@ -1,5 +1,11 @@
 # Curious Loop releases
 
+## 0.12.0
+
+- [Start with a single note](https://263311487-ux.github.io/curious-loop/?sample=support). Find a passage locally or select your own. Preview one excerpt and its original line number before asking an AI to propose a test.
+- Check the reply against the selected passage. Replay six saved English and Chinese responses to synthetic notes. A quote match leaves the prediction open. [Limits and examples](docs/inquiry.md#one-note)
+- Save the notebook offline with `python -m tools.build_home notebook.html` in a checkout. The [topic preference demo](https://263311487-ux.github.io/curious-loop/topics.html) is still available.
+
 ## 0.11.0
 
 - [Look behind a benchmark score](https://263311487-ux.github.io/curious-loop/paired.html). Two published SWE-bench Verified runs differ by 14 solved tasks overall. Inspect the 34 gains and 20 losses and see which tasks changed even when the group score stayed the same.
