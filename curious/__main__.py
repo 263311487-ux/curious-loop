@@ -13,6 +13,15 @@ def parser():
     cli = argparse.ArgumentParser(prog="curious-loop", description="Find one question worth testing.")
     cli.add_argument("--version", action="version", version=__version__)
     sub = cli.add_subparsers(required=True, dest="command")
+    trace = sub.add_parser("trace", help="Find when a README and npm scripts began to disagree",
+                           description="Compare committed root README.md and package.json files locally "
+                                       "with Git 2.45+ or use the offline demo without Git.")
+    trace.add_argument("repo", nargs="?", type=Path, help="Local Git repository root or bare directory")
+    trace.add_argument("--demo", action="store_true", help="Replay two pinned clean-css records offline")
+    trace.add_argument("--rev", help="Start at HEAD (default) or a full commit ID")
+    trace.add_argument("--depth", type=int, help="Maximum first-parent comparisons, 1–200 (default 50)")
+    trace.add_argument("--script", metavar="NAME", help="Look for this exact name instead of the first mismatch")
+    trace.add_argument("--json", action="store_true", help="Print one JSON report with full commit IDs")
     lab = sub.add_parser("lab", help="Save the offline experiment lab as a single HTML file")
     lab.add_argument("--html", type=Path, required=True, help="New .html file to create")
     pairs = sub.add_parser("paired", help="Find gains and losses hidden by a benchmark score")
@@ -224,6 +233,18 @@ def main():
             stream.reconfigure(errors="backslashreplace")
     args = parser().parse_args()
     try:
+        if args.command == "trace":
+            from . import trace
+            if args.demo:
+                if any(value is not None for value in (args.repo, args.rev, args.depth, args.script)):
+                    raise ValueError("Use --demo alone or with --json")
+                report = trace.demo()
+            else:
+                if args.repo is None:
+                    raise ValueError("Supply a local repository root or use --demo")
+                report = trace.investigate(args.repo, args.rev, args.depth, args.script)
+            print(json.dumps(report) if args.json else trace.describe(report))
+            return 0
         if args.command == "lab":
             from .lab_export import export
             export(args.html)

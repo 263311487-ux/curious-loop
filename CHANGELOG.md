@@ -1,5 +1,11 @@
 # Curious Loop releases
 
+## 0.15.0
+
+- Run `curious-loop trace --demo` to replay a clean-css change offline. The guide stayed the same. Which check now covers the same files and rules?
+- Run `curious-loop trace REPO` with Git 2.45+ to find when one documented npm script began to disagree with the root manifest. The command follows the first parent, stops at gaps and never runs project scripts. [Evidence, examples and limits](docs/field-notes.md#trace-a-local-repository)
+- Save [eight offline demos](https://263311487-ux.github.io/curious-loop/downloads.html) from GitHub Pages. The catalog follows the main branch. Release attachments preserve each version.
+
 ## 0.14.0
 
 - [Check a README against package.json](https://263311487-ux.github.io/curious-loop/scripts.html) in the browser. Trace a missing name across three clean-css commits, then check two local files and preview one question for your AI. No command execution, uploads or model calls.

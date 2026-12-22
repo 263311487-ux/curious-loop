@@ -7,6 +7,7 @@ from pathlib import Path
 from urllib.request import Request, urlopen
 
 from curious.docs_probe import discover, inspect_scripts
+from curious.trace import demo
 
 
 PAGE = Path(__file__).resolve().parents[1] / "scripts.js"
@@ -55,6 +56,7 @@ def snapshots():
 
 def verify(directory):
     first_readme = None
+    replay = demo()
     for i, (row, (revision, digests)) in enumerate(zip(snapshots(), PINS.items(), strict=True)):
         readme, package = (read_source(directory, revision, name, digest)
                            for name, digest in zip(FILES, digests, strict=True))
@@ -73,6 +75,16 @@ def verify(directory):
             raise ValueError(f"Version, script names, commands or line numbers differ at {revision}")
 
         scripts = release["scripts"]
+        if i < 2:
+            side = "parent" if i == 0 else "child"
+            if replay[side] != dict(commit=revision, version=release["version"],
+                                    line=examples["check"], declared="check" in scripts):
+                raise ValueError(f"Offline trace differs from the source at {revision}")
+            if i == 0:
+                old_names = names
+            elif (not replay["readme_unchanged"] or replay["script"] != "check"
+                  or replay["added_scripts"] != [key for key in names if key not in old_names]):
+                raise ValueError("Offline trace differs from the original transition")
         old, new = ("jshint .", None) if i == 0 else (None, "eslint ./lib/ --ext .js")
         if (scripts.get("check"), scripts.get("lint")) != (old, new):
             raise ValueError(f"Unexpected check or lint script at {revision}")
@@ -87,7 +99,7 @@ def verify(directory):
     changed, _ = inspect_scripts(control, manifest)
     if changed.get("lint") != examples["check"] or discover(control, "README.md", manifest):
         raise ValueError("Changing the last example to lint should clear the name mismatch")
-    print("Verified six files, identical first two READMEs and the final lint control. No scripts ran.")
+    print("Verified six files, the offline trace, identical first two READMEs and the final lint control. No scripts ran.")
 
 
 def main():

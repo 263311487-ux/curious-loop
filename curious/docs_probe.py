@@ -91,8 +91,8 @@ def _unique_object(pairs: list[tuple]) -> dict:
     return data
 
 
-def inspect_scripts(text: str, manifest: str) -> tuple[dict[str, int], list[str]]:
-    """Return each supported name's first line and declared names in source order."""
+def inspect_package(text: str, manifest: str) -> tuple[dict[str, int], list[str], str | None]:
+    """Parse both sources once, keeping only names, line numbers and a short version label."""
     for content in (text, manifest):
         if not isinstance(content, str) or len(content.encode("utf-8")) > 1_048_576:
             raise ValueError("Expected Markdown and package.json text up to 1 MiB each.")
@@ -112,7 +112,16 @@ def inspect_scripts(text: str, manifest: str) -> tuple[dict[str, int], list[str]
         examples.setdefault(name, line)
     if sum(name not in scripts for name in examples) > 128:
         raise ValueError("More than 128 missing scripts. Try a smaller Markdown excerpt.")
-    return examples, list(scripts)
+    version = package.get("version")
+    if not isinstance(version, str) or not re.fullmatch(r"[0-9A-Za-z][0-9A-Za-z.+_-]{0,79}", version):
+        version = None
+    return examples, list(scripts), version
+
+
+def inspect_scripts(text: str, manifest: str) -> tuple[dict[str, int], list[str]]:
+    """Return each supported name's first line and declared names in source order."""
+    examples, scripts, _ = inspect_package(text, manifest)
+    return examples, scripts
 
 
 def discover(text: str, source: str, manifest: str) -> list[dict]:

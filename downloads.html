@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Offline downloads · 离线下载 · Curious Loop</title>
+<meta name="description" content="Save any Curious Loop demo as one HTML file and run it offline in your browser. 下载单文件演示，离线使用。">
+<style>
+*{box-sizing:border-box}
+:root{--ink:#201d40;--accent:#5038c8;--muted:#5c5979;--paper:#f1f2fb;--rule:#d5d7ea;--mint:#8debd3}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 "Segoe UI","Microsoft YaHei",Arial,sans-serif}
+main{width:min(1000px,92%);margin:auto}
+header,.brand,h1{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header{justify-content:space-between;padding:24px 0 32px;font-size:14px}
+a{color:var(--accent);font-weight:600;text-underline-offset:4px}
+:focus-visible{outline:3px solid #bf4a23;outline-offset:3px}
+.brand{color:var(--ink);text-decoration:none;font-size:22px;letter-spacing:-.8px;font-weight:720}
+.brand svg{width:38px}
+h1{gap:6px 24px;margin:0 0 14px;font:700 clamp(36px,5.25vw,62px)/1.1 "Trebuchet MS",Arial,sans-serif;letter-spacing:-.055em}
+em{color:var(--accent);font-family:Georgia,serif}
+h1 [lang]{font:700 .65em/1.25 "Microsoft YaHei",sans-serif;letter-spacing:-.035em}
+p{color:var(--muted);margin:4px 0;text-wrap:pretty}
+ul{list-style:none;padding:0;border:1px solid var(--rule);border-radius:22px;background:white;margin:24px 0 18px}
+li+li{border-top:1px solid var(--rule)}
+[download]{display:grid;grid-template-columns:1fr 1fr auto;align-items:center;gap:4px 20px;padding:16px 24px;text-decoration:none;color:var(--ink);scroll-margin:16px}
+li:first-child a{border-radius:21px 21px 0 0}
+li:last-child a{border-radius:0 0 21px 21px}
+strong{font-size:18px;letter-spacing:-.35px}
+code{grid-column:1/3;color:var(--muted);font:14px/1.45 Consolas,monospace;overflow-wrap:anywhere}
+.save{grid-column:3;grid-row:1/3;display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:var(--paper);color:var(--accent)}
+.save::before{content:"";width:20px;height:20px;background:currentColor;clip-path:polygon(45% 0,55% 0,55% 55%,76% 34%,83% 41%,50% 75%,17% 41%,24% 34%,45% 55%,45% 0,0 0,0 70%,10% 70%,10% 90%,90% 90%,90% 70%,100% 70%,100% 100%,0 100%,0 0)}
+[download]:hover,[download]:focus-visible{background:#f6f5ff;color:var(--accent)}
+[download]:hover .save,[download]:focus-visible .save{background:var(--accent);color:white}
+[download]:target{background:#26214f;color:white}
+:target code{color:#dedcf1}
+:target .save{background:var(--mint);color:var(--ink)}
+footer{padding-bottom:32px;font-size:14px}
+@media(max-width:760px){
+ main{max-width:590px}
+ header{padding:18px 0 24px;font-size:13px}
+ .brand{font-size:18px;gap:6px}
+ .brand svg{width:30px}
+ h1 [lang]{width:100%}
+ p{font-size:15px}
+ [download]{grid-template-columns:minmax(0,1fr) auto;gap:3px 12px;padding:15px 16px;font-size:15px}
+ strong{font-size:17px}
+ .save{grid-column:2;grid-row:1/4;width:36px;height:36px}
+ code{grid-column:1;font-size:13px}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+<a class="brand" href="index.html"><svg viewBox="0 0 44 44" aria-hidden="true"><ellipse cx="22" cy="22" rx="11" ry="21" transform="rotate(42 22 22)" fill="none" stroke="#4835cd" stroke-width="3.5"/><ellipse cx="22" cy="22" rx="11" ry="21" transform="rotate(-42 22 22)" fill="none" stroke="#4835cd" stroke-width="3.5"/><circle cx="22" cy="22" r="4" fill="#c14427"/></svg>Curious Loop</a>
+<a href="https://github.com/263311487-ux/curious-loop/releases">Releases · <span lang="zh">历史版本</span> ↗</a>
+</header>
+<h1><span>Offline <em>downloads</em></span><span lang="zh">离线下载</span></h1>
+<p>Choose a demo to save one HTML file. Open it in your browser with JavaScript enabled, even when offline.</p>
+<p lang="zh">选一个演示，下载后用启用 JavaScript 的浏览器离线打开。点击「中文」切换语言。</p>
+<ul>
+<li><a id="scripts" href="scripts.html" download="curious-loop-scripts.html">
+<strong>Check README scripts against package.json</strong>
+<span lang="zh">核对 README 和 package.json 中的脚本名</span>
+<code>curious-loop-scripts.html</code><span class="save" aria-hidden="true"></span>
+</a></li>
+<li><a id="note" href="index.html" download="curious-loop-note.html">
+<strong>Find a question in a note</strong>
+<span lang="zh">从一段笔记里找出值得追问的问题</span>
+<code>curious-loop-note.html</code><span class="save" aria-hidden="true"></span>
+</a></li>
+<li><a id="paired" href="paired.html" download="curious-loop-paired.html">
+<strong>Compare two evaluations case by case</strong>
+<span lang="zh">逐题比较两轮评测的结果</span>
+<code>curious-loop-paired.html</code><span class="save" aria-hidden="true"></span>
+</a></li>
+<li><a id="pulse" href="pulse.html" download="curious-loop-pulse.html">
+<strong>Replay three rounds of exploration</strong>
+<span lang="zh">回放三轮探索，看新证据如何推翻预测</span>
+<code>curious-loop-pulse.html</code><span class="save" aria-hidden="true"></span>
+</a></li>
+<li><a id="lab" href="lab.html" download="curious-loop-lab.html">
+<strong>Test a prediction against a CSV</strong>
+<span lang="zh">用 CSV 里的测量值检验预测</span>
+<code>curious-loop-lab.html</code><span class="save" aria-hidden="true"></span>
+</a></li>
+<li><a id="connect" href="connect.html" download="curious-loop-connect.html">
+<strong>Find a link between two notes</strong>
+<span lang="zh">找出两段笔记之间的联系</span>
+<code>curious-loop-connect.html</code><span class="save" aria-hidden="true"></span>
+</a></li>
+<li><a id="bridge" href="bridge.html" download="curious-loop-bridge.html">
+<strong>Test an analogy with two datasets</strong>
+<span lang="zh">用两份数据检验类比是否成立</span>
+<code>curious-loop-bridge.html</code><span class="save" aria-hidden="true"></span>
+</a></li>
+<li><a id="seek" href="seek.html" download="curious-loop-seek.html">
+<strong>Choose which explanation to test first</strong>
+<span lang="zh">比较几种解释，决定先查什么</span>
+<code>curious-loop-seek.html</code><span class="save" aria-hidden="true"></span>
+</a></li>
+</ul>
+<footer>
+<p>These files follow the main branch and include only public examples. If a file opens in a tab, right-click the link and choose “Save link as”.</p>
+<p lang="zh">文件随主分支更新，只含公开示例。若点击后打开了新页面，请右键点击下载链接，选择「链接另存为」。</p>
+</footer>
+</main>
+</body>
+</html>

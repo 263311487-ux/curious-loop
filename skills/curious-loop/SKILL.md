@@ -19,6 +19,12 @@ If a notebook is in scope, use `python -m curious interests --memory DIR --json`
 
 For two named Markdown notes in a checkout, `python -m curious connect A.md B.md --json` compares them without creating a notebook. Look for a null receipt before reporting a connection. Under `--loose` a weak match can yield a question. Use that mode when brainstorming. Check that the term refers to the same measurable factor in both excerpts. A shared word, date or label alone rarely merits an interruption. A standalone private workspace is available with `python -m curious connect --html NEW_FILE.html`.
 
+## Trace a missing script
+
+When the user includes a local repository's committed history in scope, try `curious-loop trace REPO --json` with the installed CLI, or `python -m curious trace REPO --json` from the Curious Loop checkout. This requires Git 2.45+. The command reads committed root README.md and package.json snapshots. A check on working files can give a different answer. Use `--script NAME` to follow an exact supported example and `--depth N` to respect a smaller first-parent comparison budget. Do not fetch history, execute project scripts or edit the guide.
+
+For `traced`, cite the parent and child commits, line numbers and declared states. A newly recognized example can reflect a Markdown change. An added name is a clue. Ask whether the new script covers the intended files and rules before suggesting a replacement. For `inconclusive`, give the stopping reason and leave the transition open. For `quiet`, stop. Never treat the offline `--demo` replay as evidence about a user's repository.
+
 ## Look behind a benchmark score
 
 For two binary evaluations on the same tasks, match by unique task ID and confirm both sets are complete. Keep missing observations separate from failures. With a paired CSV (`task,group,before,after`, one row per task, 0 or 1 for each outcome), use `python -m curious paired --csv FILE --json`. Compare the net difference with gains and losses. Look for a group with the same total and different successes. Cite changed IDs from `[0].comparison.changes` and suggest a matched repeat with a control. Do not attribute a difference to a setting from one pair of runs. Respect the user's scope before sharing IDs or running experiments.

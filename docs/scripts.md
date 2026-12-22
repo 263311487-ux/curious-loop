@@ -1,6 +1,8 @@
 # Does the README name a script this package defines?
 
-[Open the check](https://263311487-ux.github.io/curious-loop/scripts.html) · [Download the offline page](https://github.com/263311487-ux/curious-loop/releases/download/v0.14.0/curious-loop-scripts.html) · [中文上手](#中文上手)
+[Open the check](https://263311487-ux.github.io/curious-loop/scripts.html) · [Download the offline page](https://263311487-ux.github.io/curious-loop/downloads.html#scripts) · [中文上手](#中文上手)
+
+Want to follow a missing name into local history? Run `curious-loop trace REPO --script NAME` with the installed CLI and Git 2.45+. [Read the trace](field-notes.md#trace-a-local-repository).
 
 1. Try the clean-css example. In this fixed snapshot, [README line 960](https://github.com/clean-css/clean-css/blob/1f0692ee48a68404e9c7f2764d95b863a891f17b/README.md#L960) says `npm run check`. The [four declared names](https://github.com/clean-css/clean-css/blob/1f0692ee48a68404e9c7f2764d95b863a891f17b/package.json#L26-L31) are `browserify`, `bench`, `lint` and `test`.
 2. Choose **Try lint instead**. Changing only `check` to `lint` in the example clears the mismatch. The guide mentions JSHint, while `lint` invokes ESLint on `./lib/`. Which files and rules did the author intend to check? [Reproduce with Python](field-notes.md).
@@ -19,7 +21,9 @@ To build a standalone copy from the checkout, run `python -m tools.build_scripts
 
 ## 中文上手
 
-[打开中文检查页](https://263311487-ux.github.io/curious-loop/scripts.html?lang=zh) · [下载离线版](https://github.com/263311487-ux/curious-loop/releases/download/v0.14.0/curious-loop-scripts.html)
+[打开中文检查页](https://263311487-ux.github.io/curious-loop/scripts.html?lang=zh) · [下载离线版](https://263311487-ux.github.io/curious-loop/downloads.html#scripts)
+
+想知道差异从哪次提交开始？安装命令行工具后，用 Git 2.45 或更高版本运行 `curious-loop trace REPO --script NAME`。[追查本地仓库](field-notes.md#追查本地仓库)
 
 1. 看 clean-css 的固定版本。[指南第 960 行](https://github.com/clean-css/clean-css/blob/1f0692ee48a68404e9c7f2764d95b863a891f17b/README.md#L960)写着 `npm run check`，[脚本清单](https://github.com/clean-css/clean-css/blob/1f0692ee48a68404e9c7f2764d95b863a891f17b/package.json#L26-L31)只声明了 `browserify`、`bench`、`lint` 和 `test`。
 2. 点「换成 lint 试试」，只把示例里的 `check` 换成 `lint`，名称就能对上了。指南提到 JSHint，`lint` 却用 ESLint 检查 `./lib/`。作者想检查哪些文件、使用哪些规则？[用 Python 复验](field-notes.md)。

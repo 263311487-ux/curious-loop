@@ -2,7 +2,7 @@
 
 **让 AI 主动追问一句。** 从一段笔记出发，让它提出预测、说清怎样推翻预测，再回来核对它引用的原文。
 
-[检查我的 README](https://263311487-ux.github.io/curious-loop/scripts.html?lang=zh) · [试一段笔记](https://263311487-ux.github.io/curious-loop/?sample=reminders&lang=zh) · [在 Codex 中安装](#在-codex-中安装) · [给 AI 的探索指引](skills/curious-loop/SKILL.md) · [离线笔记](https://github.com/263311487-ux/curious-loop/releases/download/v0.14.0/curious-loop-note.html) · [English](README.md)
+[检查我的 README](https://263311487-ux.github.io/curious-loop/scripts.html?lang=zh) · [试一段笔记](https://263311487-ux.github.io/curious-loop/?sample=reminders&lang=zh) · [在 Codex 中安装](#在-codex-中安装) · [给 AI 的探索指引](skills/curious-loop/SKILL.md) · [离线笔记](https://263311487-ux.github.io/curious-loop/downloads.html#note) · [English](README.md)
 
 [反馈问题](https://github.com/263311487-ux/curious-loop/issues/new?template=feedback-zh.yml) · 提交内容会公开，请只用虚构示例。
 
@@ -12,7 +12,18 @@
 
 [![后续提交的第 960 行依旧写着 npm run check，清单只有 browserify、bench、lint、test。](docs/scripts.zh.png)](https://263311487-ux.github.io/curious-loop/scripts.html?lang=zh)
 
-点「用我的文件」选 README 和 package.json。浏览器只核对名称，不上传文件、不运行命令。发现差异后可预览给 AI 的问题。[下载单文件离线版](https://github.com/263311487-ux/curious-loop/releases/download/v0.14.0/curious-loop-scripts.html) · [支持的命令范围](docs/scripts.md#中文上手)
+点「用我的文件」选 README 和 package.json。浏览器只核对名称，不上传文件、不运行命令。发现差异后可预览给 AI 的问题。[下载单文件离线版](https://263311487-ux.github.io/curious-loop/downloads.html#scripts) · [支持的命令范围](docs/scripts.md#中文上手)
+
+**从哪次提交开始对不上？** 在 [Curious Loop 源码目录](#在本机复算)里用第一条命令离线回放。第二条命令查自己的 npm 仓库，请替换路径，需要 Git 2.45 或更高版本。
+
+```sh
+python -m curious trace --demo
+python -m curious trace ../my-project --depth 20
+```
+
+工具沿着一个缺失的脚本名回查已提交的历史，找到最近一次变化或遇到证据缺口就停。这里 `check` 消失，`lint` 出现了。它们检查的是同一批文件吗？[查看追查依据与限制](docs/field-notes.md#追查本地仓库)
+
+[八个离线演示，随主分支更新](https://263311487-ux.github.io/curious-loop/downloads.html) · [下载固定版本 v0.15.0](https://github.com/263311487-ux/curious-loop/releases/tag/v0.15.0)
 
 | 手头有什么 | 从这里开始 |
 | --- | --- |
@@ -39,7 +50,7 @@
 说明什么结果会推翻它，再设计一个低成本对照。不要调用工具或编造结果。
 ```
 
-**已有测量表**　[打开实验台](https://263311487-ux.github.io/curious-loop/lab.html?lang=zh) 或[下载单文件离线版](https://github.com/263311487-ux/curious-loop/releases/download/v0.14.0/curious-loop-lab.html)。可以重放示例、自己做预测，或者让 AI 提问。浏览器内的计算无需安装软件或提供密钥。
+**已有测量表**　[打开实验台](https://263311487-ux.github.io/curious-loop/lab.html?lang=zh) 或[下载单文件离线版](https://263311487-ux.github.io/curious-loop/downloads.html#lab)。可以重放示例、自己做预测，或者让 AI 提问。浏览器内的计算无需安装软件或提供密钥。
 
 1. 写几句背景，粘贴或选择 CSV。表格里要有一列叫 `group`，其他列填数值。也可以直接用模拟工单试。
 2. 预览提示词，确认可以分享再发给 AI。提示词包含笔记全文、列名、组名、总行数和之前的问题摘要，不包含 CSV 的测量值。
@@ -107,7 +118,7 @@ python -m curious paired --demo
 python -m curious pulse --demo
 ```
 
-在仓库里运行上面的命令，或安装后用 `curious-loop pulse --demo`。它会用临时笔记本离线复算。无需安装就能[下载三轮探索的离线演示](https://github.com/263311487-ux/curious-loop/releases/download/v0.14.0/curious-loop-pulse.html)，用浏览器打开即可。也可以[指定自己的文件、限制检查次数或接入本地模型](docs/pulse.md#中文上手)。
+在仓库里运行上面的命令，或安装后用 `curious-loop pulse --demo`。它会用临时笔记本离线复算。无需安装就能[下载三轮探索的离线演示](https://263311487-ux.github.io/curious-loop/downloads.html#pulse)，用浏览器打开即可。也可以[指定自己的文件、限制检查次数或接入本地模型](docs/pulse.md#中文上手)。
 
 ### 你会先追问哪一条？
 

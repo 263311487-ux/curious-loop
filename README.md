@@ -2,7 +2,7 @@
 
 **Give your AI one observation.** Let it ask what you might have missed, quote the source and predict what a follow-up would show.
 
-[Check my README](https://263311487-ux.github.io/curious-loop/scripts.html) · [Try a note](https://263311487-ux.github.io/curious-loop/?sample=support) · [Install for Codex](#install-for-codex) · [Read the skill](skills/curious-loop/SKILL.md) · [Offline notebook](https://github.com/263311487-ux/curious-loop/releases/download/v0.14.0/curious-loop-note.html) · [简体中文](README.zh-CN.md)
+[Check my README](https://263311487-ux.github.io/curious-loop/scripts.html) · [Try a note](https://263311487-ux.github.io/curious-loop/?sample=support) · [Install for Codex](#install-for-codex) · [Read the skill](skills/curious-loop/SKILL.md) · [Offline notebook](https://263311487-ux.github.io/curious-loop/downloads.html#note) · [简体中文](README.zh-CN.md)
 
 [Give feedback](https://github.com/263311487-ux/curious-loop/issues/new?template=feedback.yml) · Issues are public. Use invented examples only.
 
@@ -12,7 +12,18 @@ Two consecutive clean-css commits both say `5.2.4`. Both READMEs tell contributo
 
 [![A later snapshot still calls npm run check at line 960. The four declared names are browserify, bench, lint and test.](docs/scripts.en.png)](https://263311487-ux.github.io/curious-loop/scripts.html)
 
-Choose **Use my files** to check a README and package.json locally. The browser compares names, runs no commands and uploads no files. Preview a question for your AI if something is missing. [Download the offline checker](https://github.com/263311487-ux/curious-loop/releases/download/v0.14.0/curious-loop-scripts.html) · [Supported syntax](docs/scripts.md)
+Choose **Use my files** to check a README and package.json locally. The browser compares names, runs no commands and uploads no files. Preview a question for your AI if something is missing. [Download the offline checker](https://263311487-ux.github.io/curious-loop/downloads.html#scripts) · [Supported syntax](docs/scripts.md)
+
+**Which commit introduced the mismatch?** From a [Curious Loop checkout](#run-in-a-terminal), replay the pinned pair offline or point the tool at a local npm repository with Git 2.45+.
+
+```sh
+python -m curious trace --demo
+python -m curious trace ../my-project --depth 20
+```
+
+It follows one missing name through committed history and stops at the nearest change or a gap. Here, `check` disappeared and `lint` appeared. Do they check the same files? [See the evidence and limits](docs/field-notes.md#trace-a-local-repository)
+
+[Eight offline demos from main](https://263311487-ux.github.io/curious-loop/downloads.html) · [Fixed v0.15.0 downloads](https://github.com/263311487-ux/curious-loop/releases/tag/v0.15.0)
 
 | What you have | Where to start |
 | --- | --- |
@@ -40,7 +51,7 @@ Ask one overlooked question that could change a decision. Quote the source, make
 name a result that would overturn it and propose one low-cost control. Do not run tools or invent results.
 ```
 
-**With measurements** · [Open the prediction lab](https://263311487-ux.github.io/curious-loop/lab.html) or [download a single HTML file](https://github.com/263311487-ux/curious-loop/releases/download/v0.14.0/curious-loop-lab.html). Replay a saved prediction, make your own or ask an AI. No install or API key needed for local checks.
+**With measurements** · [Open the prediction lab](https://263311487-ux.github.io/curious-loop/lab.html) or [download a single HTML file](https://263311487-ux.github.io/curious-loop/downloads.html#lab). Replay a saved prediction, make your own or ask an AI. No install or API key needed for local checks.
 
 1. Write a few notes and paste a CSV with a `group` column and numeric metrics. Or try the included synthetic tickets.
 2. Preview the prompt. It contains your notes, labels, row count and earlier question summaries, without the CSV measurements. Only paste it into a chat you trust.
@@ -108,7 +119,7 @@ An agent read two notes and predicted that releasing part of a batch early would
 python -m curious pulse --demo
 ```
 
-Run this in the checkout or use `curious-loop pulse --demo` after installation. The command runs the checks offline in a temporary notebook. You can also [download the interactive replay](https://github.com/263311487-ux/curious-loop/releases/download/v0.14.0/curious-loop-pulse.html) and open it in a browser. [Bring your own notes, set a budget or add a local model](docs/pulse.md).
+Run this in the checkout or use `curious-loop pulse --demo` after installation. The command runs the checks offline in a temporary notebook. You can also [download the interactive replay](https://263311487-ux.github.io/curious-loop/downloads.html#pulse) and open it in a browser. [Bring your own notes, set a budget or add a local model](docs/pulse.md).
 
 ### Which question would you pick?
 

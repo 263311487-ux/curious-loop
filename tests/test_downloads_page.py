@@ -1,0 +1,51 @@
+"""Keep the offline catalog tied to the public, self-contained Pages demos."""
+
+from html.parser import HTMLParser
+from pathlib import Path
+import unittest
+
+from curious.lab_export import render
+from tools import build_home, build_scripts
+
+
+class Catalog(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.links = []
+        self.resources = []
+
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        if tag == "a" and "download" in attrs:
+            self.links.append((attrs.get("id"), attrs.get("href"), attrs["download"]))
+        if tag in ("base", "script", "link", "iframe", "object") or "src" in attrs:
+            self.resources.append(tag)
+
+
+class DownloadsPage(unittest.TestCase):
+    def setUp(self):
+        self.page = Path("downloads.html").read_text(encoding="utf8")
+        self.catalog = Catalog()
+        self.catalog.feed(self.page)
+        self.catalog.close()
+
+    def test_same_origin_links_match_public_filenames_and_anchors(self):
+        expected = ["scripts", "note", "paired", "pulse", "lab", "connect", "bridge", "seek"]
+        self.assertCountEqual(self.catalog.links, [
+            (name, "index.html" if name == "note" else f"{name}.html", f"curious-loop-{name}.html")
+            for name in expected
+        ])
+        self.assertEqual(self.catalog.resources, [])
+        self.assertIn("default-src 'none'", self.page)
+
+    def test_linked_demos_embed_their_scripts(self):
+        pages = {
+            "index.html": build_home.build(),
+            "scripts.html": build_scripts.build(),
+            "pulse.html": Path("pulse.html").read_text(encoding="utf8"),
+        }
+        for name, path, _ in self.catalog.links:
+            with self.subTest(name=name):
+                html = pages[path] if path in pages else render(name)
+                self.assertIn("<script>", html)
+                self.assertNotIn("<script src=", html)
