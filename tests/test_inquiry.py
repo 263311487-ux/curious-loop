@@ -51,9 +51,49 @@ class Inquiry(TestCase):
             self.assertEqual(data["schema"]["rows"], 8)
             self.assertEqual(data["schema"]["groups"], ["complete", "live"])
             self.assertEqual(len(data["previous"]), i)
+            for hint in data["previous"]:
+                self.assertEqual(set(hint), {"question", "status", "test", "feedback"})
             self.assertNotIn("live,1,52", gen.args[0])
             self.assertNotIn("53 > complete", gen.args[0])
         self.assertEqual(data["previous"][0]["status"], "counterexample")
+
+    def test_note_follow_up_depends_on_the_current_prediction(self):
+        first = json.loads(Path("examples/garden.proposal.json").read_text(encoding="utf8"))
+        opposite = dict(first, prediction="Recovery is faster after a higher peak.",
+                        falsifier="Recovery takes at least as long after a higher peak.")
+        for item in (first, opposite):
+            with self.subTest(prediction=item["prediction"]), patch(
+                "curious.ollama.propose", side_effect=[json.dumps(item), "{}"]
+            ) as model:
+                row, = self.fetch("investigate", "--notes", "examples/garden.md",
+                                  "--ollama", "local", "--rounds", 3)
+                self.assertEqual(row["status"], "open")
+                self.assertEqual(model.call_count, 2)
+                prompt = model.call_args_list[1].args[0]
+                hint, = json.loads(prompt.split("\nData: ")[1])["previous"]
+                self.assertEqual(hint, {"question": item["question"], "status": "open",
+                                        "test": None, "feedback": "unrated",
+                                        "prediction": item["prediction"], "falsifier": item["falsifier"]})
+                self.assertIn("cheapest observation", prompt)
+                self.assertNotIn(item["next"], prompt)
+
+    def test_note_history_stays_minimal_during_a_new_batch(self):
+        args = ("investigate", "--notes", "examples/garden.md", *self.memory)
+        old, = self.fetch(*args, "--proposal", "examples/garden.proposal.json")
+        fresh = dict(question="Does a longer cooldown reduce retries?", line=2,
+                     quote="A longer cooldown keeps bursts of requests apart.",
+                     prediction="Retries fall.", falsifier="Retries stay flat or rise.",
+                     next="Compare retries at the same traffic level.")
+        with patch("curious.ollama.propose", side_effect=[json.dumps(fresh), "{}"]) as model:
+            self.fetch(*args, "--ollama", "local", "--rounds", 2)
+        for call in model.call_args_list:
+            prompt = call.args[0]
+            history = json.loads(prompt.split("\nData: ")[1])["previous"]
+            self.assertEqual(set(history[0]), {"question", "status", "test", "feedback"})
+            self.assertNotIn(old["prediction"], prompt)
+            self.assertNotIn(old["falsifier"], prompt)
+        self.assertEqual(history[1]["prediction"], fresh["prediction"])
+        self.assertEqual(history[1]["falsifier"], fresh["falsifier"])
 
     def test_prompt_no_writes_or_model(self):
         with patch("curious.ollama.propose") as send:

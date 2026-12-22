@@ -83,6 +83,12 @@ def ask(lines, schema, recent, profile=()):
             "Propose a surprising, testable implication. Give a specific disconfirming observation "
             "and a low-cost control. Do not supply shell commands or file paths. "
         )
+        if recent and "prediction" in recent[-1]:
+            common += (
+                "Treat the last prediction as unverified. Use its falsifier to find a plausible "
+                "alternative explanation. Propose the cheapest observation that would distinguish "
+                "the two and predict a new observable difference. If none is available, reply {}. "
+            )
         shape.update(prediction="observable prediction", falsifier="result that overturns it",
                      next="one safe comparison a human or agent could make")
     payload = {"schema": schema, "previous": recent[-6:],
@@ -277,7 +283,11 @@ def investigate(args):
         # as delivered if the caller receives an error instead.
         saved, = engine.select([row], 1)
         prior[row["thread"]] = saved
-        recent.append(_hint(saved, feedback))
+        hint = _hint(saved, feedback)
+        # Only carry these fields between note rounds in this model call sequence.
+        if args.ollama and data is None:
+            hint.update(prediction=item["prediction"], falsifier=item["falsifier"])
+        recent.append(hint)
         parent = saved["id"]
         rows.append(row)
     return engine.select(rows, rounds, book) if rows else []

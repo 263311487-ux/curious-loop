@@ -19,8 +19,16 @@ def parser():
     enable.add_argument("--host", choices=("codex", "claude"), default="codex",
                         help="Codex uses AGENTS.md (default). Claude Code uses CLAUDE.md.")
     enable.add_argument("--preview", action="store_true", help="Show what would be added without writing")
+    enable.add_argument("--remember", action="store_true",
+                        help="Opt into one open question across chats. Local history retains closed entries.")
     enable.add_argument("--backup-dir", type=Path,
                         help="Existing private directory outside the project, required to append")
+    thought = sub.add_parser("thought", help="Use the opt-in notebook from the enabled project root")
+    actions = thought.add_subparsers(required=True, dest="action")
+    actions.add_parser("show", help="Show the open question as JSON or null")
+    actions.add_parser("keep", help="Read question, prediction and falsifier as JSON from standard input")
+    actions.add_parser("path", help="Print the local notebook location without opening it")
+    actions.add_parser("close", help="Close a settled or dismissed question").add_argument("id")
     explore = sub.add_parser("explore", help="Pick and check one lead in a local folder",
                              description="Check visible top-level Markdown, CSV and package.json files. "
                                          "No model or project commands. Only --trace uses Git.")
@@ -255,7 +263,12 @@ def main():
     try:
         if args.command == "enable":
             from .enable import enable
-            print(enable(args.project, args.host, preview=args.preview, backup_dir=args.backup_dir))
+            print(enable(args.project, args.host, preview=args.preview, backup_dir=args.backup_dir,
+                         remember=args.remember))
+            return 0
+        if args.command == "thought":
+            from . import thought
+            print(thought.run(args))
             return 0
         if args.command == "explore":
             from . import explore

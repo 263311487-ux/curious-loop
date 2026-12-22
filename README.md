@@ -17,13 +17,19 @@ The numbers are simulated. A comparison chat without the instructions also caugh
 From your project, use Python 3.10+ in a virtual environment. Install the package and preview the project instructions.
 
 ```sh
-python -m pip install https://github.com/263311487-ux/curious-loop/releases/download/v0.18.0/curious_loop-0.18.0-py3-none-any.whl
+python -m pip install https://github.com/263311487-ux/curious-loop/releases/download/v0.19.0/curious_loop-0.19.0-py3-none-any.whl
 python -m curious enable . --preview
 ```
 
 Run `python -m curious enable .` to create `AGENTS.md`. For Claude Code, add `--host claude` to the preview and enable commands to use `CLAUDE.md`. If the file exists, supply `--backup-dir` with a private directory outside the project. [Setup and removal](docs/wonder.md#enable-in-one-project)
 
 Start a new chat in that project and ask for your usual work. There's no special command to remember. Your host decides what it loads and how it responds. This adds project instructions, with no background jobs, extra permissions or changes to model weights.
+
+### What if the answer comes in another chat?
+
+An agent writing a briefing wondered whether 80 people would actually show up for a screening. A fresh chat got the headcount for a **different film**. The question stayed open. When the right count arrived, the agent added **four short of an extra screening** to the briefing and closed the question. [Read the small simulated trial and its control](docs/remember.md) · [Papers and related projects](docs/curiosity-research.md)
+
+Preview with `curious-loop enable . --remember --preview`. This option is off by default. It keeps one question open per project. Closed records stay in a local plain-text log. The host may share the open question with its model. [Setup, privacy and removal](docs/remember.md#enable-it-deliberately)
 
 ### Explore a folder
 
@@ -60,7 +66,7 @@ python -m curious trace ../my-project --depth 20
 
 It follows one missing name through committed history and stops at the nearest change or a gap. Here, `check` disappeared and `lint` appeared. Do they check the same files? [See the evidence and limits](docs/field-notes.md#trace-a-local-repository)
 
-[Ten offline demos from main](https://263311487-ux.github.io/curious-loop/downloads.html) · [Fixed v0.18.0 downloads](https://github.com/263311487-ux/curious-loop/releases/tag/v0.18.0)
+[Ten offline demos from main](https://263311487-ux.github.io/curious-loop/downloads.html) · [Fixed v0.19.0 downloads](https://github.com/263311487-ux/curious-loop/releases/tag/v0.19.0)
 
 [Give feedback](https://github.com/263311487-ux/curious-loop/issues/new?template=feedback.yml) · Issues are public. Use invented examples only.
 

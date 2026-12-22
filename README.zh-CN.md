@@ -17,13 +17,19 @@
 在自己的项目目录里，使用 Python 3.10 或更高版本的虚拟环境，安装工具并预览将要写入的内容。
 
 ```sh
-python -m pip install https://github.com/263311487-ux/curious-loop/releases/download/v0.18.0/curious_loop-0.18.0-py3-none-any.whl
+python -m pip install https://github.com/263311487-ux/curious-loop/releases/download/v0.19.0/curious_loop-0.19.0-py3-none-any.whl
 python -m curious enable . --preview
 ```
 
 运行 `python -m curious enable .` 新建 `AGENTS.md`。使用 Claude Code 时，在预览和启用命令上都加 `--host claude`，目标文件为 `CLAUDE.md`。如果文件已存在，需加 `--backup-dir` 并指定项目外已有的私有目录，核验备份后才会追加。[启用、备份和移除方法](docs/wonder.md#中文上手)
 
 在项目里新开对话，照常布置任务，不用每次点名调用。实际效果取决于宿主加载了哪些说明、模型如何响应。它不会改动模型权重、增加权限或启动后台任务。
+
+### 如果答案在另一场对话里才出现呢？
+
+你只让 AI 写简报，它自己记下了一个问题，**《潮汐》卖了 92 张票，能有 80 人到场吗？** 新会话先收到另一部电影的检票数，它没提加场。等《潮汐》的 76 人到场数据一到，它主动写出“距明日加场所需的 80 人还差 4 人”，并关闭问题。[查看这次模拟实测与对照](docs/remember.md#中文说明) · [论文与同类项目](docs/curiosity-research.md#中文笔记)
+
+运行 `curious-loop enable . --remember --preview` 预览。跨会话记忆默认关闭，每个项目只留一个未决问题。关闭后本地仍保留明文记录，宿主可能将未决问题发给模型服务。[启用、查看和停用](docs/remember.md#启用查看和停用)
 
 ### 探索一个目录
 
@@ -60,7 +66,7 @@ python -m curious trace ../my-project --depth 20
 
 工具沿着一个缺失的脚本名回查已提交的历史，找到最近一次变化或遇到证据缺口就停。这里 `check` 消失，`lint` 出现了。它们检查的是同一批文件吗？[查看追查依据与限制](docs/field-notes.md#追查本地仓库)
 
-[十个离线演示，随主分支更新](https://263311487-ux.github.io/curious-loop/downloads.html) · [下载固定版本 v0.18.0](https://github.com/263311487-ux/curious-loop/releases/tag/v0.18.0)
+[十个离线演示，随主分支更新](https://263311487-ux.github.io/curious-loop/downloads.html) · [下载固定版本 v0.19.0](https://github.com/263311487-ux/curious-loop/releases/tag/v0.19.0)
 
 [反馈问题](https://github.com/263311487-ux/curious-loop/issues/new?template=feedback-zh.yml) · 提交内容会公开，请只用虚构示例。
 

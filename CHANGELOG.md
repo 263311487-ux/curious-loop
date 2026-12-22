@@ -1,5 +1,11 @@
 # Curious Loop releases
 
+## 0.19.0
+
+- [Keep one question across chats](docs/remember.md) with `curious-loop enable . --remember`. Preview first. The optional local notebook retains closed records and is shared across enabled hosts for that project.
+- [See the screening experiment](docs/remember.md#中文说明) and [research notes](docs/curiosity-research.md). A different film left the question open. A matching headcount changed the briefing.
+- In [local multi-round note inquiries](docs/inquiry.md#use-a-local-model), the next prompt now carries the prediction and falsifier from this run. Saved summaries and numeric inputs keep their previous disclosure limits.
+
 ## 0.18.0
 
 **Give your AI a mind that wonders.** 让你的 AI 拥有自己的好奇心。

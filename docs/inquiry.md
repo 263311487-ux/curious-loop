@@ -100,6 +100,10 @@ The CLI contacts only 127.0.0.1 on port 11434. It checks /api/show for remote mo
 
 With no table, the model can ask a broader question. The CLI verifies an exact quotation and leaves the question open. [Example proposal](../examples/garden.proposal.json)
 
+Try `python -m curious investigate --notes examples/garden.md --ollama MODEL --rounds 2`. The second prompt includes the first prediction and what would disprove it. It asks for the cheapest observation that could distinguish that prediction from another explanation. The model can return `{}` to stop. The CLI does not run the proposed check.
+
+Only note replies generated in the current run contribute these two fields. Saved notebook summaries and numeric prompts keep their existing fields.
+
 ```sh
 python -m curious investigate --notes examples/garden.md --proposal examples/garden.proposal.json
 ```

@@ -17,12 +17,14 @@ The model revised its conclusion in the same conversation and left the cause ope
 
 We tested delivery and behavior separately. In an isolated project, Codex CLI's prompt preview included the block once after installation, including from a Git subdirectory. The block was absent before installation and with a same-directory override. In fresh Codex conversations we supplied the startup text as project context, then gave the ordinary tasks above. The checkout figures are invented. Two further Chinese writing tasks produced similarly cautious release copy and similar weekly summaries with and without the routine. These small trials do not measure a persistent drive or guarantee new discoveries.
 
+[Optional memory across chats](remember.md) is off by default. The instructions below use only the current conversation.
+
 ## Enable in one project
 
-Use Python 3.10+ in a virtual environment. Replace `../my-project` with an existing project directory. The first command installs v0.18.0. The previews print the proposed instructions without writing a project file or backup.
+Use Python 3.10+ in a virtual environment. Replace `../my-project` with an existing project directory. The first command installs v0.19.0. The previews print the proposed instructions without writing a project file or backup.
 
 ```sh
-python -m pip install https://github.com/263311487-ux/curious-loop/releases/download/v0.18.0/curious_loop-0.18.0-py3-none-any.whl
+python -m pip install https://github.com/263311487-ux/curious-loop/releases/download/v0.19.0/curious_loop-0.19.0-py3-none-any.whl
 python -m curious enable ../my-project --preview
 python -m curious enable ../my-project --host claude --preview
 ```
@@ -75,12 +77,14 @@ The host decides what to load and how to respond. Compliance varies. The block c
 
 我们把加载和行为分开验证。在隔离项目里，Codex 命令行的输入预览显示，安装后从项目根目录和 Git 子目录启动都能读到一次说明。安装前以及同层有覆盖文件时，输入里都没有这段说明。行为测试用新开的 Codex 对话，把启动说明作为项目背景，再交给它普通任务。周报数据为模拟。另两次中文试验里，启用和未启用的模型都写出了谨慎的发布文案和相似的周报。这几个例子无法衡量持久的探索动力，也不保证一定有新发现。
 
+[跨会话记忆](remember.md#中文说明)为可选功能，默认关闭。下面的步骤只启用当前会话内的探索。
+
 ### 选择宿主并预览
 
-建议使用 Python 3.10 或更高版本的虚拟环境。把 `../my-project` 换成已有的项目目录。第一条安装 v0.18.0，后两条分别预览 Codex 和 Claude Code 的启动说明。预览不会写入项目或生成备份。
+建议使用 Python 3.10 或更高版本的虚拟环境。把 `../my-project` 换成已有的项目目录。第一条安装 v0.19.0，后两条分别预览 Codex 和 Claude Code 的启动说明。预览不会写入项目或生成备份。
 
 ```sh
-python -m pip install https://github.com/263311487-ux/curious-loop/releases/download/v0.18.0/curious_loop-0.18.0-py3-none-any.whl
+python -m pip install https://github.com/263311487-ux/curious-loop/releases/download/v0.19.0/curious_loop-0.19.0-py3-none-any.whl
 python -m curious enable ../my-project --preview
 python -m curious enable ../my-project --host claude --preview
 ```
