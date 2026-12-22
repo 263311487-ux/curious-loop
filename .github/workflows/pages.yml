@@ -5,6 +5,9 @@ on:
     paths:
       - index.html
       - downloads.html
+      - explore.html
+      - explore.js
+      - tools/build_explore.py
       - home.js
       - sample-checks.js
       - scripts.html
@@ -24,8 +27,7 @@ on:
       - curious/bridge/**
       - curious/connect/**
       - curious/lab/**
-      - curious/lab_export.py
-      - curious/__main__.py
+      - curious/*.py
       - .github/workflows/pages.yml
   workflow_dispatch:
 permissions:
@@ -53,6 +55,7 @@ jobs:
           mkdir _public
           cp downloads.html topics.html benchmark.html journal.html pilot.html stones.html pulse.html _public/
           python -m tools.build_home _public/index.html
+          python -m tools.build_explore _public/explore.html
           python -m tools.build_scripts _public/scripts.html
           python -m curious paired --html _public/paired.html
           python -m curious seek --html _public/seek.html

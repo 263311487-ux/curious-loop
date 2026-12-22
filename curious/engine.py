@@ -66,6 +66,8 @@ def identify(finding):
     stable = {**finding, "source": re.sub(r":\d+$", "", finding["source"])}
     if finding["kind"] == "missing-script":
         stable = {key: stable.get(key) for key in ("kind", "source", "question", "manifest", "next")}
+        if "folder" in finding:
+            stable["folder"] = finding["folder"]
         if "parent" in finding:
             stable["parent"] = finding["parent"]
     if finding["kind"] == "connection":

@@ -5,7 +5,7 @@ from pathlib import Path
 import unittest
 
 from curious.lab_export import render
-from tools import build_home, build_scripts
+from tools import build_explore, build_home, build_scripts
 
 
 class Catalog(HTMLParser):
@@ -30,7 +30,8 @@ class DownloadsPage(unittest.TestCase):
         self.catalog.close()
 
     def test_same_origin_links_match_public_filenames_and_anchors(self):
-        expected = ["scripts", "note", "paired", "pulse", "lab", "connect", "bridge", "seek"]
+        expected = ["explore", "scripts", "note", "paired", "pulse", "lab", "connect", "bridge", "seek"]
+        self.assertEqual(self.catalog.links[0][0], "explore")
         self.assertCountEqual(self.catalog.links, [
             (name, "index.html" if name == "note" else f"{name}.html", f"curious-loop-{name}.html")
             for name in expected
@@ -40,6 +41,7 @@ class DownloadsPage(unittest.TestCase):
 
     def test_linked_demos_embed_their_scripts(self):
         pages = {
+            "explore.html": build_explore.build(),
             "index.html": build_home.build(),
             "scripts.html": build_scripts.build(),
             "pulse.html": Path("pulse.html").read_text(encoding="utf8"),

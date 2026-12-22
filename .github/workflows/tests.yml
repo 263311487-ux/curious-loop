@@ -21,10 +21,13 @@ jobs:
       - run: python -X utf8 -m tools.build_demo --check
       - run: python -X utf8 -m tools.build_home curious-loop-note.html
       - run: python -X utf8 -m tools.build_scripts curious-loop-scripts.html
+      - run: python -X utf8 -m tools.build_explore curious-loop-explore.html
       - run: python -m pip install .
       - run: curious-loop demo --json
         working-directory: ${{ runner.temp }}
       - run: curious-loop trace --demo --json
+        working-directory: ${{ runner.temp }}
+      - run: curious-loop explore --demo --json
         working-directory: ${{ runner.temp }}
       - run: curious-loop demo --case stones --loop --json
         working-directory: ${{ runner.temp }}

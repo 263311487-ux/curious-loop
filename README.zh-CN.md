@@ -1,8 +1,22 @@
 # Curious Loop · 好奇心探索引擎
 
-**给 AI 一条线索，让它主动追问。** Curious Loop 帮它核对证据，指出还有什么没弄清楚。
+**让 AI 主动发现你没想到要问的问题。** 给它一个文件夹，每轮最多带回一条有证据的发现。开启私有记忆后，证据变了就回头复查，没有新发现就保持安静。
 
-[看一次真实追问](https://263311487-ux.github.io/curious-loop/scripts.html?lang=zh) · [粘贴我的 README](https://263311487-ux.github.io/curious-loop/scripts.html?mode=paste&lang=zh) · [试一段笔记](https://263311487-ux.github.io/curious-loop/?sample=reminders&lang=zh) · [在 Codex 中安装](#在-codex-中安装) · [English](README.md)
+[**免安装体验 →**](https://263311487-ux.github.io/curious-loop/explore.html?lang=zh) · [在 Codex 中安装](#在-codex-中安装) · [试试自己的目录](docs/explore.md#检查自己的目录) · [English](README.md)
+
+[![给它一个文件夹，它先核对 README 第 960 行和四个脚本名，追问 lint 能否覆盖原先的检查范围。](docs/explore.zh.png)](https://263311487-ux.github.io/curious-loop/explore.html?lang=zh)
+
+[打开回放](https://263311487-ux.github.io/curious-loop/explore.html?lang=zh)，点「**继续探索**」，看看评测总分上涨后，哪 20 道曾答对的题又丢了。也可以先点「**把 check 改成 lint 再查**」。示例副本一变，它就优先复查上一条发现。
+
+演示用的是两组独立的公开资料。在 [Curious Loop 源码目录](#在本机复算)里用 Python 3.10 或更高版本即可离线复算。
+
+```sh
+python -m curious explore --demo
+```
+
+命令行用本地规则核对 Markdown、npm 脚本名和[两类 CSV](docs/explore.md#中文上手)，无需 API 密钥。装好[探索指引](skills/curious-loop/SKILL.md)后，换成自己的目录，把这段话交给 AI。
+
+> 使用 $curious-loop，只探索 ./project 的顶层。找一个我没问过、却可能改变下一步决定的问题。带回证据，说明什么结果会推翻你的猜测。不改文件，不执行项目命令。没有新发现就保持安静。
 
 ### 同一份 README，同一个版本号，为什么一条命令突然找不到了？
 
@@ -23,7 +37,7 @@ python -m curious trace ../my-project --depth 20
 
 工具沿着一个缺失的脚本名回查已提交的历史，找到最近一次变化或遇到证据缺口就停。这里 `check` 消失，`lint` 出现了。它们检查的是同一批文件吗？[查看追查依据与限制](docs/field-notes.md#追查本地仓库)
 
-[八个离线演示，随主分支更新](https://263311487-ux.github.io/curious-loop/downloads.html) · [下载固定版本 v0.16.0](https://github.com/263311487-ux/curious-loop/releases/tag/v0.16.0)
+[九个离线演示，随主分支更新](https://263311487-ux.github.io/curious-loop/downloads.html) · [下载固定版本 v0.17.0](https://github.com/263311487-ux/curious-loop/releases/tag/v0.17.0)
 
 [反馈问题](https://github.com/263311487-ux/curious-loop/issues/new?template=feedback-zh.yml) · 提交内容会公开，请只用虚构示例。
 
@@ -83,10 +97,10 @@ npx -y skills@1.12.1 add https://raw.githubusercontent.com/263311487-ux/curious-
 ```sh
 git clone https://github.com/263311487-ux/curious-loop.git
 cd curious-loop
-python -m curious paired --csv curious/data/swebench.csv
+python -m curious explore --demo
 ```
 
-想在任意目录使用命令行工具，可在虚拟环境中运行 `python -m pip install .`，之后用 `curious-loop paired --demo` 即可复算。用 `curious-loop lab --html lab.html` 可以生成一份新的离线实验台。
+想在任意目录使用命令行工具，可在虚拟环境中运行 `python -m pip install .`。用 `curious-loop explore ../project --list` 预览文件名，再运行 `curious-loop explore ../project --explain` 探索一轮。[开启私有记忆并复查](docs/explore.md#记住发现留下追问)
 
 ### 净增 14 题，为什么有 54 题的结果变了？
 
@@ -213,7 +227,9 @@ python -m curious run --notes examples/notes.md --memory .curious --checks 3 --i
 
 ## 使用边界
 
-Python 工具只读取指定文件和自己的记忆目录，输入为不超过 1 MiB 的 UTF-8 文件。默认不写入探索记录，不联网，不执行资料中的命令。只有在 `seek`、`bridge`、`investigate` 或 `pulse` 中明确指定 `--ollama MODEL` 才连接本地模型服务。`pulse` 使用指定的私有记忆目录，每轮最多新增一条记录。开启记忆后，引用的原文会保存在本地 JSON，`seek` 和 `bridge` 用文件完整路径的摘要区分来源，其他功能按文件名识别，每个项目和同名文件组请用独立私有目录。用 `python -m curious history --memory .curious --json` 查看完整记录和偏好分。导出的日志可能包含私人引文。不要提交真实笔记、对话或记忆文件。
+输入为不超过 1 MiB 的 UTF-8 文件。[`explore DIR`](docs/explore.md#中文上手) 只选指定目录顶层可见的 Markdown、CSV 和 package.json，可用 `--list` 预览文件名，加 `--trace` 才会额外查本地 Git 历史。其他命令使用明确指定的输入。默认不写入探索记录，不联网，不执行资料中的命令。只有在 `seek`、`bridge`、`investigate` 或 `pulse` 中明确指定 `--ollama MODEL` 才连接本地模型服务。`pulse` 使用指定的私有记忆目录，每轮最多新增一条记录。
+
+开启记忆后，引用的原文会保存在本地 JSON。`explore` 用目录完整路径的摘要区分项目，`seek` 和 `bridge` 用输入文件完整路径的摘要区分来源，其他功能按文件名识别。每个项目和同名文件组请用独立私有目录。用 `python -m curious history --memory .curious --json` 查看完整记录和偏好分。导出的日志可能包含私人引文。不要提交真实笔记、对话或记忆文件。
 
 [反馈漏问、误报或初次使用时卡住的步骤](https://github.com/263311487-ux/curious-loop/issues/new?template=feedback-zh.yml)，一句话就够了。也可以附上简短的虚构示例，说明改动哪一处后应该保持安静。提交内容会公开，请勿分享真实笔记、私人对话或记忆文件。
 

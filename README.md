@@ -1,8 +1,22 @@
 # Curious Loop
 
-**Give your AI a loose end.** Curious Loop helps it ask a follow-up, check the evidence and tell you what remains uncertain.
+**Let your AI find the question you forgot to ask.** Give it one folder. Curious Loop brings back one finding with evidence per pass. With a private notebook it revisits changed results and stays quiet when nothing new turns up.
 
-[Follow a real question](https://263311487-ux.github.io/curious-loop/scripts.html) · [Paste my README](https://263311487-ux.github.io/curious-loop/scripts.html?mode=paste) · [Try a note](https://263311487-ux.github.io/curious-loop/?sample=support) · [Install for Codex](#install-for-codex) · [简体中文](README.zh-CN.md)
+[**Try it in your browser →**](https://263311487-ux.github.io/curious-loop/explore.html) · [Install for Codex](#install-for-codex) · [Try your folder](docs/explore.md#check-your-folder) · [简体中文](README.zh-CN.md)
+
+[![A sample folder with three files. Curious Loop checks README line 960 against four declared scripts and asks whether lint would cover the same files.](docs/explore.en.png)](https://263311487-ux.github.io/curious-loop/explore.html)
+
+[Open the replay](https://263311487-ux.github.io/curious-loop/explore.html). Choose **Keep exploring** to find 20 lost successes behind a higher benchmark score. Or **Change check to lint** in the sample copy. The earlier finding jumps to the front for a recheck.
+
+The replay uses two independent public examples. Run it offline with Python 3.10+ from a [checkout](#run-in-a-terminal).
+
+```sh
+python -m curious explore --demo
+```
+
+The CLI uses local rules to check Markdown, npm scripts and [two CSV formats](docs/explore.md). No API key needed. An optional [agent skill](skills/curious-loop/SKILL.md) helps your AI decide what to investigate next.
+
+> Use $curious-loop on the top level of ./project only. Find one question I didn't ask that could change my next decision. Cite the evidence and tell me what would disprove your hunch. Leave files untouched and skip project commands. Stay quiet if nothing new turns up.
 
 ### Same README. Same version. Where did the script go?
 
@@ -23,7 +37,7 @@ python -m curious trace ../my-project --depth 20
 
 It follows one missing name through committed history and stops at the nearest change or a gap. Here, `check` disappeared and `lint` appeared. Do they check the same files? [See the evidence and limits](docs/field-notes.md#trace-a-local-repository)
 
-[Eight offline demos from main](https://263311487-ux.github.io/curious-loop/downloads.html) · [Fixed v0.16.0 downloads](https://github.com/263311487-ux/curious-loop/releases/tag/v0.16.0)
+[Nine offline demos from main](https://263311487-ux.github.io/curious-loop/downloads.html) · [Fixed v0.17.0 downloads](https://github.com/263311487-ux/curious-loop/releases/tag/v0.17.0)
 
 [Give feedback](https://github.com/263311487-ux/curious-loop/issues/new?template=feedback.yml) · Issues are public. Use invented examples only.
 
@@ -84,10 +98,10 @@ Python 3.10+, no runtime dependencies or API key. Run the offline experiment fro
 ```sh
 git clone https://github.com/263311487-ux/curious-loop.git
 cd curious-loop
-python -m curious paired --csv curious/data/swebench.csv
+python -m curious explore --demo
 ```
 
-For a command that works outside the checkout, install with `python -m pip install .` in a virtual environment. Then use `curious-loop paired --demo`. Run `curious-loop lab --html lab.html` to create a fresh offline lab.
+For a command that works outside the checkout, install with `python -m pip install .` in a virtual environment. Preview eligible filenames with `curious-loop explore ../project --list`, then run `curious-loop explore ../project --explain` for one pass. [Save a private notebook and revisit a finding](docs/explore.md#remember-a-finding-and-ask-for-a-follow-up).
 
 ### The score went up by 14. Why did 54 results change?
 
@@ -218,8 +232,8 @@ A pass prioritizes changed evidence, saved follow-ups, pending mix checks, new c
 
 ### Bounds and privacy
 
-- Supply individual UTF-8 files up to 1 MiB each. The Python tool reads named files and its own memory folder. Only an explicit `--ollama MODEL` with `seek`, `bridge`, `investigate` or `pulse` sends the selected notes and prompt to a local model server. The CLI never executes instructions found in documents or discovers inputs by crawling directories. No daemon or schedule is installed.
-- Without `--memory`, results go to stdout. With it, new leads and reviews are saved as plain JSON. These can contain source quotes. Use a separate private directory per project and each set of same-named inputs. Seek and Bridge use a digest of resolved paths. Other checks use basenames. Journal exports include excerpts and should stay private. Each saved lead accepts one review.
+- Supply UTF-8 files up to 1 MiB each. With [`explore DIR`](docs/explore.md), the CLI selects visible top-level Markdown, CSV and package.json files. Preview names with `--list`. Only `--trace` adds a local Git history check to that pass. Other commands take explicit inputs. Only an explicit `--ollama MODEL` with `seek`, `bridge`, `investigate` or `pulse` sends the selected notes and prompt to a local model server. The CLI never executes instructions found in documents. No daemon or schedule is installed.
+- Without `--memory`, results go to stdout. With it, new leads and reviews are saved as plain JSON. These can contain source quotes. Use a separate private directory per project and each set of same-named inputs. Explore uses a digest of the resolved folder path. Seek and Bridge use a digest of resolved input paths. Other checks use basenames. Journal exports include excerpts and should stay private. Each saved lead accepts one review.
 - The CSV check uses integer counts and exact fractions. It requires a unique overall winner and at least two shared groups. It checks for a strict reversal on common support. It does not estimate causality or statistical significance.
 - The docs check covers simple inline commands and labelled shell fences. The notes-only question and connection checks are heuristics. They use keywords or word overlap across notes or nonadjacent sections. The CLI cannot perform arbitrary science. A host agent or human chooses how to test an open lead.
 - [Design notes and examples](docs/method.md) · [MIT license](LICENSE)

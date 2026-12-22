@@ -124,7 +124,7 @@ def inspect_scripts(text: str, manifest: str) -> tuple[dict[str, int], list[str]
     return examples, scripts
 
 
-def discover(text: str, source: str, manifest: str) -> list[dict]:
+def discover(text: str, source: str, manifest: str, *, include_name=False) -> list[dict]:
     """Report one discrepancy per script, citing its first documented example."""
     if not isinstance(source, str) or not source.strip():
         raise ValueError("Expected a Markdown source label.")
@@ -141,6 +141,7 @@ def discover(text: str, source: str, manifest: str) -> list[dict]:
                 if close else "Check which package and script this example targets.")
         findings.append({
             "kind": "missing-script",
+            **({"script": name} if include_name else {}),
             "status": "counterexample",
             "source": location,
             "question": f"Does the paired package.json define {name}?",

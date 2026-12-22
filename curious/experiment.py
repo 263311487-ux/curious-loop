@@ -15,7 +15,7 @@ def _parse(text: str) -> dict[str, dict[str, _Counts]]:
     groups = set()
     rows = csv.reader(StringIO(text.removeprefix("\ufeff"), newline=""), strict=True)
     try:
-        header = [c.strip() for c in next(rows, [])]
+        header = [c.strip() for c in next((row for row in rows if row), [])]
         if len(header) != 4 or set(header) != _COLUMNS:
             raise ValueError("Expected CSV columns variant,group,successes,trials.")
         for row in rows:

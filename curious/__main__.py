@@ -13,6 +13,18 @@ def parser():
     cli = argparse.ArgumentParser(prog="curious-loop", description="Find one question worth testing.")
     cli.add_argument("--version", action="version", version=__version__)
     sub = cli.add_subparsers(required=True, dest="command")
+    explore = sub.add_parser("explore", help="Pick and check one lead in a local folder",
+                             description="Check visible top-level Markdown, CSV and package.json files. "
+                                         "No model or project commands. Only --trace uses Git.")
+    explore.add_argument("folder", nargs="?", type=Path, help="One directory to examine, without recursion")
+    explore.add_argument("--list", action="store_true", help="Preview eligible filenames without reading contents")
+    explore.add_argument("--memory", type=Path, help="Private notebook to remember findings between passes")
+    explore.add_argument("--trace", action="store_true", help="Also check up to 20 first parents at HEAD for a new missing script")
+    explore.add_argument("--checks", type=int, default=1, help="Foreground passes, 1–60. Multiple passes need --memory")
+    explore.add_argument("--interval", type=int, default=60, help="Seconds between passes, 5–3600")
+    explore.add_argument("--demo", action="store_true", help="Run four passes on bundled public examples")
+    explore.add_argument("--json", action="store_true", help="One JSON object per pass")
+    explore.add_argument("--explain", action="store_true", help="Include scope, decisions and quiet passes")
     trace = sub.add_parser("trace", help="Find when a README and npm scripts began to disagree",
                            description="Compare committed root README.md and package.json files locally "
                                        "with Git 2.45+ or use the offline demo without Git.")
@@ -233,6 +245,34 @@ def main():
             stream.reconfigure(errors="backslashreplace")
     args = parser().parse_args()
     try:
+        if args.command == "explore":
+            from . import explore
+            for event in explore.run(args):
+                if args.json:
+                    print(json.dumps(event))
+                elif args.list:
+                    print("\n".join(event["files"]) or "No eligible files.")
+                else:
+                    if args.demo or args.explain:
+                        if args.demo:
+                            print("DEMO · Public excerpts and a controlled edit" if event["pass"] == 1 else "")
+                            if event["edited"]:
+                                print("Control · Changed check to lint in the README copy.")
+                        print("Pass", event["pass"], "·", event["action"].upper(), "·", event["reason"])
+                        print("  Files  ", ", ".join(event["files"]) or "(none)")
+                        if event["ignored"]:
+                            print("  Unsupported CSV headers  ", ", ".join(event["ignored"]))
+                        if event["weak_pairs_held"]:
+                            print("  Weak note matches skipped  ", event["weak_pairs_held"])
+                    if event["receipt"]:
+                        show([event["receipt"]])
+                    if "trace" in event:
+                        from .trace import describe
+                        report = event["trace"]
+                        print("Separate check of committed HEAD")
+                        print(report["reason"] if report["status"] == "unavailable" else describe(report))
+                sys.stdout.flush()
+            return 0
         if args.command == "trace":
             from . import trace
             if args.demo:

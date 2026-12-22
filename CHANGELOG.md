@@ -1,5 +1,11 @@
 # Curious Loop releases
 
+## 0.17.0
+
+- [Explore one folder](docs/explore.md) with `curious-loop explore DIR`. Preview eligible names with `--list` and inspect the decision with `--explain`. Local checks cover documented npm scripts, paired outcomes, grouped counts and Markdown notes.
+- Add a private `--memory` directory to revisit changed results, follow a review and skip repeats. Use `--trace` for a separate local history check when a missing script surfaces. The [agent instructions](skills/curious-loop/SKILL.md) now cover this workflow.
+- [Choose when to change one word](https://263311487-ux.github.io/curious-loop/explore.html) in a sample README and see what gets checked next. Run `curious-loop explore --demo` offline or [download the bilingual replay](https://263311487-ux.github.io/curious-loop/downloads.html#explore).
+
 ## 0.16.0
 
 - [Follow a saved AI question](https://263311487-ux.github.io/curious-loop/scripts.html) about a missing npm script into two adjacent clean-css commits. Compare the old and new definitions, then change one name in a copy of the later guide. The fixed excerpts and comparison run offline.

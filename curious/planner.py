@@ -63,6 +63,8 @@ def next_open_index(leads):
 
 
 def plan(args, candidates, leads, reviews, *, exploration_due=False):
+    # An explicit-file pass cannot establish which folder produced an explore receipt.
+    leads = [row for row in leads if "folder" not in row]
     latest = {}
     for row in leads:
         key = topic(row)

@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Curious Loop · One folder, one discovery at a time</title>
+<meta name="description" content="Follow a local agent's checks through a missing command and 500 public results. Change one word and see which finding gets revisited.">
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+:root{--ink:#201d40;--night:#26214f;--purple:#5038c8;--muted:#5a5874;--rule:#d6d7ec;--mint:#8debd3;--peach:#ffbb97}
+body{margin:0;color:var(--ink);background:#f1f2fb;font:16px/1.5 "Segoe UI","Microsoft YaHei",Arial,sans-serif}
+main{width:min(1100px,92%);margin:auto}
+nav,header,.brand,.bar,.actions,footer,.links,.footnote{display:flex;align-items:center;gap:10px 18px;flex-wrap:wrap}
+header,.bar,footer{justify-content:space-between}
+header{padding:23px 0 36px}
+a,button{font:inherit;color:var(--purple);font-weight:600;text-underline-offset:4px;cursor:pointer}
+.brand{font-size:22px;letter-spacing:-.8px;font-weight:720;text-decoration:none;color:var(--ink);gap:10px}
+.brand svg{width:38px}
+nav,footer,.muted,.links{font-size:14px}
+button{border:1px solid #bcc0de;background:none;border-radius:24px;padding:7px 15px}
+button:hover{border-color:currentColor}
+:focus-visible{outline:3px solid #ae3a16;outline-offset:4px}
+h1,h2,p,ol,figure{margin:0}
+h1{font:700 clamp(36px,5vw,63px)/1.12 "Trebuchet MS",Arial,sans-serif;letter-spacing:-.055em;text-wrap:balance}
+h1 em{font-family:Georgia,serif;color:var(--purple)}
+html[lang=zh] h1{line-height:1.25;letter-spacing:-.04em}
+html[lang=zh] h1 em{font:inherit}
+#intro{color:var(--muted);font-size:18px;margin:12px 0 24px;text-wrap:pretty}
+#desk{border:1px solid var(--rule);border-radius:24px;overflow:hidden;background:white;box-shadow:0 16px 44px #30236709}
+#body{display:grid;grid-template-columns:minmax(0,.89fr) minmax(0,1.11fr)}
+aside{background:var(--night);color:white;padding:27px 31px;display:flex;flex-direction:column;justify-content:space-between}
+.eyebrow,.tag,#pass{font:600 14px/1.5 Consolas,"Microsoft YaHei",monospace;letter-spacing:.035em}
+.eyebrow{color:var(--mint)}
+#pass{color:#e8e5ff}
+#map{display:block;margin:9px auto 14px;width:100%;max-width:408px}
+#map text{font:600 14px Consolas,"Microsoft YaHei",monospace;fill:#d7d2f1}
+#map .part rect{fill:#36315e;stroke:#645e89}
+#map .part path{stroke:#b2add4;fill:none}
+#map .part.active rect{fill:#383865;stroke:var(--mint);stroke-width:1.6}
+#map .part.active text{fill:white}
+#map .part.active path{stroke:var(--mint)}
+#map .track{stroke:#68618c;stroke-width:2;fill:none}
+#map .track.active{stroke:var(--mint);stroke-width:2.4}
+#map .track.run{stroke-dasharray:6 6;animation:flow 1s linear 2}
+@keyframes flow{to{stroke-dashoffset:-36}}
+@media(prefers-reduced-motion:reduce){#map .track.run{animation:none}}
+#map #hubText{font:600 13px "Segoe UI","Microsoft YaHei",sans-serif;fill:var(--mint)}
+aside p{border-top:1px solid #554f7c;color:#e2e0fa;padding-top:15px;min-height:70px;text-wrap:pretty}
+article{padding:27px 34px;display:flex;flex-direction:column;gap:14px;min-width:0;overflow-wrap:anywhere}
+.tag{color:#6a409c}
+article h2{font-size:clamp(25px,2.6vw,34px);letter-spacing:-.04em;line-height:1.2;text-wrap:balance}
+#explanation{color:#504c6c;text-wrap:pretty}
+#proof{background:#f5f5fc;border-radius:12px;padding:13px 16px;display:grid;gap:8px;font:15px/1.55 Consolas,"Microsoft YaHei",monospace}
+.proofline{display:flex;justify-content:space-between;align-items:center;gap:6px 10px;flex-wrap:wrap}
+.proofline span{color:var(--muted);font-size:13px}
+.proofline strong{font-weight:600}
+.proofline .lost{color:#9b3716}
+.proofline .gain{color:#11604a}
+#next{padding-top:1px;font-size:15px;text-wrap:pretty}
+#next strong{color:var(--purple);margin-right:7px}
+.actions{margin-top:auto;padding-top:5px;gap:8px 15px}
+.actions button{font-size:14px;padding:10px 17px}
+.actions .primary{color:white;background:var(--purple);border-color:var(--purple)}
+.actions .primary:hover{background:#392691}
+.actions .plain{border:0;padding:9px 1px;text-decoration:underline}
+#history{border-top:1px solid var(--rule);background:#fafaff;padding:16px 26px;display:flex;align-items:center;gap:14px}
+#steps{list-style:none;display:flex;gap:9px 18px;flex:1;flex-wrap:wrap;padding:0}
+#steps li{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--muted)}
+#steps b{display:grid;place-items:center;border-radius:50%;width:26px;height:26px;background:#e6e4f9;color:#4633aa;font-size:13px}
+#steps li:last-child{color:var(--ink);font-weight:600}
+#steps li:last-child b{background:var(--purple);color:white}
+#reset{padding:5px 1px;border:0;text-decoration:underline;font-size:14px}
+.footnote{justify-content:space-between;margin:17px 0 30px}
+.muted,footer{color:var(--muted)}
+.muted{max-width:68ch}
+details{padding:19px 22px;background:white;border:1px solid var(--rule);border-radius:16px}
+summary{cursor:pointer;font-weight:650}
+details p{margin-top:10px;color:var(--muted);max-width:90ch}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font:15px/1.65 Consolas,monospace;background:#f4f3fb;padding:13px;border-radius:8px}
+footer{margin-top:24px;border-top:1px solid var(--rule);padding:18px 0 33px}
+@media(max-width:860px){
+ #body{grid-template-columns:minmax(0,1fr)}
+ main{max-width:650px}
+ #map{max-width:330px;margin:4px auto}
+ aside{padding:19px 22px}
+ aside p{min-height:0;font-size:14px;padding-top:10px}
+ article{padding:22px}
+ #intro{font-size:16px}
+ #history{padding:14px 22px;align-items:flex-start}
+}
+@media(max-width:530px){
+ header{padding:18px 0 25px}
+ header,nav,.brand{gap:7px}
+ .brand{font-size:18px}
+ .brand svg{width:29px}
+ nav,nav button{font-size:13px}
+ nav button{padding:6px 9px}
+ h1{font-size:clamp(32px,9.4vw,44px)}
+ #intro{font-size:15px;margin-bottom:17px}
+ #desk{border-radius:18px}
+ aside,article,details{padding:16px}
+ #map{max-width:286px}
+ article{gap:12px}
+ #history{padding:13px 16px}
+ #steps{display:grid;gap:6px}
+ #steps li,.muted,.links,footer{font-size:13px}
+ #proof{padding:11px 12px;font-size:14px}
+ .eyebrow,.tag,#pass{font-size:13px}
+}
+@media(max-width:355px){.brand{font-size:16px}.brand svg{width:24px}nav,nav button{font-size:12px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<a class="brand" id="home" href="index.html"><svg viewBox="0 0 44 44" aria-hidden="true"><ellipse cx="22" cy="22" rx="11" ry="21" transform="rotate(42 22 22)" fill="none" stroke="#4835cd" stroke-width="3.5"/><ellipse cx="22" cy="22" rx="11" ry="21" transform="rotate(-42 22 22)" fill="none" stroke="#4835cd" stroke-width="3.5"/><circle cx="22" cy="22" r="4" fill="#c14427"/></svg>Curious Loop</a>
+<nav><a href="https://github.com/263311487-ux/curious-loop">GitHub ↗</a><button id="language">中文</button></nav>
+</header>
+<h1><span data-zh="给它一个文件夹，">One folder. </span><em data-zh="它会先查什么？">What gets checked first?</em></h1>
+<p id="intro" data-zh="三份公开示例，每轮只报告一条发现。试着改一个词，看看它会不会回来复查。">Three public sample files. One finding per pass. Change a word and see what gets revisited.</p>
+<noscript>Enable JavaScript for this local replay. 请启用 JavaScript 查看本地回放。</noscript>
+<div id="desk" hidden>
+<div id="body">
+<aside>
+<div class="bar"><span class="eyebrow" data-zh="示例文件夹">SAMPLE FOLDER</span><span id="pass"></span></div>
+<svg id="map" viewBox="0 0 380 216" aria-hidden="true">
+<defs><path id="page" d="M0 0h11l5 5v15H0zM11 0v5h5M4 10h8m-8 4h6" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" fill="none"/></defs>
+<path class="track" id="lineA" d="M183 36H207C248 36 214 108 273 108"/>
+<path class="track" id="lineB" d="M183 108H273"/>
+<path class="track" id="lineC" d="M183 180H207C248 180 214 108 273 108"/>
+<g class="part" id="fileA" transform="translate(2 13)"><rect width="181" height="46" rx="9"/><use href="#page" x="14" y="13" stroke="#c3bdff"/><text x="42" y="28">README.md</text></g>
+<g class="part" id="fileB" transform="translate(2 85)"><rect width="181" height="46" rx="9"/><use href="#page" x="14" y="13" stroke="#c3bdff"/><text x="42" y="28">package.json</text></g>
+<g class="part" id="fileC" transform="translate(2 157)"><rect width="181" height="46" rx="9"/><use href="#page" x="14" y="13" stroke="#c3bdff"/><text x="42" y="28">swebench.csv</text></g>
+<circle cx="317" cy="108" r="48" fill="#332e5b" stroke="#68618c" stroke-width="1.8"/>
+<g fill="none" stroke="#8debd3" stroke-width="2.6" stroke-linecap="round" id="glass"><circle cx="314" cy="91" r="10"/><path d="m322 99 8 8"/></g>
+<text id="hubText" x="317" y="130" text-anchor="middle"></text>
+</svg>
+<p id="decision"></p>
+</aside>
+<article>
+<div class="bar"><span id="type" class="tag"></span><a id="detailLink" class="links"></a></div>
+<h2 id="title" tabindex="-1" aria-live="polite"></h2>
+<p id="explanation"></p>
+<figure id="proof"></figure>
+<p id="next"><strong id="cue"></strong><span id="ask"></span></p>
+<div class="actions"><button id="advance" class="primary"></button><button id="edit" class="plain" data-zh="把 check 改成 lint 再查">Change check to lint</button></div>
+</article>
+</div>
+<div id="history"><ol id="steps"></ol><button id="reset" data-zh="重新开始">Restart</button></div>
+</div>
+<div class="footnote">
+<p class="muted" data-zh="回放来自本地命令的实际运行。文档和评测是两个独立案例。页面不读取私人文件，不调用模型。">Replay of actual CLI decisions on two independent public examples. No personal files or model calls.</p>
+<div class="links"><a id="scripts" data-zh="脚本来源 ↗">Script sources ↗</a><a id="paired" data-zh="评测来源 ↗">Evaluation sources ↗</a></div>
+</div>
+<details id="install">
+<summary data-zh="在自己的目录里试一次">Try your own folder</summary>
+<p data-zh="在 Curious Loop 源码目录里，用 Python 3.10 或更新版本运行。把 ../project 换成你选定的目录。第一条只列文件名，第二条探索一次。">From the Curious Loop checkout with Python 3.10+, replace ../project with your chosen folder. Preview names first, then check once.</p>
+<pre>python -m curious explore ../project --list
+python -m curious explore ../project --explain</pre>
+<p data-zh="只看顶层可见的 Markdown、CSV 和 package.json。默认不写入。需要记住发现时，另行指定私有的 --memory 目录。">Only visible top-level Markdown, CSV and package.json files are eligible. Add a private --memory folder to save findings between passes.</p>
+<p><a id="guide" data-zh="范围、记忆和复查说明 ↗">Scope, memory and rechecks ↗</a></p>
+</details>
+<footer><a id="download" data-zh="下载离线版">Offline download</a><a id="notes" data-zh="用自己的笔记提问">Ask about a note</a><a id="feedback" data-zh="提交公开反馈（仅用虚构示例）↗">Public feedback with invented examples only ↗</a></footer>
+</main>
+<template id="data">{{REPLAY}}</template>
+<script src="explore.js"></script>
+</body>
+</html>
