@@ -15,6 +15,11 @@ def parser():
     sub = cli.add_subparsers(required=True, dest="command")
     lab = sub.add_parser("lab", help="Save the offline experiment lab as a single HTML file")
     lab.add_argument("--html", type=Path, required=True, help="New .html file to create")
+    pairs = sub.add_parser("paired", help="Find gains and losses hidden by a benchmark score")
+    inputs = pairs.add_mutually_exclusive_group(required=True)
+    inputs.add_argument("--demo", action="store_true", help="Compare two published SWE-bench Verified runs")
+    inputs.add_argument("--csv", type=Path, help="One task,group,before,after row per matched task")
+    inputs.add_argument("--html", type=Path, help="Create an offline comparison page")
     seek = sub.add_parser("seek", help="Choose what to check next among competing hypotheses")
     seek.add_argument("--notes", type=Path, help="Short Markdown note")
     seek.add_argument("--table", type=Path, help="Held-out numeric CSV")
@@ -107,7 +112,7 @@ def parser():
     history.add_argument("--memory", type=Path, required=True)
     history.add_argument("--html", type=Path, help="New HTML file to write")
     history.add_argument("--json", action="store_true", help="Return leads, reviews and preferences")
-    for cmd in (demo, run, record, inquiry, bridge, seek):
+    for cmd in (demo, run, record, inquiry, bridge, seek, pairs):
         cmd.add_argument("--json", action="store_true", help="Print machine-readable JSON")
     return cli
 
@@ -275,7 +280,25 @@ def main():
             return 0
         if args.command == "history":
             return history(args)
-        if args.command in ("bridge", "seek"):
+        if args.command == "paired":
+            if args.html:
+                if args.json:
+                    raise ValueError("Use --html alone to create an offline comparison")
+                from .lab_export import export
+                export(args.html, "paired")
+                print(f"Offline comparison saved to {args.html}")
+                return 0
+            from . import paired
+            if args.demo:
+                from importlib.resources import files
+                text = files("curious").joinpath("data").joinpath("swebench.csv").read_text(encoding="utf-8")
+                source = "SWE-bench Verified · GPT 5.2 (2025-12-11) vs (high) · mini-SWE-agent 1.17.2"
+            else:
+                text, source = engine.read(args.csv), args.csv.name
+                if text.startswith("\ufeff"):
+                    raise ValueError("Use at most one UTF-8 byte order mark")
+            rows = engine.select([paired.finding(paired.analyze(text), source)], 1)
+        elif args.command in ("bridge", "seek"):
             if args.html:
                 extra = args.command == "seek" and (args.unexpected or args.budget is not None
                                                     or args.audit or args.prefer is not None)

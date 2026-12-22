@@ -1,23 +1,26 @@
 # Curious Loop
 
-**Give your AI a question to chase.** Your agent proposes competing explanations. Curious Loop picks what to check first, shows what would rule each one out and revisits the evidence when you run it again.
+**Give your agent a question worth chasing.** Curious Loop finds something a summary left out, checks it against local evidence and suggests what to test next.
 
-[Try it in your browser](https://263311487-ux.github.io/curious-loop/seek.html?sample=c) · [Download offline](https://github.com/263311487-ux/curious-loop/releases/download/v0.10.0/curious-loop-seek.html) · [Agent skill](skills/curious-loop/SKILL.md) · [简体中文](README.zh-CN.md)
+[Explore the 500 tasks](https://263311487-ux.github.io/curious-loop/paired.html) · [Download offline](https://github.com/263311487-ux/curious-loop/releases/download/v0.11.0/curious-loop-paired.html) · [Agent skill](skills/curious-loop/SKILL.md) · [简体中文](README.zh-CN.md)
+
+### The score went up by 14. Why did 54 results change?
+
+Two published GPT 5.2 runs on SWE-bench Verified solved **345 and 359 of the same 500 tasks**. The second run solved 34 tasks the first missed. It also missed 20 the first solved.
+
+[![A grid of 500 paired outcomes. Both runs solved 325, neither solved 121, only B solved 34, and only A solved 20. The next question asks which pytest tasks changed.](docs/paired.en.png)](https://263311487-ux.github.io/curious-loop/paired.html)
+
+Curious Loop then asks **where did the score stay the same even though the answers changed?** Both runs solved 14 of 19 pytest tasks. Only 13 were the same. [Inspect the two changed IDs or compare your own CSV](https://263311487-ux.github.io/curious-loop/paired.html). The page runs locally without an API key.
+
+```sh
+python -m curious paired --demo
+```
+
+Run in the checkout with Python 3.10+. [Quick start](#quick-start) · [Sources and reproduction](docs/paired.md) · [Paired data](curious/data/swebench.csv). We compared published results with one attempt per task. They cannot establish why a result changed.
 
 ### Four hypotheses. One check. Where would you start?
 
-A support team wants to know if streaming AI drafts helps agents close tickets faster. All four explanations predict that text appears sooner. **What if they all share the same bad assumption?**
-
-[![Four scenarios agree on time to first text. Close time separates five of six pairs, so Curious Loop checks it first.](docs/seek.en.png)](https://263311487-ux.github.io/curious-loop/seek.html?sample=c)
-
-[Open the surprise sample](https://263311487-ux.github.io/curious-loop/seek.html?sample=c). Click **Check this metric**. Only D survives. Now click **Check remaining metrics**. First text took **9 seconds vs 6**. Even D fails. The browser uses eight simulated tickets and [saved predictions](examples/pilot.hypotheses.json). No account or API key needed.
-
-```sh
-python -m curious seek --demo --unexpected
-python -m curious seek --demo --unexpected --audit
-```
-
-Run in the checkout with Python 3.10+. [Try your own agent and CSV](docs/seek.md) · [See all 27 possible outcomes](docs/seek.md#what-early-stopping-misses) · [Quick start](#quick-start)
+A support team wants to know if streaming AI drafts helps agents close tickets faster. Four explanations predict that text appears sooner. [Try a sample where all four are wrong](https://263311487-ux.github.io/curious-loop/seek.html?sample=c). Check the first metric, then check the remaining predictions. [Let your agent propose alternatives](docs/seek.md).
 
 ### What can a photo app learn from a bakery?
 
@@ -64,10 +67,10 @@ Try this in a new project chat. No example files required.
 ```sh
 git clone https://github.com/263311487-ux/curious-loop.git
 cd curious-loop
-python -m curious demo --case stones --loop
+python -m curious paired --csv curious/data/swebench.csv
 ```
 
-For a command that works outside the checkout, install with `python -m pip install .` in a virtual environment. Then use `curious-loop demo --case stones --loop`. Run `curious-loop lab --html lab.html` to create a fresh offline lab.
+For a command that works outside the checkout, install with `python -m pip install .` in a virtual environment. Then use `curious-loop paired --demo`. Run `curious-loop lab --html lab.html` to create a fresh offline lab.
 
 ## Two checks against public sources
 
@@ -139,6 +142,7 @@ A follow-up links to its parent. A review is a claim supplied by you or your age
 
 | What you give it | What it checks | What comes back |
 | --- | --- | --- |
+| [Two runs on the same tasks](docs/paired.md) | Did a higher score retain the original successes? | Gains, losses, specific IDs and a follow-up |
 | [One note and a CSV](docs/seek.md) | Which comparison separates the most pairs of hypotheses? | Ranked options, eliminated candidates and untested predictions |
 | [Grouped results](examples/results.csv) | Does the overall winner lose to a rival in every shared group? | Raw counts in JSON, rates, equal-weight comparison |
 | [Markdown](examples/notes.md) + [package.json](examples/package.json) | Is a literal npm script name absent? | Line reference, exact mismatch and possible alternative |

@@ -26,6 +26,10 @@ jobs:
         working-directory: ${{ runner.temp }}
       - run: curious-loop pulse --demo --json
         working-directory: ${{ runner.temp }}
+      - run: curious-loop paired --demo
+        working-directory: ${{ runner.temp }}
+      - run: curious-loop paired --html curious-loop-paired.html
+        working-directory: ${{ runner.temp }}
       - run: curious-loop seek --demo --unexpected --audit --json
         working-directory: ${{ runner.temp }}
       - run: curious-loop seek --html curious-loop-seek.html

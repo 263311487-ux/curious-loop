@@ -17,6 +17,10 @@ If a notebook is in scope, use `python -m curious interests --memory DIR --json`
 
 For two named Markdown notes in a checkout, `python -m curious connect A.md B.md --json` compares them without creating a notebook. Look for a null receipt before reporting a connection. Under `--loose` a weak match can yield a question. Use that mode when brainstorming. Check that the term refers to the same measurable factor in both excerpts. A shared word, date or label alone rarely merits an interruption. A standalone private workspace is available with `python -m curious connect --html NEW_FILE.html`.
 
+## Look behind a benchmark score
+
+For two binary evaluations on the same tasks, match by unique task ID and confirm both sets are complete. Keep missing observations separate from failures. With a paired CSV (`task,group,before,after`, one row per task, 0 or 1 for each outcome), use `python -m curious paired --csv FILE --json`. Compare the net difference with gains and losses. Look for a group with the same total and different successes. Cite changed IDs from `[0].comparison.changes` and suggest a matched repeat with a control. Do not attribute a difference to a setting from one pair of runs. Respect the user's scope before sharing IDs or running experiments.
+
 ## Decide which measurement to check first
 
 When two or more explanations could change a decision, use `python -m curious seek --notes NOTE.md --table DATA.csv --prompt` in the checkout. Work from the numbered notes and schema. Disclose if you already saw the measurements. Return only the requested JSON, with an exact quote, two to six named scenarios and a prediction for every numeric column. Use `{}` when the notes cannot support alternatives. Do not invent differences to force a winner.

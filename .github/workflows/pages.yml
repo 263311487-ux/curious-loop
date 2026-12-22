@@ -9,6 +9,8 @@ on:
       - pilot.html
       - stones.html
       - pulse.html
+      - curious/paired/**
+      - curious/data/swebench.csv
       - curious/seek/**
       - curious/bridge/**
       - curious/connect/**
@@ -41,6 +43,7 @@ jobs:
         run: |
           mkdir _public
           cp index.html benchmark.html journal.html pilot.html stones.html pulse.html _public/
+          python -m curious paired --html _public/paired.html
           python -m curious seek --html _public/seek.html
           python -m curious bridge --html _public/bridge.html
           python -m curious connect --html _public/connect.html

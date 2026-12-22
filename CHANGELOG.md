@@ -1,5 +1,11 @@
 # Curious Loop releases
 
+## 0.11.0
+
+- [Look behind a benchmark score](https://263311487-ux.github.io/curious-loop/paired.html). Two published SWE-bench Verified runs differ by 14 solved tasks overall. Inspect the 34 gains and 20 losses and see which tasks changed even when the group score stayed the same.
+- Compare your own matched outcomes in an offline browser or with `curious-loop paired --csv pairs.csv --json`. The page lets you preview a follow-up for your agent. Export a standalone copy with `curious-loop paired --html comparison.html`.
+- [Verify the public data](docs/paired.md#reproduce) against the two pinned result files. The demo works without network access or model calls.
+
 ## 0.10.0
 
 - [Choose the next check](https://263311487-ux.github.io/curious-loop/seek.html?sample=c) from two to six competing explanations. Seek compares their predictions before looking at the results. Try the three synthetic samples in a browser or save the offline demo with `curious-loop seek --html seek.html`.

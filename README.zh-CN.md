@@ -1,23 +1,26 @@
 # Curious Loop · 好奇心探索引擎
 
-**让 AI 自己找一个值得追问的问题。** AI 提出几种可能的解释，Curious Loop 挑出最能区分它们的指标，在本机核对证据。下次运行时，它还会按原来的预测复查。
+**让 AI 找到值得追问的问题。** Curious Loop 从汇总结果里找出容易忽略的变化，在本机核对证据，再提出下一步可以验证的问题。
 
-[在线体验](https://263311487-ux.github.io/curious-loop/seek.html?lang=zh&sample=c) · [下载离线版](https://github.com/263311487-ux/curious-loop/releases/download/v0.10.0/curious-loop-seek.html) · [给 AI 的探索指引](skills/curious-loop/SKILL.md) · [English](README.md)
+[在线体验](https://263311487-ux.github.io/curious-loop/paired.html?lang=zh) · [下载离线版](https://github.com/263311487-ux/curious-loop/releases/download/v0.11.0/curious-loop-paired.html) · [给 AI 的探索指引](skills/curious-loop/SKILL.md) · [English](README.md)
+
+### 净增 14 题，为什么有 54 题的结果变了？
+
+在 SWE-bench Verified 的两份公开评测中，GPT 5.2 面对同样的 500 道题，分别解出了 **345 题和 359 题**。逐题核对发现，第二份多解出了 34 题，也漏掉了第一份解出的 20 题。
+
+[![500 道题中，两次都解出 325 题，都没解出 121 题。仅 B 解出 34 题，仅 A 解出 20 题。引擎接着追查了 pytest 里变化的两题。](docs/paired.zh.png)](https://263311487-ux.github.io/curious-loop/paired.html?lang=zh)
+
+Curious Loop 接着追问，**有没有总分一样，解出的题却不同的项目？** pytest 两次都是 14/19，其中只有 13 题相同。[查看这两题的编号，或用自己的 CSV 试试](https://263311487-ux.github.io/curious-loop/paired.html?lang=zh)。浏览器在本机计算，无需密钥。
+
+```sh
+python -m curious paired --demo
+```
+
+在仓库目录里用 Python 3.10 或更高版本运行。[快速开始](#快速开始) · [数据出处和复算方法](docs/paired.md#中文上手) · [配对表](curious/data/swebench.csv)。两份公开记录每题各尝试一次，无法据此判断变化原因。
 
 ### 四种解释，只能先查一项，你会选什么？
 
-客服一边看 AI 打字，一边处理工单，能更快关单吗？四种解释都假定实时草稿会更早显示第一个字。**万一它们都猜错了呢？**
-
-[![四种解释对首字时间的预测完全一致。关单时间能区分六对解释中的五对，程序决定先查它。](docs/seek.zh.png)](https://263311487-ux.github.io/curious-loop/seek.html?lang=zh&sample=c)
-
-[打开意外样本](https://263311487-ux.github.io/curious-loop/seek.html?lang=zh&sample=c)，点「检验这一项」，只剩解释 D。再点「复核剩余指标」，实时组平均 **9 秒**才看到第一个字，完整组只要 **6 秒**。最后一个解释也被推翻了。演示用 8 张模拟工单和[已保存的预测](examples/pilot.hypotheses.json)，无需账号或密钥。
-
-```sh
-python -m curious seek --demo --unexpected
-python -m curious seek --demo --unexpected --audit
-```
-
-在仓库目录里用 Python 3.10 或更高版本运行。[换成自己的 AI 和数据](docs/seek.md#中文上手) · [复算全部 27 种结果](docs/seek.md#复算全部组合) · [快速开始](#快速开始)
+客服一边看 AI 打字，一边处理工单，能更快关单吗？四种解释都假定实时草稿会更早显示第一个字。[打开意外样本](https://263311487-ux.github.io/curious-loop/seek.html?lang=zh&sample=c)，先点「检验这一项」，再点「复核剩余指标」，看看最后一个解释是怎么被推翻的。也可以[换成自己的 AI 和数据](docs/seek.md#中文上手)。
 
 ### 相册应用能从面包店学到什么？
 
@@ -64,10 +67,10 @@ npx -y skills@1.12.1 add https://raw.githubusercontent.com/263311487-ux/curious-
 ```sh
 git clone https://github.com/263311487-ux/curious-loop.git
 cd curious-loop
-python -m curious demo --case stones --loop
+python -m curious paired --csv curious/data/swebench.csv
 ```
 
-想在任意目录使用命令行工具，可在虚拟环境中运行 `python -m pip install .`，之后用 `curious-loop demo --case stones --loop` 即可复算。用 `curious-loop lab --html lab.html` 可以生成一份新的离线实验台。
+想在任意目录使用命令行工具，可在虚拟环境中运行 `python -m pip install .`，之后用 `curious-loop paired --demo` 即可复算。用 `curious-loop lab --html lab.html` 可以生成一份新的离线实验台。
 
 ## 用两份公开资料试试
 

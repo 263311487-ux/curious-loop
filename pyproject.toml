@@ -1,14 +1,15 @@
 [build-system]
-requires = ["setuptools>=64"]
+requires = ["setuptools>=77.0.3"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "curious-loop"
-version = "0.10.0"
+version = "0.11.0"
 description = "Give your AI agent a question to investigate and evidence to check."
 requires-python = ">=3.10"
 readme = "README.md"
-license = {file = "LICENSE"}
+license = "MIT"
+license-files = ["LICENSE"]
 dependencies = []
 
 [project.scripts]
@@ -19,10 +20,12 @@ Homepage = "https://github.com/263311487-ux/curious-loop"
 
 [tool.setuptools]
 packages = ["curious"]
+include-package-data = false
 
 [tool.setuptools.package-data]
 curious = [
     "data/stones.csv", "data/pulse.json", "data/signals.json",
+    "data/swebench.csv", "paired/paired.html", "paired/paired-core.js", "paired/paired.js",
     "lab/lab.html", "lab/lab-core.js", "lab/lab-inquiry.js", "lab/lab.js",
     "data/seek.json", "seek/seek.html", "seek/seek-core.js", "seek/seek.js",
     "data/bridge.json", "bridge/bridge.html", "bridge/bridge-core.js", "bridge/bridge.js",

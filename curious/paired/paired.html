@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Curious Loop · What changed behind the score?</title>
+<meta name="description" content="Inspect all 500 paired outcomes from two published SWE-bench Verified runs. Compare your own evaluations locally.">
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+:root{--paper:#f1f2fc;--ink:#201e42;--purple:#4935cc;--mute:#5e5c7a;--line:#d6d8ec;--navy:#25214e;--mint:#72ebcf;--coral:#ffac8e;--green:#007662;--red:#b1361a}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 "Segoe UI","Microsoft YaHei",Arial,sans-serif}
+main{width:min(1090px,92%);margin:auto}
+header,nav,footer,.row,.brand,.actions,.stats,.tabs,.slot{display:flex;align-items:center;gap:14px}
+header,footer,.row,.slot{justify-content:space-between}
+header{padding:24px 0 38px}
+footer,.row,.actions,.tabs{flex-wrap:wrap}
+a,button,select,textarea{font:inherit;color:inherit}
+a,button,select,summary{cursor:pointer;font-weight:600;font-size:14px}
+a{color:var(--purple);text-underline-offset:4px}
+button,select{border:1px solid #cbcce3;border-radius:24px;padding:8px 16px;background:white}
+button:hover,select:hover{background:#eceafd;border-color:var(--purple)}
+:focus-visible{outline:3px solid #bf4a23;outline-offset:4px}
+button:disabled{opacity:.45;cursor:default}
+.primary{background:var(--purple);color:white;border-color:var(--purple)}
+.primary:hover{background:#332398}
+.brand{color:var(--ink);text-decoration:none;font-size:22px;font-weight:700;letter-spacing:-.8px;gap:9px}
+.brand svg{width:38px;height:38px}
+nav a{color:var(--ink)}
+nav button{background:none;padding:6px 14px}
+h1,h2,p{margin:0}
+h1{font:700 clamp(42px,5.3vw,72px)/1.11 "Trebuchet MS",Arial,sans-serif;letter-spacing:-.057em;text-wrap:balance}
+h1 em{font-family:Georgia,serif;color:var(--purple);white-space:nowrap}
+html[lang=zh] h1{letter-spacing:-.045em;line-height:1.22}
+html[lang=zh] h1 em{font:inherit}
+h2{font-size:22px;line-height:1.3;letter-spacing:-.5px}
+.eyebrow{font:600 13px/1.35 Consolas,monospace;text-transform:uppercase;letter-spacing:.06em;color:var(--purple)}
+#headline{margin:10px 0 12px}
+#summary{color:var(--mute);font-size:17px;max-width:78ch;text-wrap:pretty}
+#hero{margin:0 0 28px}
+#hero .row{align-items:end;gap:12px}
+#edit{white-space:nowrap}
+.card{background:white;border:1px solid var(--line);border-radius:24px;padding:25px 28px}
+#view{display:grid;grid-template-columns:minmax(0,1.28fr) minmax(0,1fr);gap:18px}
+#figure{display:flex;flex-direction:column;justify-content:center;gap:18px}
+.small{font-size:14px;color:var(--mute)}
+.stats{gap:20px;justify-content:space-between}
+.stats b{display:block;font-size:26px;letter-spacing:-1px;line-height:1.15;font-variant-numeric:tabular-nums}
+.stats small{font-size:14px;color:var(--mute)}
+.stats .score{flex:1}
+.score strong{font-size:16px;margin-right:6px}
+.score:last-child{text-align:right}
+.score:last-child b{color:var(--purple)}
+.stroke{height:1px;background:var(--line);width:15%}
+#grid{display:grid;gap:3px;grid-template-columns:repeat(var(--cols),minmax(0,1fr));align-content:center}
+#grid i,.swatch{border-radius:3px;background:#d8d5f7;height:clamp(10px,1.12vw,14px);position:relative}
+#grid .neither,.neither{background:#edecf5;box-shadow:inset 0 0 0 1px #dedfed}
+#grid .gained,.gained{background:#0d927a}
+#grid .lost,.lost{background:#e35e36}
+.swatch{width:16px;height:14px;display:inline-block;flex-shrink:0}
+.gained:before,.lost:before,.gained:after{content:"";position:absolute;left:25%;right:25%;top:calc(50% - 1px);height:2px;background:white}
+.gained:after{top:21%;bottom:21%;left:calc(50% - 1px);width:2px;height:auto}
+#legend{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+.legend{display:flex;align-items:center;gap:6px;font-size:14px}
+.legend b{font-size:17px}
+#gridNote{font-size:13px}
+#question{background:var(--navy);color:white;display:flex;flex-direction:column;gap:16px;border-color:transparent;overflow-wrap:anywhere}
+#question .eyebrow{color:#c5bcff}
+#question h2{font-size:clamp(24px,2.35vw,31px);line-height:1.22;text-wrap:pretty}
+#detail{color:#e5e2ff;font-size:16px;text-wrap:pretty}
+.slot{border-top:1px solid #514d77;gap:12px;padding:13px 0;font-size:14px}
+.slot code{overflow-wrap:anywhere}
+.slot code,td:first-child,td:nth-child(2),#lead,#inspect{white-space:pre-wrap}
+.slot b{white-space:nowrap}
+.up{color:var(--mint)}
+.down{color:var(--coral)}
+#question button{color:#25214e;padding:10px 18px;max-width:100%}
+#question :focus-visible{outline-color:var(--coral)}
+#promptBox{margin-top:auto;border-top:1px solid #514d77;padding-top:14px}
+#promptBox summary{color:var(--mint)}
+#promptBox p{font-size:14px;color:#e5e2ff;margin:8px 0}
+#prompt{background:#383264;color:white;min-height:172px;font:14px/1.5 "Segoe UI",Arial,sans-serif}
+#promptBox button{font-size:13px;padding:6px 14px}
+#promptBox span{font-size:13px}
+.score b{overflow-wrap:anywhere}
+#grid[data-small=true]{width:fit-content;grid-template-columns:repeat(var(--cols),minmax(0,20px))}
+#limit{font-size:14px;margin:14px 0 26px;color:var(--mute)}
+#explore{scroll-margin-top:20px;margin:0 0 22px;overflow-wrap:anywhere}
+#explore h2{font-size:24px}
+#explore .row{gap:12px}
+select{max-width:100%;padding-right:25px}
+#filters{margin:17px 0}
+.tabs{gap:6px}
+.tabs button{border:none;border-radius:11px;padding:8px 13px;color:#514f70;background:#f0f1fa}
+.tabs button:hover{background:#e2dffc}
+.tabs button[aria-pressed=true]{background:#3d2daf;color:white}
+#groupSummary{margin-top:8px}
+table{width:100%;border-collapse:collapse;font-size:14px;table-layout:fixed;text-align:left}
+th,td{padding:10px 6px;border-bottom:1px solid #e7e7f3}
+th{font-size:13px;color:var(--mute)}
+td{font-family:Consolas,monospace}
+th:first-child,td:first-child{padding-left:0;width:52%}
+th:last-child,td:last-child{width:19%;text-align:right;padding-right:0}
+td:last-child{font-family:inherit;font-weight:650}
+td.positive{color:var(--green)}
+td.negative{color:var(--red)}
+#pageControls{margin-top:16px}
+#empty{margin:15px 0;color:var(--mute)}
+#editor{margin-bottom:24px}
+#editor p{margin:7px 0 12px;max-width:77ch}
+textarea{display:block;border:1px solid #b9bbd7;padding:12px;border-radius:12px;width:100%;min-height:144px;font:14px/1.45 Consolas,monospace;resize:vertical;background:#fbfbff;margin-bottom:14px}
+#error{color:#a12e10;font-weight:600}
+footer{padding:20px 0 34px;border-top:1px solid var(--line)}
+footer .actions{gap:10px 22px}
+#sources{margin-bottom:22px;line-height:1.8}
+#sources p{margin-top:7px;max-width:95ch}
+summary{color:var(--purple)}
+@media(max-width:990px){
+ .card{padding:21px}
+ #view{grid-template-columns:minmax(0,1.16fr) minmax(0,1fr)}
+ #legend{grid-template-columns:1fr 1fr}
+ #grid{gap:2px}
+ #figure{gap:14px}
+}
+@media(max-width:780px){
+ main{max-width:640px}
+ #view{grid-template-columns:minmax(0,1fr);gap:14px}
+ header{padding:18px 0 24px}
+ #hero{margin-bottom:18px}
+ #summary{font-size:16px}
+ #grid i{height:clamp(7px,1.8vw,12px)}
+ #question{gap:13px}
+ #question h2{font-size:25px}
+ #group{width:100%}
+ .stats b{font-size:23px}
+}
+@media(max-width:520px){
+ .brand{font-size:18px;gap:6px}
+ .brand svg{width:29px;height:29px}
+ nav{gap:10px}
+ nav a,nav button{font-size:13px}
+ nav button{padding:5px 10px}
+ header{gap:6px}
+ h1{font-size:clamp(32px,9.4vw,46px)}
+ #headline span,#headline em{display:block}
+ #headline em{white-space:normal}
+ .eyebrow{font-size:12px}
+ .card{padding:16px;border-radius:18px}
+ h2{font-size:20px}
+ #detail,#summary{font-size:15px}
+ #figure{gap:12px}
+ .stats{gap:8px}
+ .stats b{font-size:21px}
+ .stroke{width:7%}
+ .stats small,.legend,#gridNote{font-size:13px}
+ #grid i{border-radius:2px}
+ .tabs button{font-size:13px;padding:7px 9px}
+ #question h2,#explore h2{font-size:22px}
+ th,td{padding:9px 3px;font-size:12px}
+ th:first-child,td:first-child{width:46%}
+ th:last-child,td:last-child{width:22%}
+ #pageControls button{font-size:13px;padding:6px 10px}
+ .slot{font-size:13px}
+}
+@media(max-width:360px){
+ .brand{font-size:16px}
+ .brand svg{width:25px}
+ nav a,nav button{font-size:12px}
+ #figure{padding:14px 10px}
+ #grid{gap:1px}
+}
+@media(forced-colors:active){
+ #grid i,.swatch{forced-color-adjust:none}
+ .tabs button[aria-pressed=true]{outline:2px solid}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+<a class="brand" id="home" href="index.html"><svg width="39" height="39" viewBox="0 0 44 44" aria-hidden="true"><ellipse cx="22" cy="22" rx="11" ry="21" transform="rotate(42 22 22)" fill="none" stroke="#4835cd" stroke-width="3.5"/><ellipse cx="22" cy="22" rx="11" ry="21" transform="rotate(-42 22 22)" fill="none" stroke="#4835cd" stroke-width="3.5"/><circle cx="22" cy="22" r="4" fill="#c14427"/></svg>Curious Loop</a>
+<nav><a href="https://github.com/263311487-ux/curious-loop">GitHub ↗</a><button id="language">中文</button></nav>
+</header>
+<noscript>Enable JavaScript to compare these runs locally. 请启用 JavaScript 在本机对比结果。</noscript>
+<section id="hero">
+<p class="eyebrow" id="case"></p>
+<h1 id="headline"><span></span> <em></em></h1>
+<div class="row"><p id="summary"></p><button class="primary" id="edit" aria-expanded="false" aria-controls="editor" data-zh="用自己的 CSV 试试 →">Try your own CSV →</button></div>
+</section>
+<section id="editor" class="card" hidden>
+<h2><label for="csv" data-zh="比较相同任务的两次结果">Compare two runs on the same tasks</label></h2>
+<p class="small" data-zh="粘贴配对好的 CSV 或直接打开本地文件，任务 ID 不能重复。1 表示解出，0 表示未解。最多 1 MiB，10,000 行数据，100 组。只在当前页面计算，不上传或保存。">Paste one row per unique task or open a local CSV. Use 1 for solved and 0 for unsolved. Up to 1 MiB, 10,000 tasks and 100 groups. Your input stays on this page without uploads or storage.</p>
+<textarea id="csv" spellcheck="false" autocorrect="off" autocomplete="off" placeholder="task,group,before,after&#10;issue-1,parser,1,0&#10;issue-2,parser,0,1"></textarea>
+<p id="error" role="alert" hidden></p>
+<div class="actions"><button id="compare" class="primary" data-zh="比较这份数据">Compare CSV</button><button id="choose" data-zh="打开本地 CSV">Open local CSV</button><input id="file" hidden type="file" accept=".csv,text/csv"><button id="example" data-zh="填入四行示例">Fill four example rows</button><button id="cancel" data-zh="收起">Close</button></div>
+</section>
+<div id="view">
+<section class="card" id="figure" aria-label="Outcomes">
+<div class="stats">
+<div class="score"><b id="before"></b><small id="labelA"></small></div>
+<span class="stroke"></span>
+<div class="score"><b id="after"></b><small id="labelB"></small></div>
+</div>
+<div id="grid" aria-hidden="true"></div>
+<div id="legend"></div>
+<p class="small" id="gridNote"></p>
+</section>
+<section class="card" id="question">
+<p class="eyebrow" data-zh="接着追问">The next question</p>
+<h2 id="lead"></h2>
+<p id="detail"></p>
+<div id="pair"></div>
+<div><button id="inspect"></button></div>
+<details id="promptBox">
+<summary data-zh="预览给 AI 的追问">Preview a question for your agent</summary>
+<p data-zh="内含统计和所选任务 ID。分享前请先检查。">Review the counts and selected IDs before sharing.</p>
+<textarea id="prompt" aria-label="Agent prompt" readonly spellcheck="false"></textarea>
+<div class="actions"><button id="copy" data-zh="复制追问">Copy question</button><span role="status" id="copied"></span></div>
+</details>
+</section>
+</div>
+<p class="small" id="limit"></p>
+<section id="explore" class="card" tabindex="-1">
+<div class="row"><h2 id="changesTitle" data-zh="逐题核对">Inspect the changes</h2><select id="group" aria-label="Group"></select></div>
+<p class="small" id="groupSummary" aria-live="polite"></p>
+<div class="row" id="filters"><div class="tabs"><button id="all"></button><button id="lost"></button><button id="gained"></button></div>
+<button id="reset" hidden data-zh="清除输入，恢复公开样例">Clear input and restore demo</button></div>
+<table aria-labelledby="changesTitle">
+<thead><tr><th data-zh="任务 ID">Task ID</th><th data-zh="分组">Group</th><th data-zh="变化">A → B</th></tr></thead>
+<tbody id="rows"></tbody>
+</table>
+<p id="empty" hidden></p>
+<div class="row" id="pageControls"><button id="prev" data-zh="上一页">Previous</button><span id="page" class="small" aria-live="polite"></span><button id="next" data-zh="下一页">Next</button></div>
+</section>
+<details id="sources"><summary data-zh="数据出处与计算方法">Sources and calculation</summary>
+<p class="small" data-zh="比较 2025 年 12 月 11 日的两份 GPT 5.2 记录。两份都使用 mini-SWE-agent 1.17.2，每题一次尝试。A 未标注推理强度，B 标注 high。按任务 ID 配对，按所属仓库分组。">Two GPT 5.2 entries dated December 11, 2025 used mini-SWE-agent 1.17.2 with one attempt per task. A has no effort label. B is labeled high. We paired by task ID and grouped by repository.</p>
+<div class="actions">
+<a href="https://github.com/SWE-bench/experiments/blob/40f164d5b8f1d249bf95a6df8b74b577fd8e519d/evaluation/verified/20251211_mini-v1.17.2_gpt-5.2-2025-12-11/per_instance_details.json" data-zh="记录 A ↗">Run A ↗</a>
+<a href="https://github.com/SWE-bench/experiments/blob/40f164d5b8f1d249bf95a6df8b74b577fd8e519d/evaluation/verified/20251211_mini-v1.17.2_gpt-5.2-2025-12-11-high/per_instance_details.json" data-zh="记录 B ↗">Run B ↗</a>
+<a href="https://github.com/263311487-ux/curious-loop/blob/main/curious/data/swebench.csv" data-zh="查看 500 行配对表 ↗">See all 500 pairs ↗</a>
+</div></details>
+<footer><a id="guide" href="https://github.com/263311487-ux/curious-loop/blob/main/docs/paired.md" data-zh="复算指南 ↗">Reproduce this comparison ↗</a>
+<a id="seek" href="seek.html" data-zh="让 AI 选择检查项 →">Let AI choose a check →</a></footer>
+<pre hidden id="sample">{{SAMPLE_CSV}}</pre>
+</main>
+<script src="paired-core.js"></script>
+<script src="paired.js"></script>
+</body>
+</html>

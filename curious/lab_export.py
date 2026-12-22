@@ -2,12 +2,14 @@
 
 from base64 import b64encode
 from hashlib import sha256
+from html import escape
 from importlib.resources import files
 from pathlib import Path
 import re
 
 
 _SCRIPTS = {"lab": ("lab-core.js", "lab-inquiry.js", "lab.js"),
+            "paired": ("paired-core.js", "paired.js"),
             "seek": ("../lab/lab-core.js", "seek-core.js", "seek.js"),
             "bridge": ("../lab/lab-core.js", "bridge-core.js", "bridge.js"),
             "connect": ("connect-core.js", "connect.js")}
@@ -20,6 +22,11 @@ def render(tool="lab") -> str:
         raise ValueError("Unknown tool")
     folder = files("curious").joinpath(tool)
     template = folder.joinpath(tool + ".html").read_text(encoding="utf-8-sig")
+    if tool == "paired":
+        sample = files("curious").joinpath("data").joinpath("swebench.csv").read_text(encoding="utf-8")
+        if template.count("{{SAMPLE_CSV}}") != 1:
+            raise ValueError("Expected one slot for the public comparison")
+        template = template.replace("{{SAMPLE_CSV}}", escape(sample))
     tags = [f'<script src="{name}"></script>' for name in _SCRIPTS[tool]]
     if (template.count(_POLICY) != 1 or template.count("\n".join(tags)) != 1
             or len(re.findall(r"<script\b", template, re.I)) != len(tags)):
