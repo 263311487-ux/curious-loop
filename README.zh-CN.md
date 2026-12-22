@@ -1,18 +1,18 @@
 # Curious Loop · 好奇心探索引擎
 
-**让 AI 主动追问一句。** 从一段笔记出发，让它提出预测、说清怎样推翻预测，再回来核对它引用的原文。
+**给 AI 一条线索，让它主动追问。** Curious Loop 帮它核对证据，指出还有什么没弄清楚。
 
-[检查我的 README](https://263311487-ux.github.io/curious-loop/scripts.html?lang=zh) · [试一段笔记](https://263311487-ux.github.io/curious-loop/?sample=reminders&lang=zh) · [在 Codex 中安装](#在-codex-中安装) · [给 AI 的探索指引](skills/curious-loop/SKILL.md) · [离线笔记](https://263311487-ux.github.io/curious-loop/downloads.html#note) · [English](README.md)
+[看一次真实追问](https://263311487-ux.github.io/curious-loop/scripts.html?lang=zh) · [粘贴我的 README](https://263311487-ux.github.io/curious-loop/scripts.html?mode=paste&lang=zh) · [试一段笔记](https://263311487-ux.github.io/curious-loop/?sample=reminders&lang=zh) · [在 Codex 中安装](#在-codex-中安装) · [English](README.md)
 
-[反馈问题](https://github.com/263311487-ux/curious-loop/issues/new?template=feedback-zh.yml) · 提交内容会公开，请只用虚构示例。
+### 同一份 README，同一个版本号，为什么一条命令突然找不到了？
 
-**同一份 README，同一个版本号，为什么一条命令突然找不到了？**
+clean-css 的指南写着 `npm run check`，清单却没有 `check`。我们请 Codex 从包和版本的角度追问。它问「这条命令针对哪个包、哪个版本？」我们回查了两个相邻提交，都写着 `5.2.4`，只有一个定义了 `check`。
 
-在 clean-css 的两个相邻提交中，README 第 942 行都写着 `npm run check`，清单的版本号都是 `5.2.4`。一次提交换了检查工具和脚本名，指南却没变。[切换「变更前」和「变更时」看差异](https://263311487-ux.github.io/curious-loop/scripts.html?lang=zh) · [追问经过与六份原始文件](docs/field-notes.md#中文复验)
+[![两个相邻提交的第 942 行和版本号均相同，check 消失，lint 出现。](docs/scripts.zh.png)](https://263311487-ux.github.io/curious-loop/scripts.html?mode=trace&lang=zh)
 
-[![后续提交的第 960 行依旧写着 npm run check，清单只有 browserify、bench、lint、test。](docs/scripts.zh.png)](https://263311487-ux.github.io/curious-loop/scripts.html?lang=zh)
+**亲手验证**　[打开前后对照](https://263311487-ux.github.io/curious-loop/scripts.html?mode=trace&lang=zh)，点「换成 lint 试试」。名称对上了。用 ESLint 检查 `./lib/`，能覆盖原来 JSHint 在 `.` 下检查的内容吗？[查看 AI 原问与六份来源](docs/field-notes.md#中文复验)
 
-点「用我的文件」选 README 和 package.json。浏览器只核对名称，不上传文件、不运行命令。发现差异后可预览给 AI 的问题。[下载单文件离线版](https://263311487-ux.github.io/curious-loop/downloads.html#scripts) · [支持的命令范围](docs/scripts.md#中文上手)
+**试试自己的项目**　[粘贴两段文本](https://263311487-ux.github.io/curious-loop/scripts.html?mode=paste&lang=zh)或[选择两个文件](https://263311487-ux.github.io/curious-loop/scripts.html?mode=files&lang=zh)。改一个脚本名，再次核对。页面不上传文件、不运行命令、不调用模型。[下载离线版](https://263311487-ux.github.io/curious-loop/downloads.html#scripts) · [支持的命令范围](docs/scripts.md#中文上手)
 
 **从哪次提交开始对不上？** 在 [Curious Loop 源码目录](#在本机复算)里用第一条命令离线回放。第二条命令查自己的 npm 仓库，请替换路径，需要 Git 2.45 或更高版本。
 
@@ -23,7 +23,9 @@ python -m curious trace ../my-project --depth 20
 
 工具沿着一个缺失的脚本名回查已提交的历史，找到最近一次变化或遇到证据缺口就停。这里 `check` 消失，`lint` 出现了。它们检查的是同一批文件吗？[查看追查依据与限制](docs/field-notes.md#追查本地仓库)
 
-[八个离线演示，随主分支更新](https://263311487-ux.github.io/curious-loop/downloads.html) · [下载固定版本 v0.15.0](https://github.com/263311487-ux/curious-loop/releases/tag/v0.15.0)
+[八个离线演示，随主分支更新](https://263311487-ux.github.io/curious-loop/downloads.html) · [下载固定版本 v0.16.0](https://github.com/263311487-ux/curious-loop/releases/tag/v0.16.0)
+
+[反馈问题](https://github.com/263311487-ux/curious-loop/issues/new?template=feedback-zh.yml) · 提交内容会公开，请只用虚构示例。
 
 | 手头有什么 | 从这里开始 |
 | --- | --- |

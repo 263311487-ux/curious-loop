@@ -1,5 +1,11 @@
 # Curious Loop releases
 
+## 0.16.0
+
+- [Follow a saved AI question](https://263311487-ux.github.io/curious-loop/scripts.html) about a missing npm script into two adjacent clean-css commits. Compare the old and new definitions, then change one name in a copy of the later guide. The fixed excerpts and comparison run offline.
+- [Paste Markdown and a package.json excerpt](https://263311487-ux.github.io/curious-loop/scripts.html?mode=paste) without preparing files. Edit either field to clear earlier results and the AI prompt. Pasted JSON must include `scripts` and line numbers refer to the excerpt.
+- Direct links open [the comparison](https://263311487-ux.github.io/curious-loop/scripts.html?mode=trace) or [the file picker](https://263311487-ux.github.io/curious-loop/scripts.html?mode=files). These links carry no personal input.
+
 ## 0.15.0
 
 - Run `curious-loop trace --demo` to replay a clean-css change offline. The guide stayed the same. Which check now covers the same files and rules?

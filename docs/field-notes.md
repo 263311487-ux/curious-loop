@@ -1,6 +1,6 @@
 # When did the guide and the package disagree?
 
-[Inspect the three revisions](https://263311487-ux.github.io/curious-loop/scripts.html) · [Check your own files](scripts.md) · [中文复验](#中文复验)
+[Compare the adjacent commits](https://263311487-ux.github.io/curious-loop/scripts.html?mode=trace) · [Check your own files](scripts.md) · [中文复验](#中文复验)
 
 In a [pinned clean-css guide at line 960](https://github.com/clean-css/clean-css/blob/1f0692ee48a68404e9c7f2764d95b863a891f17b/README.md#L940-L962), contributors are told to run `npm run check`. The [root package.json](https://github.com/clean-css/clean-css/blob/1f0692ee48a68404e9c7f2764d95b863a891f17b/package.json#L26-L31) declares `browserify`, `bench`, `lint` and `test`. What could explain the missing name?
 
@@ -23,6 +23,8 @@ The English reply asked **“Which package and version is the `npm run check` ex
 | Later | 5.3.3 | [Line 960](https://github.com/clean-css/clean-css/blob/1f0692ee48a68404e9c7f2764d95b863a891f17b/README.md#L958-L962) · `npm run check` | [`lint` remains and `check` is absent](https://github.com/clean-css/clean-css/blob/1f0692ee48a68404e9c7f2764d95b863a891f17b/package.json#L26-L31) |
 
 The first two READMEs are byte-for-byte identical. [The March 29, 2022 change](https://github.com/clean-css/clean-css/commit/a248a15c5e7e73713ebcc5858978d8ef7d1990d7) modified the available scripts without changing the manifest version. A version string alone cannot distinguish these two commits.
+
+In the adjacent pair, `check` ran `jshint .` and the new `lint` runs `eslint ./lib/ --ext .js`. The comparison shows these two definitions from the manifests. It omits other changes such as the removal of `prepublish`. The later 5.3.3 snapshot led us to this question and is separate from the adjacent pair.
 
 **Try a control.** In the later example, change only `check` to `lint`. The name mismatch disappears. The tools and target paths differ. Which files and rules should contributors check? Names alone cannot answer that. The comparison makes no claim about current upstream behavior, published npm packages or whether the scripts succeed.
 
@@ -77,6 +79,8 @@ python -m tools.verify_scripts
 For a local copy, place each original README.md and package.json in a subdirectory named by its full commit ID, retaining the original bytes. Use `python -m tools.verify_scripts --directory ROOT`. To check a single selected pair with the CLI, run `python -m curious run --notes README.md --manifest package.json` from a checkout with the appropriate paths.
 
 ## 中文复验
+
+[直接对照两个相邻提交](https://263311487-ux.github.io/curious-loop/scripts.html?mode=trace&lang=zh) · [粘贴自己的片段](https://263311487-ux.github.io/curious-loop/scripts.html?mode=paste&lang=zh)
 
 在[后续版本](https://263311487-ux.github.io/curious-loop/scripts.html?lang=zh)中，指南第 960 行要求执行 `npm run check`，清单里却没有 `check`。中文 AI 对话只拿到了上面四项信息和网页生成的指令，追问“指南第 960 行的 `npm run check` 针对哪个包、哪个版本？”，并建议核对执行目录和清单。
 

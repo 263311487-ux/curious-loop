@@ -1,18 +1,18 @@
 # Curious Loop
 
-**Give your AI one observation.** Let it ask what you might have missed, quote the source and predict what a follow-up would show.
+**Give your AI a loose end.** Curious Loop helps it ask a follow-up, check the evidence and tell you what remains uncertain.
 
-[Check my README](https://263311487-ux.github.io/curious-loop/scripts.html) · [Try a note](https://263311487-ux.github.io/curious-loop/?sample=support) · [Install for Codex](#install-for-codex) · [Read the skill](skills/curious-loop/SKILL.md) · [Offline notebook](https://263311487-ux.github.io/curious-loop/downloads.html#note) · [简体中文](README.zh-CN.md)
+[Follow a real question](https://263311487-ux.github.io/curious-loop/scripts.html) · [Paste my README](https://263311487-ux.github.io/curious-loop/scripts.html?mode=paste) · [Try a note](https://263311487-ux.github.io/curious-loop/?sample=support) · [Install for Codex](#install-for-codex) · [简体中文](README.zh-CN.md)
 
-[Give feedback](https://github.com/263311487-ux/curious-loop/issues/new?template=feedback.yml) · Issues are public. Use invented examples only.
+### Same README. Same version. Where did the script go?
 
-**Same README. Same version. Where did the script go?**
+A clean-css guide says `npm run check`. The package has no `check` script. Asked to question the target package or version, Codex asked which one the guide meant. We checked two adjacent commits. Both say `5.2.4`. Only one defines `check`.
 
-Two consecutive clean-css commits both say `5.2.4`. Both READMEs tell contributors to run `npm run check` on line 942. One commit changes the script name and the tool, leaving the guide untouched. [Compare Before and Change](https://263311487-ux.github.io/curious-loop/scripts.html) · [Follow the AI question to six source files](docs/field-notes.md)
+[![Two clean-css commits keep line 942 and version 5.2.4. The check definition disappears and lint appears.](docs/scripts.en.png)](https://263311487-ux.github.io/curious-loop/scripts.html?mode=trace)
 
-[![A later snapshot still calls npm run check at line 960. The four declared names are browserify, bench, lint and test.](docs/scripts.en.png)](https://263311487-ux.github.io/curious-loop/scripts.html)
+**Try the follow-up.** [Open the comparison](https://263311487-ux.github.io/curious-loop/scripts.html?mode=trace) and choose **Try lint instead**. The name now matches. Would ESLint on `./lib/` cover what JSHint checked on `.`? [See the saved question and six original files](docs/field-notes.md).
 
-Choose **Use my files** to check a README and package.json locally. The browser compares names, runs no commands and uploads no files. Preview a question for your AI if something is missing. [Download the offline checker](https://263311487-ux.github.io/curious-loop/downloads.html#scripts) · [Supported syntax](docs/scripts.md)
+**Try your project.** [Paste two excerpts](https://263311487-ux.github.io/curious-loop/scripts.html?mode=paste) or [choose files](https://263311487-ux.github.io/curious-loop/scripts.html?mode=files). Edit a script name and recheck. The browser runs no commands, uploads no files and makes no model calls. [Offline copy](https://263311487-ux.github.io/curious-loop/downloads.html#scripts) · [Supported syntax](docs/scripts.md)
 
 **Which commit introduced the mismatch?** From a [Curious Loop checkout](#run-in-a-terminal), replay the pinned pair offline or point the tool at a local npm repository with Git 2.45+.
 
@@ -23,7 +23,9 @@ python -m curious trace ../my-project --depth 20
 
 It follows one missing name through committed history and stops at the nearest change or a gap. Here, `check` disappeared and `lint` appeared. Do they check the same files? [See the evidence and limits](docs/field-notes.md#trace-a-local-repository)
 
-[Eight offline demos from main](https://263311487-ux.github.io/curious-loop/downloads.html) · [Fixed v0.15.0 downloads](https://github.com/263311487-ux/curious-loop/releases/tag/v0.15.0)
+[Eight offline demos from main](https://263311487-ux.github.io/curious-loop/downloads.html) · [Fixed v0.16.0 downloads](https://github.com/263311487-ux/curious-loop/releases/tag/v0.16.0)
+
+[Give feedback](https://github.com/263311487-ux/curious-loop/issues/new?template=feedback.yml) · Issues are public. Use invented examples only.
 
 | What you have | Where to start |
 | --- | --- |

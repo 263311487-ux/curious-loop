@@ -6,7 +6,7 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <title>Curious Loop · Check README scripts</title>
-<meta name="description" content="Check npm run examples in a README against package.json. Try a real snapshot or select your own files locally. No install, upload or model needed.">
+<meta name="description" content="Follow a saved AI question into two clean-css commits. Paste a README and package.json or choose files to compare npm script names locally.">
 <style>
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -40,21 +40,29 @@ html[lang=en] em{margin-left:.075em}
 #timeline button{padding:6px 13px;background:transparent;border-color:transparent;color:var(--muted)}
 #timeline button[aria-pressed=true]{background:white;color:var(--purple);box-shadow:0 1px 4px #26214f18}
 #timeline button:hover{color:var(--purple)}
+#timeline #pair{border-left-color:#cac9e4;border-radius:5px 20px 20px 5px}
+#timeline #pair[aria-pressed=true]{border-color:transparent;border-radius:22px}
 #trail{margin-top:17px;font-size:14px;color:var(--muted);text-wrap:pretty}
 #trail a{color:var(--purple)}
-#mode,.primary{background:var(--purple);border-color:transparent;color:white}
-#mode:hover,.primary:hover{background:#3b259f}
+.sources{display:flex;gap:8px;flex-wrap:wrap}
+#paste,.primary{background:var(--purple);border-color:transparent;color:white}
+#paste:hover,.primary:hover{background:#3b259f}
 #files{background:white;padding:18px 22px;margin-bottom:16px;border:1px solid var(--rule);border-radius:18px}
 .filegrid,.work{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
 .filegrid{gap:18px}
 label{font-weight:650;min-width:0}
 input[type=file]{display:block;width:100%;font-size:14px;font-weight:normal;margin-top:6px;background:#f6f6fc;padding:7px;border-radius:10px;cursor:pointer;border:1px dashed #a29ec9}
 ::file-selector-button{font:inherit;font-weight:600;color:var(--purple);background:white;border:1px solid var(--rule);border-radius:8px;padding:6px 10px;margin-right:12px;cursor:pointer}
-#files .actions{margin-top:14px;justify-content:space-between}
+#files .actions{margin-top:14px}
+#progress{flex:1 1 230px}
+#snippets textarea{margin:6px 0;min-height:120px;font-size:16px;font-weight:400}
+#snippets textarea::placeholder{color:#696585}
+#snippets .help{display:block;font-weight:400}
+#exampleText{padding:6px 0;border:0;border-radius:0;text-decoration:underline}
 #clear{padding:5px 12px}
 #error{color:#a33319;font-weight:600;margin-top:10px}
 .help{color:var(--muted);text-wrap:pretty}
-.work{border-radius:23px;overflow:hidden;box-shadow:0 10px 36px #2623580a}
+.work{border-radius:23px;overflow:hidden;box-shadow:0 10px 36px #2623580a;scroll-margin:16px}
 .sheet,.result{min-width:0;padding:27px 29px;overflow-wrap:anywhere}
 .sheet{background:white;border:1px solid var(--rule);border-right:none;border-radius:23px 0 0 23px}
 .filehead{flex-wrap:wrap;gap:6px 18px}
@@ -81,14 +89,30 @@ input[type=file]{display:block;width:100%;font-size:14px;font-weight:normal;marg
 #badge[data-state=match]{color:var(--mint)}
 .result h2{margin:11px 0 12px;font-size:clamp(24px,2.4vw,31px);line-height:1.23;letter-spacing:-.035em;text-wrap:balance}
 #why{color:#e0def7;text-wrap:pretty}
-#follow{border-top:1px solid #514c77;padding:15px 0 20px;margin-top:20px;width:100%;text-wrap:pretty}
-#follow strong{color:var(--mint)}
-#follow span{margin-left:6px}
+#follow,.follow{border-top:1px solid #514c77;padding:15px 0 20px;margin-top:20px;width:100%;text-wrap:pretty}
+#follow strong,.follow strong{color:var(--mint);margin-right:6px}
 .actions{flex-wrap:wrap;gap:9px 15px}
 .result .actions{margin-top:auto}
-#swap{border-color:transparent;background:var(--mint);color:var(--ink)}
-#swap:hover{background:#b2f8e7}
-#ask{padding:8px 0;background:none;color:white;text-decoration:underline;border:0}
+.result button.go{border-color:transparent;background:var(--mint);color:var(--ink)}
+.result button.go:hover{background:#b2f8e7}
+.result button.link{padding:8px 0;background:none;color:white;text-decoration:underline;border:0}
+#history .sheet h2{font:600 17px/1.4 Consolas,monospace}
+.commit{position:relative;margin-left:7px;padding:0 0 19px 21px;border-left:2px solid #b8b3db}
+.commit::before{content:"";position:absolute;left:-8px;top:5px;width:8px;height:8px;background:white;border:3px solid var(--purple);border-radius:50%}
+.commit:last-of-type{border-color:transparent;padding-bottom:0}
+.commit a{font:600 15px/1.5 Consolas,monospace;color:var(--purple)}
+.commit .filehead{margin-bottom:6px}
+.diff{padding:10px 13px;border-radius:8px;font:15px/1.5 Consolas,"Microsoft YaHei",monospace}
+.diff.old{background:#fff0e8;color:#8d3213}
+.diff.new{background:#def8ee;color:#125741}
+.diff code{display:inline-block;font-family:inherit}
+.shared{margin:12px 0 18px;padding:11px 14px;border-radius:8px;background:#f5f5fb;font:15px/1.5 Consolas,monospace}
+.shared strong{color:var(--purple)}
+.shared a{display:inline-block;color:var(--purple);font:600 13px/1.5 "Segoe UI","Microsoft YaHei",sans-serif;margin-left:9px}
+#history .badge{color:var(--peach);font:600 14px/1.5 Consolas,"Microsoft YaHei",monospace}
+#history .finding{color:#e0def7}
+#history .sheet>p.help{margin-top:18px}
+#history:focus,#work:focus{outline-offset:4px}
 .pager{gap:9px;margin-top:12px}
 .pager button{background:none;color:white;padding:2px;width:34px;height:34px;font-size:17px;border-color:#8f8bab}
 #position{font-size:14px}
@@ -112,6 +136,7 @@ footer a{color:var(--purple)}
  .bar{gap:9px}
  #timeline{order:3;width:100%}
  #timeline button{flex:1;padding:6px 4px;font-size:13px}
+ #timeline #pair{flex:1.2}
  .result h2{font-size:25px}
 }
 @media(max-width:520px){
@@ -127,7 +152,12 @@ footer a{color:var(--purple)}
  #intro{font-size:15px}
  .sheet,.result,#handoff,#files{padding:16px}
  #context,#context a{font-size:13px;margin-left:0}
- #mode{padding:7px 11px;font-size:13px}
+.sources button{padding:7px 11px;font-size:13px}
+.sources{gap:6px}
+.diff,.shared{font-size:13px;padding:9px 10px}
+.diff code{display:block;margin-top:3px}
+.shared a{display:block;margin:5px 0 0}
+.commit{padding-left:14px}
  .command{font-size:13px;gap:5px;padding:10px 6px}
  .line,.tag{font-size:12px}
  #keys{gap:5px}
@@ -155,7 +185,7 @@ footer a{color:var(--purple)}
 <nav><a href="https://github.com/263311487-ux/curious-loop">GitHub ↗</a><button id="language">中文</button></nav>
 </header>
 <h1><span data-zh="README 里的脚本，">Does your README </span><em data-zh="项目里有吗？">match your scripts?</em></h1>
-<p id="intro" data-zh="把 Markdown 里的 npm run 命令和 package.json 逐个对照。文件留在本机，页面不会执行命令。">Compare npm run examples with package.json in your browser. No files uploaded, no commands run.</p>
+<p id="intro" data-zh="核对 README 里的 npm run 命令和 package.json。内容留在浏览器里，不执行命令，不调用模型。">Compare npm run examples with package.json in your browser. No uploads, command execution or model calls.</p>
 <noscript>Enable JavaScript to check local files. 请启用 JavaScript 在本机核对文件。</noscript>
 <section id="check" aria-labelledby="context" hidden>
 <div class="bar">
@@ -164,18 +194,27 @@ footer a{color:var(--purple)}
 <button id="before" data-zh="变更前">Before</button>
 <button id="change" data-zh="变更时">Change</button>
 <button id="later" data-zh="后续版本">Later</button>
+<button id="pair" aria-controls="history" data-zh="前后对照">Compare</button>
 </div>
-<button id="mode" aria-controls="files"></button>
+<div class="sources"><button id="mode" aria-controls="files"></button><button id="paste" aria-controls="files"></button></div>
 </div>
 <div id="files" hidden>
-<div class="filegrid">
+<div class="filegrid" id="pickers">
 <label><span data-zh="说明文档（Markdown）">README (Markdown)</span><input type="file" id="notes" accept=".md,.markdown,.mdx,.txt,text/markdown,text/plain"></label>
 <label>package.json<input type="file" id="manifest" accept=".json,application/json"></label>
 </div>
-<div class="actions"><p class="help" id="progress" role="status"></p><button id="clear" data-zh="清空选择">Clear selection</button></div>
+<div class="filegrid" id="snippets" hidden>
+<label><span data-zh="README 片段">README excerpt</span>
+<textarea id="readmeText" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="`npm run check`"></textarea>
+<span class="help" data-zh="保留行内反引号或标明 sh 的代码块。行号从片段开头算起。">Keep the backticks or a labeled shell block. Lines start at 1 in this excerpt.</span></label>
+<label>package.json
+<textarea id="packageText" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder='{"scripts":{"lint":"eslint ."}}'></textarea>
+<span class="help" data-zh="请粘贴包含完整 scripts 字段的 JSON 对象，保留外层大括号。">Paste a JSON object with the full scripts field, including the outer braces.</span></label>
+</div>
+<div class="actions"><p class="help" id="progress" role="status"></p><button id="exampleText" data-zh="填入示例" hidden>Fill example</button><button id="clear"></button><button id="checkText" class="primary" data-zh="核对脚本名" hidden>Check names</button></div>
 <p id="error" role="alert" hidden></p>
 </div>
-<div class="work" id="work">
+<div class="work" id="work" tabindex="-1">
 <div class="sheet">
 <div class="filehead"><h2><a id="readmeLink" target="_blank" rel="noopener noreferrer"></a></h2><span id="sampleCount" class="help"></span></div>
 <ul id="commands"></ul>
@@ -188,16 +227,40 @@ footer a{color:var(--purple)}
 <p id="badge"></p>
 <h2 id="verdict"></h2>
 <p id="why"></p>
-<p id="follow"><strong data-zh="接着问">Ask next</strong><span id="question"></span></p>
+<p id="follow"><strong id="followLabel"></strong><span id="question"></span></p>
 </div>
 <div class="actions">
-<button id="swap"></button>
-<button id="ask" aria-expanded="false" aria-controls="handoff" data-zh="预览给 AI 的问题">Preview AI question</button>
+<button id="trace" class="go" aria-controls="history" data-zh="对照相邻提交 →">Compare two commits →</button>
+<button id="swap" class="link"></button>
+<button id="ask" class="link" aria-expanded="false" aria-controls="handoff" data-zh="预览给 AI 的问题">Preview AI question</button>
 </div>
 <div id="pager" class="pager" hidden><button id="prev">←</button><span id="position"></span><button id="next">→</button></div>
 </div>
 </div>
-<p id="trail"><a href="https://github.com/clean-css/clean-css/commit/a248a15c5e7e73713ebcc5858978d8ef7d1990d7" target="_blank" rel="noopener noreferrer" data-zh="查看 2022 年 3 月 29 日的提交 ↗">See the March 29, 2022 commit ↗</a> <span data-zh="对比「变更前」和「变更时」。README 完全相同，清单里的版本号也没变。">Compare Before and Change. The README is identical and both manifests say 5.2.4.</span></p>
+<section id="history" class="work" hidden tabindex="-1" aria-labelledby="historyTitle">
+<div class="sheet">
+<h2 data-zh="两份 README 完全相同">Identical READMEs</h2>
+<div class="shared">942 &nbsp; npm run <strong>check</strong><a id="diffLink" target="_blank" rel="noopener noreferrer" data-zh="查看提交 ↗">View commit ↗</a></div>
+<div class="commit">
+<div class="filehead"><a id="parentLink" target="_blank" rel="noopener noreferrer"></a><span class="help" id="parentVersion"></span></div>
+<div class="diff old"><span data-zh="变更前">Before</span> &nbsp; <strong>check</strong> &nbsp; <code>jshint .</code></div>
+</div>
+<div class="commit">
+<div class="filehead"><a id="childLink" target="_blank" rel="noopener noreferrer"></a><span class="help" id="childVersion"></span></div>
+<div class="diff new"><span data-zh="变更后">After</span> &nbsp; <strong>lint</strong> &nbsp; <code>eslint ./lib/ --ext .js</code></div>
+</div>
+<p class="help" data-zh="摘录自 clean-css 的两个相邻提交。后续版本 5.3.3 是发现线索的起点。">Selected definitions from two adjacent clean-css commits. The initial clue came from a later 5.3.3 snapshot.</p>
+</div>
+<div class="result">
+<p class="badge" data-zh="查证结果 · 2022 年 3 月 29 日">EVIDENCE · MARCH 29, 2022</p>
+<h2 id="historyTitle" data-zh="都是 5.2.4，为什么只有一个能对上？">Same version. Why does only one match?</h2>
+<p class="finding" id="finding"></p>
+<p class="follow"><strong data-zh="接着问">Ask next</strong><span data-zh="在后续版本的副本里，只把 check 换成 lint，能解决什么问题？">What does changing only check to lint fix in a copy of the later guide?</span></p>
+<div class="actions"><button class="go" id="tryControl" data-zh="换成 lint 试试 →">Try lint instead →</button>
+<button class="link" id="backToClue" data-zh="返回第 960 行">Back to line 960</button></div>
+</div>
+</section>
+<p id="trail"><a id="fieldNotes" target="_blank" rel="noopener noreferrer" data-zh="查看 AI 原问与六份来源 ↗">AI question and six sources ↗</a> <span data-zh="AI 按提示追问了包与版本，维护者查阅了历史。页面用固定摘录在本机复核名称。">We asked the AI about package and version, then reviewed the history. This page rechecks names from saved excerpts.</span></p>
 <div id="handoff" hidden>
 <label for="prompt" data-zh="复制前检查内容。脚本名也可能涉及隐私。">Review before sharing. Even a script name can be private.</label>
 <textarea id="prompt" readonly spellcheck="false"></textarea>
@@ -208,7 +271,7 @@ footer a{color:var(--purple)}
 <details>
 <summary data-zh="哪些命令会被核对？">Which commands count?</summary>
 <p data-zh="只检查行内代码和标明 Shell 类型的代码块中的 npm run 名称，区分大小写。重复示例只记第一行。跳过动态命令、指定工作区、可选执行，以及同一代码块里识别到切换目录之后的命令。每份文件限 1 MiB，UTF-8 编码。">Literal npm run names in inline code or labeled shell blocks count once, at the first line. Case matters. Dynamic commands, workspace selectors, optional runs and lines after a recognized directory change in a block are skipped. Each UTF-8 file can be up to 1 MiB.</p>
-<p data-zh="页面只核对所选的两份文件。名字吻合无法证明脚本有效。文件不会写入本地存储。">The check covers this pair only. A name match cannot tell you if a command works. The page does not save your files to browser storage.</p>
+<p data-zh="只核对提供的内容。名字吻合无法证明脚本有效。页面不将输入写入浏览器存储。切换输入方式会清空当前内容。">Only the supplied text is checked. A name match cannot tell you if a command works. The page does not save input to browser storage. Switching input modes clears both fields.</p>
 </details>
 <footer><a id="guide" data-zh="检查说明与离线版 ↗">Guide and offline copy ↗</a><span><a id="feedback" target="_blank" rel="noopener noreferrer" data-zh="反馈问题 ↗">Give feedback ↗</a> <span data-zh="提交内容会公开，请只用虚构示例。">Public on GitHub. Use invented examples only.</span></span></footer>
 </main>

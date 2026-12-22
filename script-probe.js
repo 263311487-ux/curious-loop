@@ -68,7 +68,7 @@ const ScriptProbe = (() => {
     return Array.from(found, ([name, line]) => ({name, line}))
   }
 
-  function scriptNames(json, t) {
+  function scriptNames(json, t, requireScripts) {
     let pkg
     try {
       pkg = JSON.parse(json)
@@ -77,6 +77,10 @@ const ScriptProbe = (() => {
     }
     const object = value => value !== null && typeof value === 'object' && !Array.isArray(value)
     if (!object(pkg)) throw new Error(t('Expected a package.json object.', 'package.json 顶层应为一个对象。'))
+    if (requireScripts && !Object.hasOwn(pkg, 'scripts')) {
+      throw new Error(t('Include the scripts field and outer braces, for example {"scripts":{"lint":"eslint ."}}.',
+        '请保留 scripts 字段和外层大括号，例如 {"scripts":{"lint":"eslint ."}}。'))
+    }
     if (Object.hasOwn(pkg, 'scripts') && (!object(pkg.scripts) ||
         Object.values(pkg.scripts).some(value => typeof value !== 'string'))) {
       throw new Error(t('Use an object with string values for scripts.', 'scripts 应为对象，每个脚本的值都应为字符串。'))
@@ -104,7 +108,7 @@ const ScriptProbe = (() => {
     return names
   }
 
-  function inspect(text, manifest, lang = 'en') {
+  function inspect(text, manifest, lang = 'en', {requireScripts = false} = {}) {
     const t = (en, zh) => lang === 'zh' ? zh : en
     for (const input of [text, manifest]) {
       if (typeof input !== 'string' || input.length > 1048576 || /[\uD800-\uDFFF]/u.test(input) ||
@@ -112,7 +116,7 @@ const ScriptProbe = (() => {
         throw new Error(t('Use UTF-8 text up to 1 MiB per file.', '请使用 UTF-8 文本，每个文件最多 1 MiB。'))
       }
     }
-    const scripts = scriptNames(manifest.replace(/^\uFEFF/, ''), t)
+    const scripts = scriptNames(manifest.replace(/^\uFEFF/, ''), t, requireScripts)
     const declared = new Set(scripts)
     const rows = examples(text.replace(/^\uFEFF/, ''))
     if (rows.filter(row => !declared.has(row.name)).length > 128) {

@@ -25,6 +25,22 @@ console.log(JSON.stringify(cases.map(args => {
 
 @unittest.skipUnless(shutil.which("node"), "Node is optional for browser checks")
 class ScriptProbeTests(unittest.TestCase):
+    def test_excerpt_needs_an_explicit_scripts_object(self):
+        text = "A guide\n`npm run lint`"
+        options = {"requireScripts": True}
+        results = inspect_in_node([
+            [text, '{"lint":"PRIVATE"}', language, options] for language in ("en", "zh")
+        ] + [
+            [text, '{}'],
+            [text, '{"scripts":{}}', 'en', options],
+            [text, '{"scripts":{"lint":"PRIVATE"}}', 'zh', options],
+        ])
+        for message in results[:2]:
+            self.assertIn("scripts", message["error"])
+        self.assertNotIn("PRIVATE", str(results))
+        self.assertEqual(results[2], results[3])
+        self.assertEqual(results[4], {"examples": [{"line": 2, "name": "lint"}], "scripts": ["lint"]})
+
     def compare(self, cases):
         results = inspect_in_node(cases)
         for (text, manifest), result in zip(cases, results, strict=True):

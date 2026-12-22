@@ -2,6 +2,7 @@
 
 from base64 import b64encode
 import hashlib
+from html.parser import HTMLParser
 import json
 from pathlib import Path
 import re
@@ -11,7 +12,47 @@ from curious.docs_probe import discover
 from tools import build_scripts
 
 
+class PageInputs(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.fields = {}
+        self.targets = []
+        self.ids = []
+
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        if "id" in attrs:
+            self.ids.append(attrs["id"])
+        if "aria-controls" in attrs:
+            self.targets.append(attrs["aria-controls"])
+        if tag == "textarea":
+            self.fields[attrs["id"]] = attrs
+
+
 class ScriptsPage(unittest.TestCase):
+    def test_pasted_example_is_editable_and_targets_exist(self):
+        form = PageInputs()
+        form.feed(build_scripts.build())
+        self.assertEqual(len(set(form.ids)), len(form.ids))
+        self.assertTrue(set(form.targets) <= set(form.ids))
+        for name in ("readmeText", "packageText"):
+            self.assertEqual(form.fields[name]["autocomplete"], "off")
+            self.assertEqual(form.fields[name]["spellcheck"], "false")
+        guide = form.fields["readmeText"]["placeholder"]
+        package = form.fields["packageText"]["placeholder"]
+        row, = discover(guide, "excerpt", package)
+        self.assertEqual(row["source"], "excerpt:1")
+        self.assertEqual(discover(guide.replace("check", "lint"), "excerpt", package), [])
+
+    def test_replay_preserves_the_saved_question_and_two_commands(self):
+        page = build_scripts.build()
+        notes = Path("docs/field-notes.md").read_text(encoding="utf8").replace("`", "")
+        for detail in ("Which package and version is the npm run check example on line 960 intended for?",
+                       "指南第 960 行的 npm run check 针对哪个包、哪个版本？",
+                       "jshint .", "eslint ./lib/ --ext .js"):
+            self.assertIn(detail, page)
+            self.assertIn(detail, notes)
+
     def test_inline_scripts_match_hashes_and_read_only_policy(self):
         html = build_scripts.build()
         self.assertNotIn("<script src=", html)
