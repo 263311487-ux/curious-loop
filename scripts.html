@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Curious Loop · Check README scripts</title>
+<meta name="description" content="Check npm run examples in a README against package.json. Try a real snapshot or select your own files locally. No install, upload or model needed.">
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+:root{--paper:#f1f2fb;--ink:#201d40;--navy:#26214f;--purple:#5038c8;--rule:#d5d7ea;--muted:#5c5979;--mint:#8debd3;--peach:#ffbb97}
+body{color:var(--ink);background:var(--paper);margin:0;font:16px/1.5 "Segoe UI","Microsoft YaHei",Arial,sans-serif}
+main{width:min(1110px,92%);margin:auto}
+a,button,input{font:inherit;color:inherit}
+a,button,summary{font-weight:600;cursor:pointer;text-underline-offset:4px}
+button{background:white;color:var(--purple);padding:9px 16px;border:1px solid var(--rule);border-radius:24px;font-size:14px;line-height:1.5}
+button:hover,button:focus-visible{border-color:currentColor}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid #b34423;outline-offset:3px}
+.top,nav,.brand,.bar,.actions,.filehead,.pager,footer{display:flex;align-items:center;gap:14px}
+.bar,.filehead,.top,footer{justify-content:space-between}
+.top{padding:23px 0 36px}
+.brand{gap:10px;font-size:22px;letter-spacing:-.8px;text-decoration:none;font-weight:720}
+.brand svg{width:38px}
+nav,footer,.help{font-size:14px}
+nav button{background:transparent;border-color:#c6c7dd;color:inherit;padding:6px 14px}
+p,h1,h2,h3{margin:0}
+h1{font:700 clamp(40px,4.8vw,60px)/1.11 "Trebuchet MS",Arial,sans-serif;letter-spacing:-.055em;text-wrap:balance}
+em{color:var(--purple);font-family:Georgia,serif}
+html[lang=zh] h1{line-height:1.25;letter-spacing:-.045em}
+html[lang=zh] em{font:inherit}
+html[lang=en] em{margin-left:.075em}
+#intro{color:var(--muted);font-size:18px;margin:12px 0 28px;text-wrap:pretty}
+.bar{flex-wrap:wrap;margin-bottom:15px}
+#context{font-size:16px;font-weight:650}
+#context a{font:600 14px Consolas,monospace;color:var(--purple);margin-left:6px}
+#timeline{display:flex;gap:2px;padding:3px;border-radius:22px;background:#e2e2f4}
+#timeline button{padding:6px 13px;background:transparent;border-color:transparent;color:var(--muted)}
+#timeline button[aria-pressed=true]{background:white;color:var(--purple);box-shadow:0 1px 4px #26214f18}
+#timeline button:hover{color:var(--purple)}
+#trail{margin-top:17px;font-size:14px;color:var(--muted);text-wrap:pretty}
+#trail a{color:var(--purple)}
+#mode,.primary{background:var(--purple);border-color:transparent;color:white}
+#mode:hover,.primary:hover{background:#3b259f}
+#files{background:white;padding:18px 22px;margin-bottom:16px;border:1px solid var(--rule);border-radius:18px}
+.filegrid,.work{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
+.filegrid{gap:18px}
+label{font-weight:650;min-width:0}
+input[type=file]{display:block;width:100%;font-size:14px;font-weight:normal;margin-top:6px;background:#f6f6fc;padding:7px;border-radius:10px;cursor:pointer;border:1px dashed #a29ec9}
+::file-selector-button{font:inherit;font-weight:600;color:var(--purple);background:white;border:1px solid var(--rule);border-radius:8px;padding:6px 10px;margin-right:12px;cursor:pointer}
+#files .actions{margin-top:14px;justify-content:space-between}
+#clear{padding:5px 12px}
+#error{color:#a33319;font-weight:600;margin-top:10px}
+.help{color:var(--muted);text-wrap:pretty}
+.work{border-radius:23px;overflow:hidden;box-shadow:0 10px 36px #2623580a}
+.sheet,.result{min-width:0;padding:27px 29px;overflow-wrap:anywhere}
+.sheet{background:white;border:1px solid var(--rule);border-right:none;border-radius:23px 0 0 23px}
+.filehead{flex-wrap:wrap;gap:6px 18px}
+.filehead h2{font:600 17px/1.4 Consolas,monospace}
+.filehead h2 a{text-decoration:none}
+.filehead a[href]:hover{text-decoration:underline}
+.filehead .help{font-size:13px}
+#commands{padding:0;margin:14px 0 22px;list-style:none}
+.command{display:grid;grid-template-columns:max-content minmax(0,1fr) auto;align-items:baseline;gap:10px;padding:11px 12px;font:16px/1.44 Consolas,monospace;background:#f5f5fb;margin:3px 0;border-radius:7px;overflow-wrap:anywhere}
+.line{color:#686583;font-size:14px;text-align:right;padding-right:4px;min-width:3.5ch;white-space:nowrap}
+.command strong{color:#3b2bb0}
+.tag{font:600 13px/1.4 "Segoe UI","Microsoft YaHei",sans-serif;color:#166346}
+.missing{background:#fff0e8}
+.missing strong,.missing .tag{color:#9e3713}
+.highlight{background:#def8ee}
+.highlight strong{color:#12654a}
+#keys{display:flex;gap:8px;flex-wrap:wrap;list-style:none;margin:13px 0 0;padding:0}
+#keys li{font:15px/1.4 Consolas,monospace;padding:5px 10px;border-radius:6px;background:#eeebff;color:#3b2bb0;max-width:100%;white-space:pre-wrap}
+#keys .highlight{background:#def8ee;color:#12654a}
+#evidenceNote{border-top:1px solid var(--rule);margin-top:23px;padding-top:13px;font-size:13px}
+.result{background:var(--navy);color:white;display:flex;flex-direction:column;align-items:flex-start}
+.result :focus-visible{outline-color:var(--peach)}
+#badge{color:var(--peach);font:600 14px/1.5 Consolas,"Microsoft YaHei",monospace;letter-spacing:.035em}
+#badge[data-state=match]{color:var(--mint)}
+.result h2{margin:11px 0 12px;font-size:clamp(24px,2.4vw,31px);line-height:1.23;letter-spacing:-.035em;text-wrap:balance}
+#why{color:#e0def7;text-wrap:pretty}
+#follow{border-top:1px solid #514c77;padding:15px 0 20px;margin-top:20px;width:100%;text-wrap:pretty}
+#follow strong{color:var(--mint)}
+#follow span{margin-left:6px}
+.actions{flex-wrap:wrap;gap:9px 15px}
+.result .actions{margin-top:auto}
+#swap{border-color:transparent;background:var(--mint);color:var(--ink)}
+#swap:hover{background:#b2f8e7}
+#ask{padding:8px 0;background:none;color:white;text-decoration:underline;border:0}
+.pager{gap:9px;margin-top:12px}
+.pager button{background:none;color:white;padding:2px;width:34px;height:34px;font-size:17px;border-color:#8f8bab}
+#position{font-size:14px}
+#handoff{padding:22px 26px;border:1px solid var(--rule);border-radius:18px;background:white;margin-top:15px;scroll-margin:12px}
+textarea{display:block;width:100%;min-height:135px;resize:vertical;background:#f5f5fb;border:1px solid var(--rule);border-radius:12px;padding:12px;font:15px/1.5 Consolas,"Microsoft YaHei",monospace;color:var(--ink);margin:10px 0 14px}
+details{margin:23px 0 22px;font-size:14px;color:var(--muted)}
+summary{color:var(--ink)}
+details p{margin-top:10px;max-width:90ch}
+footer{border-top:1px solid var(--rule);padding:20px 0 35px;color:var(--muted);flex-wrap:wrap;font-size:14px}
+footer a{color:var(--purple)}
+@media(max-width:940px){
+ .sheet,.result{padding:22px}
+ .command{font-size:14px;gap:6px;padding:10px 8px}
+}
+@media(max-width:780px){
+ main{max-width:620px}
+ .top{padding:20px 0 26px}
+ #intro{font-size:16px;margin:10px 0 22px}
+ .work,.filegrid{grid-template-columns:minmax(0,1fr)}
+ .sheet{border:1px solid var(--rule);border-bottom:0;border-radius:23px 23px 0 0}
+ .bar{gap:9px}
+ #timeline{order:3;width:100%}
+ #timeline button{flex:1;padding:6px 4px;font-size:13px}
+ .result h2{font-size:25px}
+}
+@media(max-width:520px){
+ .top,.brand,nav{gap:7px}
+ .top{padding:17px 0 23px}
+ .brand{font-size:18px}
+ .brand svg{width:29px}
+ nav,nav button{font-size:13px}
+ nav button{padding:6px 9px}
+ h1{font-size:clamp(34px,8.9vw,42px)}
+ html[lang=zh] h1{font-size:clamp(29px,8.5vw,42px)}
+ html[lang=zh] h1 span{display:block}
+ #intro{font-size:15px}
+ .sheet,.result,#handoff,#files{padding:16px}
+ #context,#context a{font-size:13px;margin-left:0}
+ #mode{padding:7px 11px;font-size:13px}
+ .command{font-size:13px;gap:5px;padding:10px 6px}
+ .line,.tag{font-size:12px}
+ #keys{gap:5px}
+ #keys li{font-size:13px;padding:5px 7px}
+ .filehead h2{font-size:15px}
+ #commands{margin:11px 0 15px}
+ #evidenceNote{margin-top:16px;font-size:12px}
+ #follow{margin-top:14px}
+ .result h2{font-size:23px}
+ .result p{font-size:15px}
+ .help,details,footer{font-size:13px}
+}
+@media(max-width:350px){
+ .brand{font-size:16px}
+ .brand svg{width:24px}
+ nav,nav button{font-size:12px}
+ .sheet,.result{padding:14px 11px}
+}
+</style>
+</head>
+<body>
+<main>
+<header class="top">
+<a id="home" class="brand" href="index.html"><svg viewBox="0 0 44 44" aria-hidden="true"><ellipse cx="22" cy="22" rx="11" ry="21" transform="rotate(42 22 22)" fill="none" stroke="#4835cd" stroke-width="3.5"/><ellipse cx="22" cy="22" rx="11" ry="21" transform="rotate(-42 22 22)" fill="none" stroke="#4835cd" stroke-width="3.5"/><circle cx="22" cy="22" r="4" fill="#c14427"/></svg>Curious Loop</a>
+<nav><a href="https://github.com/263311487-ux/curious-loop">GitHub ↗</a><button id="language">中文</button></nav>
+</header>
+<h1><span data-zh="README 里的脚本，">Does your README </span><em data-zh="项目里有吗？">match your scripts?</em></h1>
+<p id="intro" data-zh="把 Markdown 里的 npm run 命令和 package.json 逐个对照。文件留在本机，页面不会执行命令。">Compare npm run examples with package.json in your browser. No files uploaded, no commands run.</p>
+<noscript>Enable JavaScript to check local files. 请启用 JavaScript 在本机核对文件。</noscript>
+<section id="check" aria-labelledby="context" hidden>
+<div class="bar">
+<h2 id="context"><span id="contextName"></span> <a id="snapshot" href="https://github.com/clean-css/clean-css/tree/1f0692ee48a68404e9c7f2764d95b863a891f17b" target="_blank" rel="noopener noreferrer">1f0692e ↗</a></h2>
+<div id="timeline" role="group" aria-label="Compare three revisions">
+<button id="before" data-zh="变更前">Before</button>
+<button id="change" data-zh="变更时">Change</button>
+<button id="later" data-zh="后续版本">Later</button>
+</div>
+<button id="mode" aria-controls="files"></button>
+</div>
+<div id="files" hidden>
+<div class="filegrid">
+<label><span data-zh="说明文档（Markdown）">README (Markdown)</span><input type="file" id="notes" accept=".md,.markdown,.mdx,.txt,text/markdown,text/plain"></label>
+<label>package.json<input type="file" id="manifest" accept=".json,application/json"></label>
+</div>
+<div class="actions"><p class="help" id="progress" role="status"></p><button id="clear" data-zh="清空选择">Clear selection</button></div>
+<p id="error" role="alert" hidden></p>
+</div>
+<div class="work" id="work">
+<div class="sheet">
+<div class="filehead"><h2><a id="readmeLink" target="_blank" rel="noopener noreferrer"></a></h2><span id="sampleCount" class="help"></span></div>
+<ul id="commands"></ul>
+<div class="filehead"><h2><a id="packageLink" target="_blank" rel="noopener noreferrer"></a></h2><span id="keyCount" class="help"></span></div>
+<ul id="keys"></ul>
+<p class="help" id="evidenceNote"></p>
+</div>
+<div class="result">
+<div aria-live="polite" aria-atomic="true">
+<p id="badge"></p>
+<h2 id="verdict"></h2>
+<p id="why"></p>
+<p id="follow"><strong data-zh="接着问">Ask next</strong><span id="question"></span></p>
+</div>
+<div class="actions">
+<button id="swap"></button>
+<button id="ask" aria-expanded="false" aria-controls="handoff" data-zh="预览给 AI 的问题">Preview AI question</button>
+</div>
+<div id="pager" class="pager" hidden><button id="prev">←</button><span id="position"></span><button id="next">→</button></div>
+</div>
+</div>
+<p id="trail"><a href="https://github.com/clean-css/clean-css/commit/a248a15c5e7e73713ebcc5858978d8ef7d1990d7" target="_blank" rel="noopener noreferrer" data-zh="查看 2022 年 3 月 29 日的提交 ↗">See the March 29, 2022 commit ↗</a> <span data-zh="对比「变更前」和「变更时」。README 完全相同，清单里的版本号也没变。">Compare Before and Change. The README is identical and both manifests say 5.2.4.</span></p>
+<div id="handoff" hidden>
+<label for="prompt" data-zh="复制前检查内容。脚本名也可能涉及隐私。">Review before sharing. Even a script name can be private.</label>
+<textarea id="prompt" readonly spellcheck="false"></textarea>
+<div class="actions"><button id="copy" class="primary" data-zh="复制问题">Copy question</button><span id="copied" role="status"></span>
+<p class="help" data-zh="网页不会调用模型。只有你粘贴到外部 AI 的文字会交给该服务。">No model runs here. Your chat provider receives whatever you paste there.</p></div>
+</div>
+</section>
+<details>
+<summary data-zh="哪些命令会被核对？">Which commands count?</summary>
+<p data-zh="只检查行内代码和标明 Shell 类型的代码块中的 npm run 名称，区分大小写。重复示例只记第一行。跳过动态命令、指定工作区、可选执行，以及同一代码块里识别到切换目录之后的命令。每份文件限 1 MiB，UTF-8 编码。">Literal npm run names in inline code or labeled shell blocks count once, at the first line. Case matters. Dynamic commands, workspace selectors, optional runs and lines after a recognized directory change in a block are skipped. Each UTF-8 file can be up to 1 MiB.</p>
+<p data-zh="页面只核对所选的两份文件。名字吻合无法证明脚本有效。文件不会写入本地存储。">The check covers this pair only. A name match cannot tell you if a command works. The page does not save your files to browser storage.</p>
+</details>
+<footer><a id="guide" data-zh="检查说明与离线版 ↗">Guide and offline copy ↗</a><span><a id="feedback" target="_blank" rel="noopener noreferrer" data-zh="反馈问题 ↗">Give feedback ↗</a> <span data-zh="提交内容会公开，请只用虚构示例。">Public on GitHub. Use invented examples only.</span></span></footer>
+</main>
+<script src="script-probe.js"></script>
+<script src="scripts.js"></script>
+</body>
+</html>

@@ -14,6 +14,11 @@ _ROUTING = re.compile(
     r"^(?:-w.*|-g|--(?:if[-_]?present|ws|workspaces?|include-workspace-root|prefix|global|location)(?:=.*)?)$",
     re.I,
 )
+_CHANGE_DIR = re.compile(
+    r"(?:^|&&|\|\||;)[ \t]*(?:\$[ \t]+)?"
+    r"(?:cd|chdir|pushd|popd|set-location|push-location|pop-location|sl)(?=[ \t;|&]|$)",
+    re.I | re.ASCII,
+)
 
 
 def _literal(code: str) -> str | None:
@@ -23,10 +28,14 @@ def _literal(code: str) -> str | None:
     name, rest = match.groups()
     if rest and not rest[0].isspace():
         return None
+    forwarded = False
     for token in rest.split():
         if token.startswith("#"):
             break
-        if not _ARG.fullmatch(token) or _ROUTING.fullmatch(token):
+        # After --, flags belong to the script, not to npm.
+        if token == "--":
+            forwarded = True
+        elif not _ARG.fullmatch(token) or (not forwarded and _ROUTING.fullmatch(token)):
             return None
     return name
 
@@ -41,6 +50,11 @@ def _examples(text: str):
                 closing = None
                 continue
             if shell:
+                # The rest of this block may target a different package.
+                # Never follow paths from the guide to look for its manifest.
+                if _CHANGE_DIR.search(line):
+                    shell = False
+                    continue
                 name = _literal(line)
                 if name and not continuation:
                     yield name, line_no
@@ -77,10 +91,8 @@ def _unique_object(pairs: list[tuple]) -> dict:
     return data
 
 
-def discover(text: str, source: str, manifest: str) -> list[dict]:
-    """Report one discrepancy per script, citing its first documented example."""
-    if not isinstance(source, str) or not source.strip():
-        raise ValueError("Expected a Markdown source label.")
+def inspect_scripts(text: str, manifest: str) -> tuple[dict[str, int], list[str]]:
+    """Return each supported name's first line and declared names in source order."""
     for content in (text, manifest):
         if not isinstance(content, str) or len(content.encode("utf-8")) > 1_048_576:
             raise ValueError("Expected Markdown and package.json text up to 1 MiB each.")
@@ -95,16 +107,25 @@ def discover(text: str, source: str, manifest: str) -> list[dict]:
     if not isinstance(scripts, dict) or any(not isinstance(cmd, str) for cmd in scripts.values()):
         raise ValueError("Expected package.json scripts to map names to strings.")
 
-    missing = {}
+    examples = {}
     for name, line in _examples(text.removeprefix("\ufeff")):
-        if name not in scripts:
-            missing.setdefault(name, line)
-    if len(missing) > 128:
+        examples.setdefault(name, line)
+    if sum(name not in scripts for name in examples) > 128:
         raise ValueError("More than 128 missing scripts. Try a smaller Markdown excerpt.")
+    return examples, list(scripts)
 
+
+def discover(text: str, source: str, manifest: str) -> list[dict]:
+    """Report one discrepancy per script, citing its first documented example."""
+    if not isinstance(source, str) or not source.strip():
+        raise ValueError("Expected a Markdown source label.")
+    examples, scripts = inspect_scripts(text, manifest)
+    declared = set(scripts)
     candidates = [key for key in scripts if re.fullmatch(_NAME, key)]
     findings = []
-    for name, line in missing.items():
+    for name, line in examples.items():
+        if name in declared:
+            continue
         location = f"{source}:{line}"
         close = get_close_matches(name, candidates, n=1, cutoff=0.66) if len(candidates) <= 256 else []
         lead = (f"Similar name: npm run {close[0]}. Check whether it serves the same purpose."

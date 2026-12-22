@@ -1,6 +1,6 @@
 import unittest
 
-from curious.docs_probe import discover
+from curious.docs_probe import discover, inspect_scripts
 
 
 MANIFEST = '{"scripts":{"build":"tsc","test":"echo hello","dev:ui":"vite"}}'
@@ -85,6 +85,39 @@ npm run missing
 ~~~
 """
         self.assertEqual(run(commands), [])
+
+    def test_inspection_keeps_first_line_and_only_returns_script_names(self):
+        text = "\ufeff\x60npm run test\x60 then \x60npm run docs\x60\n\x60npm run test\x60\n\x60npm run build\x60"
+        examples, names = inspect_scripts(text, MANIFEST)
+        self.assertEqual(list(examples.items()), [("test", 1), ("docs", 1), ("build", 3)])
+        self.assertEqual(names, ["build", "test", "dev:ui"])
+        self.assertEqual(inspect_scripts("No examples", MANIFEST), ({}, names))
+        finding, = run(text)
+        self.assertIn("docs", finding["question"])
+
+    def test_directory_switch_skips_only_the_rest_of_this_block(self):
+        for switch in ["cd web", "$ cd packages/web", "chdir ..", "pushd app", "popd",
+                       "Set-Location web", "Push-Location web", "Pop-Location", "sl app",
+                       "prepare && cd web", "prepare || cd web", "prepare; cd web"]:
+            with self.subTest(switch=switch):
+                text = (f"~~~console\nnpm run root\n{switch}\n$ npm run dev\nnpm run docs\n~~~\n"
+                        "~~~sh\nnpm run dev\n~~~")
+                self.assertEqual(inspect_scripts(text, MANIFEST)[0], {"root": 2, "dev": 8})
+                self.assertEqual([r["source"] for r in run(text)], ["README.md:2", "README.md:8"])
+
+    def test_plain_words_and_continuations_do_not_change_package(self):
+        text = "~~~sh\ncdrom\n# cd somewhere\nnpm run test \\\nnpm run ignored\nnpm run docs\n~~~"
+        self.assertEqual(inspect_scripts(text, MANIFEST)[0], {"docs": 6})
+
+    def test_forwarded_arguments_do_not_route_npm(self):
+        for flags in ["--prefix /api", "-w", "--workspace web", "--if-present", "--global"]:
+            with self.subTest(flags=flags):
+                self.assertEqual(run(f"\x60npm run docs {flags} -- --silent\x60"), [])
+                finding, = run(f"\x60npm run docs --silent -- {flags}\x60")
+                self.assertIn("docs", finding["question"])
+        for rest in ["--prefix $DIR", "-w && echo hi", "--workspace lib | cat", "--global; echo"]:
+            with self.subTest(rest=rest):
+                self.assertEqual(run(f"\x60npm run docs -- {rest}\x60"), [])
 
     def test_double_backticks_and_case_sensitive(self):
         finding, = run("\x60\x60 npm run Test \x60\x60")

@@ -6,6 +6,10 @@ on:
       - index.html
       - home.js
       - sample-checks.js
+      - scripts.html
+      - script-probe.js
+      - scripts.js
+      - tools/build_scripts.py
       - topics.html
       - tools/build_home.py
       - benchmark.html
@@ -48,6 +52,7 @@ jobs:
           mkdir _public
           cp topics.html benchmark.html journal.html pilot.html stones.html pulse.html _public/
           python -m tools.build_home _public/index.html
+          python -m tools.build_scripts _public/scripts.html
           python -m curious paired --html _public/paired.html
           python -m curious seek --html _public/seek.html
           python -m curious bridge --html _public/bridge.html

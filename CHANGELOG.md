@@ -1,5 +1,12 @@
 # Curious Loop releases
 
+## 0.14.0
+
+- [Check a README against package.json](https://263311487-ux.github.io/curious-loop/scripts.html) in the browser. Trace a missing name across three clean-css commits, then check two local files and preview one question for your AI. No command execution, uploads or model calls.
+- [Reproduce the history](docs/field-notes.md) with `python -m tools.verify_scripts`. Two identical READMEs and the same package version give different answers because the declared scripts changed.
+- The CLI and browser skip the remainder of a shell block after a recognized directory change. Flags after `--` are treated as arguments to the script. [Supported examples and limits](docs/scripts.md)
+- Create a standalone HTML page with `python -m tools.build_scripts comparison.html` in a checkout.
+
 ## 0.13.0
 
 - [Compare two outcomes for one prediction](https://263311487-ux.github.io/curious-loop/?sample=support). Tickets drop by 30% in both. What happens to unresolved problems? All six saved replies now include two simulated scenarios, a calculated difference and a follow-up question. [Assumptions and arithmetic](docs/inquiry.md#one-note)
