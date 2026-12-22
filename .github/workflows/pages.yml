@@ -5,6 +5,10 @@ on:
     paths:
       - index.html
       - downloads.html
+      - wonder.html
+      - wonder.js
+      - curious/data/wonder.md
+      - tools/build_wonder.py
       - explore.html
       - explore.js
       - tools/build_explore.py
@@ -55,6 +59,7 @@ jobs:
           mkdir _public
           cp downloads.html topics.html benchmark.html journal.html pilot.html stones.html pulse.html _public/
           python -m tools.build_home _public/index.html
+          python -m tools.build_wonder _public/wonder.html
           python -m tools.build_explore _public/explore.html
           python -m tools.build_scripts _public/scripts.html
           python -m curious paired --html _public/paired.html

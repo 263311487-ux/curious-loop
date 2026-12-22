@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Curious Loop · Give your AI a mind that wonders.</title>
+<meta name="description" content="Give your AI a mind that wonders. See an agent check an assumption in an ordinary writing task and change its answer when new evidence arrives.">
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+:root{--ink:#211d41;--accent:#5038c8;--paper:#f2f3fc;--mint:#8debd3;--night:#26214f;--muted:#57546e;--line:#d6d6ed}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 "Segoe UI","Microsoft YaHei",Arial,sans-serif}
+main{width:min(1100px,92%);margin:auto}
+header,nav,footer,.pair,.brand,.actions,.row{display:flex;align-items:center;gap:12px 20px;flex-wrap:wrap}
+header,footer,.row{justify-content:space-between}
+header{padding:22px 0 38px}
+a,button,summary{font:inherit;cursor:pointer;color:var(--accent);text-underline-offset:4px;font-weight:600}
+.brand{gap:10px;color:var(--ink);font-size:22px;text-decoration:none;letter-spacing:-.7px;font-weight:720}
+.brand svg{width:38px}
+nav,footer,button,small{font-size:14px}
+button{border:1px solid #babedc;background:transparent;padding:8px 16px;border-radius:25px}
+button:hover{border-color:currentColor}
+:focus-visible{outline:3px solid #d65020;outline-offset:3px}
+p,h1,h2,h3,figure,blockquote,pre{margin:0}
+h1{font:700 clamp(36px,5.4vw,72px)/1.14 "Trebuchet MS",Arial,sans-serif;letter-spacing:-.058em;text-wrap:balance}
+h1 em{color:var(--accent);font-family:Georgia,serif}
+html[lang=zh] h1{letter-spacing:-.045em;line-height:1.24}
+html[lang=zh] h1 em{font:inherit;white-space:nowrap}
+#sub{margin:12px 0 26px;font-size:19px;color:var(--muted);text-wrap:pretty}
+#desk{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.13fr);border-radius:24px;overflow:hidden;border:1px solid var(--line);background:white;box-shadow:0 16px 48px #3023670b}
+section,aside{display:flex;flex-direction:column;padding:30px 32px;gap:18px;min-width:0}
+aside{background:var(--night);color:white;position:relative;isolation:isolate}
+.tag,.stage{font:600 14px/1.45 Consolas,"Microsoft YaHei",monospace;letter-spacing:.04em}
+.tag{color:#5841bd}
+.stage{color:var(--mint)}
+section h2{font-size:clamp(23px,2.25vw,30px);line-height:1.25;letter-spacing:-.04em;text-wrap:pretty}
+section p{color:var(--muted)}
+table{border-collapse:collapse;width:100%;font-size:16px;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:11px 4px;border-bottom:1px solid var(--line);vertical-align:bottom}
+thead th{font-size:14px;color:var(--muted);font-weight:500}
+th:first-child{text-align:left;padding-left:0}
+td{font-size:19px;font-weight:600}
+section small{color:var(--muted);margin-top:auto}
+aside h2{font-size:clamp(26px,2.6vw,36px);line-height:1.23;letter-spacing:-.036em;max-width:90%;text-wrap:balance}
+#orbit{position:absolute;right:4px;top:0;width:116px;z-index:-1;opacity:.32}
+#rates{display:grid;gap:9px}
+.rate{display:grid;grid-template-columns:110px 1fr 68px;align-items:center;gap:14px}
+.rate span{font-size:15px;color:#dfdcff}
+.rate strong{font:bold 27px/1.35 Consolas,monospace;text-align:right}
+.rail{display:block;background:#4a4475;border-radius:15px;height:13px;overflow:hidden}
+.rail i{display:block;background:#b2a5ff;height:100%;border-radius:inherit;transition:width .35s ease}
+#after{background:var(--mint)}
+#actual{color:var(--mint)}
+#explain{color:#eeecff;text-wrap:pretty;min-height:52px}
+.actions{margin-top:auto;gap:12px 18px}
+.actions button{padding:10px 17px}
+.primary{background:var(--mint);color:#172e35;border:0}
+.primary:hover{background:#b7f9e5}
+.actions .flat{border:0;padding:8px 0;text-decoration:underline;color:white}
+#tools{border-top:1px solid #514c77;padding-top:14px}
+#tools label{display:flex;justify-content:space-between;gap:12px}
+input[type=range]{width:100%;margin:8px 0 0;accent-color:var(--mint)}
+#tools small{color:#dedbfc}
+select{font:inherit;border:1px solid #babedc;background:white;border-radius:8px;padding:6px 11px;color:var(--ink)}
+#history{padding:27px 0 20px;gap:10px 18px}
+#history p{max-width:74ch}
+small,#history,footer,.hint{color:var(--muted);font-size:14px}
+#history a{white-space:nowrap}
+details{margin:10px 0;border:1px solid var(--line);border-radius:16px;background:white;padding:17px 24px;overflow-wrap:anywhere}
+details p,details h3,details blockquote,details pre{margin-top:12px}
+summary{color:var(--ink)}
+blockquote{border-left:3px solid #8673d9;padding:5px 18px;max-width:92ch}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--paper);font:15px/1.6 Consolas,"Microsoft YaHei",monospace;padding:16px;border-radius:9px}
+#setup .pair{margin-top:18px}
+footer{border-top:1px solid var(--line);margin-top:26px;padding:18px 0 36px}
+@media(max-width:990px){section,aside{padding:23px;gap:14px}.rate{grid-template-columns:94px 1fr 56px;gap:10px}#sub{font-size:17px}}
+@media(max-width:800px){main{max-width:650px}#desk{grid-template-columns:minmax(0,1fr)}header{padding:18px 0 28px}section,aside{gap:14px}#sub{font-size:16px;margin-bottom:19px}#explain{min-height:0}.rate{grid-template-columns:102px 1fr 58px}}
+@media(max-width:540px){
+ header,nav,.brand{gap:8px}.brand{font-size:18px}.brand svg{width:29px}nav,nav button{font-size:13px}nav button{padding:6px 9px}nav a:first-child{display:none}
+ h1{font-size:clamp(32px,9.5vw,48px)}h1 em{display:block}
+ #sub{font-size:15px}section,aside,details{padding:17px}section,aside{gap:12px}
+ #desk{border-radius:18px}th,td{padding:6px 4px}td{font-size:17px}
+ .rate span,small,thead th,#history,.stage,.tag{font-size:13px}
+ .rate{grid-template-columns:82px 1fr 50px;gap:6px}.rate strong{font-size:23px}
+ aside h2{font-size:24px;max-width:100%}.actions{gap:7px 13px}
+ .actions button{font-size:13px;padding:10px 12px}
+ .actions .flat{padding:8px 0}
+}
+@media(prefers-reduced-motion:reduce){.rail i{transition:none}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<a class="brand" href="https://github.com/263311487-ux/curious-loop"><svg viewBox="0 0 44 44" aria-hidden="true"><ellipse cx="22" cy="22" rx="11" ry="21" transform="rotate(42 22 22)" fill="none" stroke="#4835cd" stroke-width="3.5"/><ellipse cx="22" cy="22" rx="11" ry="21" transform="rotate(-42 22 22)" fill="none" stroke="#4835cd" stroke-width="3.5"/><circle cx="22" cy="22" r="4" fill="#c14427"/></svg>Curious Loop</a>
+<nav><a href="#setup" class="install" data-zh="在项目中启用">Enable in a project</a><a href="https://github.com/263311487-ux/curious-loop">GitHub ↗</a><button id="language">中文</button></nav>
+</header>
+<h1><span data-zh="让你的 AI 拥有">Give your AI a </span><em data-zh="自己的好奇心。">mind that wonders.</em></h1>
+<p id="sub" data-zh="你只让它写两句周报，它自己发现了一个值得核对的问题。">You asked for a two-sentence update. Your AI checked something you never asked about.</p>
+<noscript>Enable JavaScript for the replay. 请启用 JavaScript 查看回放。</noscript>
+<div id="desk" hidden>
+<section>
+<div class="tag" id="case"></div>
+<h2 id="task"></h2>
+<p id="input"></p>
+<table>
+<thead><tr><th data-zh="结账流程">Checkout</th><th data-zh="进入结账">Started</th><th data-zh="已付款">Paid</th></tr></thead>
+<tbody>
+<tr><th data-zh="上周">Last week</th><td>800</td><td>640</td></tr>
+<tr><th data-zh="本周">This week</th><td id="starts"></td><td>840</td></tr>
+</tbody>
+</table>
+<small id="context"></small>
+</section>
+<aside>
+<svg id="orbit" viewBox="0 0 160 160" fill="none" stroke="#ae9dff" stroke-width="1.5" aria-hidden="true"><ellipse cx="80" cy="80" rx="32" ry="76" transform="rotate(49 80 80)"/><ellipse cx="80" cy="80" rx="32" ry="76" transform="rotate(-49 80 80)"/><circle cx="80" cy="80" r="7" fill="#8debd3" stroke="none"/></svg>
+<div id="step" class="stage"></div>
+<h2 id="title" aria-live="polite" tabindex="-1"></h2>
+<figure id="rates">
+<div class="rate"><span data-zh="上周">Last week</span><div class="rail"><i style="width:80%"></i></div><strong>80%</strong></div>
+<div class="rate"><span data-zh="本周">This week</span><div class="rail"><i id="after"></i></div><strong id="actual"></strong></div>
+</figure>
+<p id="explain"></p>
+<div id="tools" hidden>
+<label for="adjust"><span data-zh="误计人数">Mistaken starts</span><output id="n" for="adjust"></output></label>
+<input type="range" id="adjust" min="0" max="360" value="200" step="10">
+<small data-zh="模拟计算，保持付款人数不变。">Simulation with payments held fixed.</small>
+</div>
+<div class="actions"><button class="primary" id="advance"></button><button class="flat" id="edit"></button></div>
+</aside>
+</div>
+<div class="row" id="history">
+<p data-zh="根据两轮真实 AI 回复整理。数字为模拟，浏览器只做本地计算。未加指令的中文对照组也发现了这处变化。">Based on saved AI replies with invented data. The browser calculates locally. A Chinese comparison chat without the routine also caught the change.</p>
+<a class="install" href="#setup" data-zh="让我的 AI 试试 →">Try with my AI →</a>
+</div>
+<details id="transcript">
+<summary data-zh="看两轮对话原文和对照结果">Read the two exchanges and comparison results</summary>
+<p class="hint" data-zh="在独立的中英文 Codex 对话中，把下面的启动说明作为项目背景，再给出任务。页面的问题是对核对动作的概括。以下为保存的任务和回答。">Separate English and Chinese Codex chats received the startup text as project context, then the tasks below. The headings above summarize the checks. Here are the saved tasks and replies.</p>
+<h3 data-zh="第一轮">First exchange</h3><p id="prompt1"></p><blockquote id="reply1"></blockquote>
+<h3 data-zh="补充数据后">After the correction</h3><p id="prompt2"></p><blockquote id="reply2"></blockquote>
+<p data-zh="另一个中文对话没有加载这段说明，也算出了 80%、70% 和 84%。这些个例无法证明启用后更强。独立的格式转换测试只输出了要求的 JSON。">A separate Chinese chat without these instructions also found 80%, 70% and 84%. These examples cannot establish a performance gain. A separate formatting task returned only the requested JSON.</p>
+<p><a id="method" data-zh="测试方法与限制 ↗">Test details and limits ↗</a></p>
+</details>
+<details id="setup"><summary data-zh="在 Codex 或 Claude Code 中启用">Enable in Codex or Claude Code</summary>
+<p data-zh="在一个项目里启用一次。以后新开对话时，宿主会按自己的规则加载说明，你可以照常布置任务。它是否追问取决于模型和上下文。">Enable it once in a project. Start a fresh chat and work as usual. Your host decides which instructions to load. Results depend on the model and context.</p>
+<div class="pair"><label for="host" data-zh="选择宿主">Choose your host</label><select id="host"><option value="codex">Codex</option><option value="claude">Claude Code</option></select></div>
+<p class="hint" data-zh="在虚拟环境中使用 Python 3.10 或更新版本。把 ../my-project 换成自己的目录。先预览，再决定是否写入。">Use Python 3.10+ in a virtual environment. Replace ../my-project with your directory. Review the preview before enabling.</p>
+<pre id="commands"></pre>
+<p id="backup"></p>
+<p><a id="guide" data-zh="备份、启用与移除说明 ↗">Backups, setup and removal ↗</a></p>
+<details><summary data-zh="查看完整启动说明">Inspect the exact project instructions</summary><pre id="routine">{{ROUTINE}}</pre></details>
+<p class="hint" data-zh="不会修改模型权重、自动创建跨会话记忆或启动后台任务。模型使用仍遵循宿主的权限、隐私和计费设置。">No model weights change. No background jobs or cross-session memory are added. Your host's permissions, privacy and billing settings still apply.</p>
+</details>
+<footer><a id="folder" data-zh="探索一个目录">Explore a folder</a><a id="note" data-zh="试自己的笔记">Try a note</a><a id="download" data-zh="离线版">Offline download</a><a id="feedback" data-zh="公开反馈（请只用虚构示例）↗">Public feedback with invented examples only ↗</a></footer>
+</main>
+<script src="wonder.js"></script>
+</body>
+</html>

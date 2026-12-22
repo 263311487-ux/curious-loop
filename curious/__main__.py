@@ -10,9 +10,17 @@ from . import __version__, engine, interests, planner
 
 
 def parser():
-    cli = argparse.ArgumentParser(prog="curious-loop", description="Find one question worth testing.")
+    cli = argparse.ArgumentParser(prog="curious-loop", description="Give your AI a mind that wonders.")
     cli.add_argument("--version", action="version", version=__version__)
     sub = cli.add_subparsers(required=True, dest="command")
+    enable = sub.add_parser("enable", help="Add curiosity to a project's normal AI conversations",
+                            description="Create project instructions or append a reviewed block with a backup.")
+    enable.add_argument("project", type=Path, help="Existing project directory")
+    enable.add_argument("--host", choices=("codex", "claude"), default="codex",
+                        help="Codex uses AGENTS.md (default). Claude Code uses CLAUDE.md.")
+    enable.add_argument("--preview", action="store_true", help="Show what would be added without writing")
+    enable.add_argument("--backup-dir", type=Path,
+                        help="Existing private directory outside the project, required to append")
     explore = sub.add_parser("explore", help="Pick and check one lead in a local folder",
                              description="Check visible top-level Markdown, CSV and package.json files. "
                                          "No model or project commands. Only --trace uses Git.")
@@ -245,6 +253,10 @@ def main():
             stream.reconfigure(errors="backslashreplace")
     args = parser().parse_args()
     try:
+        if args.command == "enable":
+            from .enable import enable
+            print(enable(args.project, args.host, preview=args.preview, backup_dir=args.backup_dir))
+            return 0
         if args.command == "explore":
             from . import explore
             for event in explore.run(args):

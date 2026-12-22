@@ -1,11 +1,19 @@
 ---
 name: curious-loop
-description: Investigate one overlooked question in selected notes, project docs or evaluation data. Use for curiosity, proactive discovery, finding a surprise or revisiting a loose end, including 主动探索、好奇心 and 追查未验证的判断. Activate only in a requested exploration or an explicitly configured check.
+description: Notice an overlooked assumption or surprising result while summarizing evidence, comparing outcomes or advising on a decision. Proactively check one consequential question with the supplied evidence and revisit it when facts change. Also use for explicit exploration, 主动探索、好奇心、复查. Skip unrelated tasks and simple transformations.
 ---
 
 # Curious Loop
 
-Return a discovery that could change the user's next decision. Silence is a valid outcome for a scheduled check.
+**Give your AI a mind that wonders.** 让你的 AI 拥有自己的好奇心。
+
+## During ordinary work
+
+Do the requested work. When a surprising observation, an untested assumption or a connection across facts could change the answer, choose the most consequential question yourself. Favor a new question you can answer over a familiar one. Predict what should be true, then try to disprove it with one small check on evidence already in scope. Follow one more clue only when the evidence is already at hand. Revise the deliverable if the check changes it.
+
+Keep the question, prediction and deciding observation in this conversation. Revisit them without another invitation when new evidence arrives. Correct a prior conclusion explicitly if needed. Fold decisive evidence into the requested format. Skip routine questions and side reports, especially for transformations and exact-output tasks. With no useful gap, simply finish the task. Silence is appropriate for unchanged scheduled checks.
+
+This routine grants no extra permissions. Never expand the search, execute project code, write a notebook, contact a service or schedule work on the strength of curiosity alone. The modes below apply only when the task includes those inputs and actions. For hosts with project instructions, `curious-loop enable PROJECT` makes the short routine available on startup when the user chooses to install it. Never install it implicitly.
 
 ## Explore one chosen folder
 

@@ -1,10 +1,33 @@
 # Curious Loop · 好奇心探索引擎
 
-**让 AI 主动发现你没想到要问的问题。** 给它一个文件夹，每轮最多带回一条有证据的发现。开启私有记忆后，证据变了就回头复查，没有新发现就保持安静。
+**让你的 AI 拥有自己的好奇心。**
 
-[**免安装体验 →**](https://263311487-ux.github.io/curious-loop/explore.html?lang=zh) · [在 Codex 中安装](#在-codex-中安装) · [试试自己的目录](docs/explore.md#检查自己的目录) · [English](README.md)
+在项目里启用一次，之后照常交代工作。AI 会尝试从手头的资料里发现疑点，自己选一个值得追问的问题，找证据检验猜想。新证据出现时，它可以主动回头修正判断。
 
-[![给它一个文件夹，它先核对 README 第 960 行和四个脚本名，追问 lint 能否覆盖原先的检查范围。](docs/explore.zh.png)](https://263311487-ux.github.io/curious-loop/explore.html?lang=zh)
+[**免安装体验 →**](https://263311487-ux.github.io/curious-loop/wonder.html?lang=zh) · [在 Codex 或 Claude Code 中启用](#在-codex-中安装) · [查看启动说明](curious/data/wonder.md) · [English](README.md)
+
+[![只让 AI 写两句周报，它主动核对了付款人数增加后，转化率为何从 80% 降到 70%。](docs/wonder.zh.png)](https://263311487-ux.github.io/curious-loop/wonder.html?lang=zh)
+
+你只让它写两句周报。它自己算出，付款人数增加了 200 人，**转化率却下降了**。再告诉它，系统把 200 名访客误算成进入结账的用户，它会把结果修正为 **84%**，原先的判断随之反转。[换个数字试试](https://263311487-ux.github.io/curious-loop/wonder.html?lang=zh) · [看两轮对话原文](https://263311487-ux.github.io/curious-loop/wonder.html?lang=zh#transcript)
+
+数据为模拟。未加这段说明的中文对照组也发现了变化。[查看实测过程与局限](docs/wonder.md#中文上手)
+
+### 在 Codex 中安装
+
+在自己的项目目录里，使用 Python 3.10 或更高版本的虚拟环境，安装工具并预览将要写入的内容。
+
+```sh
+python -m pip install https://github.com/263311487-ux/curious-loop/releases/download/v0.18.0/curious_loop-0.18.0-py3-none-any.whl
+python -m curious enable . --preview
+```
+
+运行 `python -m curious enable .` 新建 `AGENTS.md`。使用 Claude Code 时，在预览和启用命令上都加 `--host claude`，目标文件为 `CLAUDE.md`。如果文件已存在，需加 `--backup-dir` 并指定项目外已有的私有目录，核验备份后才会追加。[启用、备份和移除方法](docs/wonder.md#中文上手)
+
+在项目里新开对话，照常布置任务，不用每次点名调用。实际效果取决于宿主加载了哪些说明、模型如何响应。它不会改动模型权重、增加权限或启动后台任务。
+
+### 探索一个目录
+
+可选的本地工具能[检查指定目录](docs/explore.md#检查自己的目录)，每轮最多带回一条有证据的发现。开启私有记忆后，证据有变就复查，没有新发现就保持安静。
 
 [打开回放](https://263311487-ux.github.io/curious-loop/explore.html?lang=zh)，点「**继续探索**」，看看评测总分上涨后，哪 20 道曾答对的题又丢了。也可以先点「**把 check 改成 lint 再查**」。示例副本一变，它就优先复查上一条发现。
 
@@ -37,7 +60,7 @@ python -m curious trace ../my-project --depth 20
 
 工具沿着一个缺失的脚本名回查已提交的历史，找到最近一次变化或遇到证据缺口就停。这里 `check` 消失，`lint` 出现了。它们检查的是同一批文件吗？[查看追查依据与限制](docs/field-notes.md#追查本地仓库)
 
-[九个离线演示，随主分支更新](https://263311487-ux.github.io/curious-loop/downloads.html) · [下载固定版本 v0.17.0](https://github.com/263311487-ux/curious-loop/releases/tag/v0.17.0)
+[十个离线演示，随主分支更新](https://263311487-ux.github.io/curious-loop/downloads.html) · [下载固定版本 v0.18.0](https://github.com/263311487-ux/curious-loop/releases/tag/v0.18.0)
 
 [反馈问题](https://github.com/263311487-ux/curious-loop/issues/new?template=feedback-zh.yml) · 提交内容会公开，请只用虚构示例。
 
@@ -72,9 +95,9 @@ python -m curious trace ../my-project --depth 20
 2. 预览提示词，确认可以分享再发给 AI。提示词包含笔记全文、列名、组名、总行数和之前的问题摘要，不包含 CSV 的测量值。
 3. 把 AI 回复的 JSON 粘贴回来，浏览器会核对引文、比较两组均值。复制更新后的提示词，让 AI 根据结果追问。每次最多三轮，可以下载包含引文和均值的验证记录。
 
-### 在 Codex 中安装
+### 可选的按需探索指引
 
-在项目目录里用 Node.js 运行下方命令。它只安装[探索指引](skills/curious-loop/SKILL.md)，不包含示例文件和 Python 工具，也不会自动巡查。模型权限、隐私和费用设置沿用你的客户端。需要复查时，可以[指定文件和检查次数](docs/pulse.md#中文上手)。
+需要更详细的核对流程时，可以在项目目录里用 Node.js 单独安装[探索指引](skills/curious-loop/SKILL.md)。宿主可以根据任务选用，你也可以点名调用。上面的[启动说明](#在-codex-中安装)能独立生效。
 
 ```sh
 npx -y skills@1.12.1 add https://raw.githubusercontent.com/263311487-ux/curious-loop/main/skills/curious-loop/SKILL.md -p -a codex -y --no-telemetry

@@ -96,7 +96,7 @@ const examples = {
 
   function translate() {
     document.documentElement.lang = lang
-    document.title = t('Curious Loop · What would your AI ask next?', 'Curious Loop · 你的 AI 会接着问什么？')
+    document.title = t('Curious Loop · Give your AI a mind that wonders.', 'Curious Loop · 让你的 AI 拥有自己的好奇心。')
     for (const [el, en] of translations) el.textContent = t(en, el.dataset.zh)
     for (const [el, path] of paths) el.href = root + path + t('', '?lang=zh')
     $('guide').href = 'https://github.com/263311487-ux/curious-loop/' + t('#quick-start','blob/main/README.zh-CN.md#快速开始')

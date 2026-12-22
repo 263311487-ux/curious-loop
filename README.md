@@ -1,10 +1,33 @@
 # Curious Loop
 
-**Let your AI find the question you forgot to ask.** Give it one folder. Curious Loop brings back one finding with evidence per pass. With a private notebook it revisits changed results and stays quiet when nothing new turns up.
+**Give your AI a mind that wonders.**
 
-[**Try it in your browser →**](https://263311487-ux.github.io/curious-loop/explore.html) · [Install for Codex](#install-for-codex) · [Try your folder](docs/explore.md#check-your-folder) · [简体中文](README.zh-CN.md)
+Enable it once in a project. As you work, your AI can notice a gap, choose its own question and test a hunch against the evidence it already has. When the facts change, it can revisit the answer without waiting for you to ask.
 
-[![A sample folder with three files. Curious Loop checks README line 960 against four declared scripts and asks whether lint would cover the same files.](docs/explore.en.png)](https://263311487-ux.github.io/curious-loop/explore.html)
+[**Try the two-turn replay →**](https://263311487-ux.github.io/curious-loop/wonder.html) · [Enable for Codex or Claude Code](#install-for-codex) · [Read the instructions](curious/data/wonder.md) · [简体中文](README.zh-CN.md)
+
+[![Asked to write a weekly update, an AI checks why 200 more payments came with a drop from 80% to 70% conversion.](docs/wonder.en.png)](https://263311487-ux.github.io/curious-loop/wonder.html)
+
+You asked for two sentences. The agent noticed that more payments came with a **lower completion rate**. Now tell it 200 visitors were counted by mistake. The answer flips to **84%**. [Try changing the count yourself](https://263311487-ux.github.io/curious-loop/wonder.html) or [inspect the saved replies](https://263311487-ux.github.io/curious-loop/wonder.html#transcript).
+
+The numbers are simulated. A comparison chat without the instructions also caught this. [What we tested](docs/wonder.md#what-happened-in-a-weekly-update)
+
+### Install for Codex
+
+From your project, use Python 3.10+ in a virtual environment. Install the package and preview the project instructions.
+
+```sh
+python -m pip install https://github.com/263311487-ux/curious-loop/releases/download/v0.18.0/curious_loop-0.18.0-py3-none-any.whl
+python -m curious enable . --preview
+```
+
+Run `python -m curious enable .` to create `AGENTS.md`. For Claude Code, add `--host claude` to the preview and enable commands to use `CLAUDE.md`. If the file exists, supply `--backup-dir` with a private directory outside the project. [Setup and removal](docs/wonder.md#enable-in-one-project)
+
+Start a new chat in that project and ask for your usual work. There's no special command to remember. Your host decides what it loads and how it responds. This adds project instructions, with no background jobs, extra permissions or changes to model weights.
+
+### Explore a folder
+
+The optional local CLI can [check a folder](docs/explore.md#check-your-folder). Each pass reports at most one finding. With a private notebook it can revisit changed evidence and skip repeats.
 
 [Open the replay](https://263311487-ux.github.io/curious-loop/explore.html). Choose **Keep exploring** to find 20 lost successes behind a higher benchmark score. Or **Change check to lint** in the sample copy. The earlier finding jumps to the front for a recheck.
 
@@ -37,7 +60,7 @@ python -m curious trace ../my-project --depth 20
 
 It follows one missing name through committed history and stops at the nearest change or a gap. Here, `check` disappeared and `lint` appeared. Do they check the same files? [See the evidence and limits](docs/field-notes.md#trace-a-local-repository)
 
-[Nine offline demos from main](https://263311487-ux.github.io/curious-loop/downloads.html) · [Fixed v0.17.0 downloads](https://github.com/263311487-ux/curious-loop/releases/tag/v0.17.0)
+[Ten offline demos from main](https://263311487-ux.github.io/curious-loop/downloads.html) · [Fixed v0.18.0 downloads](https://github.com/263311487-ux/curious-loop/releases/tag/v0.18.0)
 
 [Give feedback](https://github.com/263311487-ux/curious-loop/issues/new?template=feedback.yml) · Issues are public. Use invented examples only.
 
@@ -73,9 +96,9 @@ name a result that would overturn it and propose one low-cost control. Do not ru
 2. Preview the prompt. It contains your notes, labels, row count and earlier question summaries, without the CSV measurements. Only paste it into a chat you trust.
 3. Paste the JSON reply back. The browser checks the quote and compares the two group means. Copy the updated prompt to ask a different question. [What stays local](docs/inquiry.md#browser-lab).
 
-### Install for Codex
+### Optional on-demand skill
 
-With Node.js installed, run this in your project. It adds only the [skill instructions](skills/curious-loop/SKILL.md). Your agent keeps its usual permissions, privacy and billing settings. The skill won't start checking files on its own. You can [set up a limited series of checks](docs/pulse.md) separately.
+For the longer investigation guide, run this in your project with Node.js. It installs the [skill](skills/curious-loop/SKILL.md) separately. A host may select it by description, or you can invoke it by name. The [startup routine](#install-for-codex) works on its own.
 
 ```sh
 npx -y skills@1.12.1 add https://raw.githubusercontent.com/263311487-ux/curious-loop/main/skills/curious-loop/SKILL.md -p -a codex -y --no-telemetry

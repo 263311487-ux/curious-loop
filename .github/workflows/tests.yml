@@ -29,6 +29,8 @@ jobs:
         working-directory: ${{ runner.temp }}
       - run: curious-loop explore --demo --json
         working-directory: ${{ runner.temp }}
+      - run: curious-loop enable . --preview
+        working-directory: ${{ runner.temp }}
       - run: curious-loop demo --case stones --loop --json
         working-directory: ${{ runner.temp }}
       - run: curious-loop pulse --demo --json

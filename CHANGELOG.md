@@ -1,5 +1,13 @@
 # Curious Loop releases
 
+## 0.18.0
+
+**Give your AI a mind that wonders.** 让你的 AI 拥有自己的好奇心。
+
+- [Enable a project routine](docs/wonder.md) with `curious-loop enable PROJECT`. Preview the exact instructions first with `--preview`. Codex uses AGENTS.md and Claude Code uses CLAUDE.md. Appending to existing instructions requires a verified external backup.
+- The [optional skill](skills/curious-loop/SKILL.md) can now guide a check during ordinary writing and analysis. The host chooses whether to use it.
+- [Try the two-turn replay](https://263311487-ux.github.io/curious-loop/wonder.html). Inspect the saved responses and change a count to test the conclusion. A comparison chat also spotted the issue without the routine.
+
 ## 0.17.0
 
 - [Explore one folder](docs/explore.md) with `curious-loop explore DIR`. Preview eligible names with `--list` and inspect the decision with `--explain`. Local checks cover documented npm scripts, paired outcomes, grouped counts and Markdown notes.
