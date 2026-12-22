@@ -7,7 +7,7 @@ from curious.lab_export import bundle
 
 
 ROOT = Path(__file__).resolve().parents[1]
-SCRIPTS = ("curious/lab/lab-inquiry.js", "curious/lab/note-leads.js", "home.js")
+SCRIPTS = ("curious/lab/lab-inquiry.js", "curious/lab/note-leads.js", "sample-checks.js", "home.js")
 
 
 def build():

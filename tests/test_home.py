@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 import re
 import shutil
+import subprocess
 import unittest
 
 from curious import inquiry
@@ -58,3 +59,57 @@ class NotebookHome(unittest.TestCase):
         for (_, _, lead), result in zip(prompts, results, strict=True):
             data = json.loads(result["value"].split("\nData: ")[1])
             self.assertEqual(data["notes"], [{"line": lead["line"], "text": lead["quote"]}])
+
+    @unittest.skipUnless(shutil.which("node"), "Node is optional for browser checks")
+    def test_simulations_require_all_six_fields_of_the_original_reply(self):
+        probe = """
+const {matches} = require('./sample-checks.js')
+const assert = require('node:assert/strict')
+const samples = JSON.parse(require('node:fs').readFileSync(0, 'utf8'))
+for (const {proposals} of Object.values(samples)) {
+  for (const saved of proposals) {
+    assert.ok(matches(saved, Object.fromEntries(Object.entries(saved).reverse())))
+    for (const key of Object.keys(saved)) {
+      assert.ok(!matches(saved, {...saved, [key]: key === 'line' ? 4 : 'Edited'}))
+    }
+    for (const other of [null, {}, {...saved, extra: true}, ...proposals.filter(p => p !== saved)]) {
+      assert.ok(!matches(saved, other))
+    }
+  }
+}
+"""
+        subprocess.run(["node", "-e", probe], input=json.dumps(samples()), check=True, encoding="utf8")
+
+    @unittest.skipUnless(shutil.which("node"), "Node is optional for browser checks")
+    def test_simulated_totals_and_differences_match_the_questions(self):
+        probe = """
+const {compare} = require('./sample-checks.js')
+const cases = JSON.parse(require('node:fs').readFileSync(0, 'utf8'))
+console.log(JSON.stringify(cases.map(args => compare(...args))))
+"""
+        cases = [(sample, lang, scenario) for sample in ("preview", "support", "reminders")
+                 for lang in ("en", "zh") for scenario in ("A", "B")]
+        output = subprocess.check_output(["node", "-e", probe], input=json.dumps(cases), encoding="utf8")
+        for (case, lang, scenario), result in zip(cases, json.loads(output), strict=True):
+            with self.subTest(case=case, lang=lang, scenario=scenario):
+                rows = [pair for label, *pair in result["rows"]]
+                self.assertEqual(result["delta"], rows[-1][1] - rows[-1][0])
+                first = scenario == "A"
+                if case == "reminders":
+                    self.assertEqual(rows[0], [12, 8])
+                    self.assertEqual(rows[-1], [80, 80 if first else 88])
+                    self.assertEqual([sum(col) for col in zip(*rows, strict=True)], [100, 100])
+                elif case == "support":
+                    self.assertEqual(rows, [[20, 14], [60, 45], [8, 15 if first else 5]])
+                elif lang == "zh":
+                    self.assertEqual(rows, [[4, 1], [9, 9], [20, 35 if first else 14]])
+                else:
+                    self.assertEqual(rows, [[0, 3], [9, 9 if first else 12], [9, 6 if first else 9]])
+                self.assertTrue(result["next"])
+
+    @unittest.skipUnless(shutil.which("node"), "Node is optional for browser checks")
+    def test_extra_prose_is_rejected_with_instructions_to_fix_it(self):
+        for lang, sample in samples().items():
+            raw = "Answer " + json.dumps(sample["proposals"][0]) + " End"
+            result, = run_lab("noteReply", [[raw, sample["notes"], lang]])
+            self.assertIn("{" if lang == "en" else "开场白", result["error"])

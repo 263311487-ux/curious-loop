@@ -1,5 +1,11 @@
 # Curious Loop releases
 
+## 0.13.0
+
+- [Compare two outcomes for one prediction](https://263311487-ux.github.io/curious-loop/?sample=support). Tickets drop by 30% in both. What happens to unresolved problems? All six saved replies now include two simulated scenarios, a calculated difference and a follow-up question. [Assumptions and arithmetic](docs/inquiry.md#one-note)
+- Editing the reply hides the scenarios. They appear only for the matching built-in reply and never on personal notes. A reply with extra prose now explains how to isolate the JSON.
+- Jump to the [Codex setup](README.md#install-for-codex) and try a read-only check in a project. Report a missed question with a public issue form in [English](https://github.com/263311487-ux/curious-loop/issues/new?template=feedback.yml) or [简体中文](https://github.com/263311487-ux/curious-loop/issues/new?template=feedback-zh.yml). Use invented examples only.
+
 ## 0.12.0
 
 - [Start with a single note](https://263311487-ux.github.io/curious-loop/?sample=support). Find a passage locally or select your own. Preview one excerpt and its original line number before asking an AI to propose a test.

@@ -1,0 +1,26 @@
+name: 用简体中文反馈
+description: 告诉我们它漏问了什么、误报了什么，或初次使用时卡在哪一步。
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **提交的内容会公开。** 请勿粘贴真实笔记、私人对话或敏感信息。举例时请只用虚构内容。
+  - type: textarea
+    id: experience
+    attributes:
+      label: 你遇到了什么问题？
+      description: 一句话就够了。它漏问了什么、误报了什么，或你在哪一步卡住了？
+      placeholder: 我打开了给 AI 的探索指引，但没找到安装命令。
+    validations:
+      required: true
+  - type: textarea
+    id: example
+    attributes:
+      label: 能用一小段虚构内容举例吗？
+      placeholder: 发布指南要求运行 npm run check，项目里只有 test 和 build 两个脚本。
+  - type: textarea
+    id: expectation
+    attributes:
+      label: 你希望它怎么做？
+      description: 可以写下你希望它追问的问题、想看到的下一步提示，或只改一处就应该让它保持安静的对照。
+      placeholder: 把指南里的 check 换成 test 后，就不该再提示脚本名不匹配。

@@ -1,0 +1,26 @@
+name: Give feedback in English
+description: Report a missed question, a false alarm or a confusing first step.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **This issue will be public.** Never include real notes, private conversations or sensitive information. Use only invented examples.
+  - type: textarea
+    id: experience
+    attributes:
+      label: What happened?
+      description: A sentence is enough. What did Curious Loop miss, flag by mistake or make hard to do?
+      placeholder: I opened the agent instructions but couldn't find the install command.
+    validations:
+      required: true
+  - type: textarea
+    id: example
+    attributes:
+      label: Can you show it with a tiny invented example?
+      placeholder: The release guide says to run npm run check. The only scripts are test and build.
+  - type: textarea
+    id: expectation
+    attributes:
+      label: What would have helped?
+      description: Suggest a useful question, a clearer next step or one change that should make the tool stay quiet.
+      placeholder: Changing check to test in the guide should clear the warning.

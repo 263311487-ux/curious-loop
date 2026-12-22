@@ -2,15 +2,17 @@
 
 **让 AI 主动追问一句。** 从一段笔记出发，让它提出预测、说清怎样推翻预测，再回来核对它引用的原文。
 
-[在线体验](https://263311487-ux.github.io/curious-loop/?lang=zh) · [下载离线版](https://github.com/263311487-ux/curious-loop/releases/download/v0.12.0/curious-loop-note.html) · [给 AI 的探索指引](skills/curious-loop/SKILL.md) · [English](README.md)
+[在线体验](https://263311487-ux.github.io/curious-loop/?sample=reminders&lang=zh) · [在 Codex 中安装](#在-codex-中安装) · [给 AI 的探索指引](skills/curious-loop/SKILL.md) · [下载离线版](https://github.com/263311487-ux/curious-loop/releases/download/v0.13.0/curious-loop-note.html) · [English](README.md)
+
+[反馈问题](https://github.com/263311487-ux/curious-loop/issues/new?template=feedback-zh.yml) · 提交内容会公开，请只用虚构示例。
 
 > 因为提前发送提醒，预约的爽约率从 12% 降到了 8%。
 
-**爽约率下降，是因为更多人按时到场，还是因为更多人提前取消或改期？** AI 提议保留原始预约总数，把到场、取消、改期和爽约分开统计。[查看它引用了哪句话、怎样复测 →](https://263311487-ux.github.io/curious-loop/?sample=reminders&lang=zh)
+**爽约少了，按原时段到场的人就多了吗？** AI 提议把到场、取消、改期和爽约分开统计。在[两种模拟情景](https://263311487-ux.github.io/curious-loop/?sample=reminders&lang=zh)中，每 100 份原始预约的爽约次数都从 **12 次降到 8 次**。但原时段到场人数在情景 A 中维持在 **80 人**，在情景 B 中则从 **80 人增至 88 人**。
 
 [![三条模拟笔记。AI 追问，爽约率降低，是因为更多人到场，还是因为更多人提前取消或改期？](docs/note.zh.png)](https://263311487-ux.github.io/curious-loop/?sample=reminders&lang=zh)
 
-示例回放的是 AI 读完模拟笔记后的真实回复。换成自己的笔记，浏览器先用本地规则选句，你决定是否把选中的内容交给 AI。网页只核对引文，预测还需要用观察或实验检验。
+网页回放 AI 读完模拟笔记后的回复。两组数字只演示变化方向，我们没有实际进行这项实验。
 
 | 手头有什么 | 从这里开始 |
 | --- | --- |
@@ -21,7 +23,11 @@
 
 ## 快速开始
 
-**只有一段笔记**　[打开示例](https://263311487-ux.github.io/curious-loop/?sample=reminders&lang=zh)，点「核对示例回复」。把回复里的行号从 3 改为 2，再点「核对引文」，这次应该会被拒绝。
+**试试两种结果**　[打开预约示例](https://263311487-ux.github.io/curious-loop/?sample=reminders&lang=zh)，点「核对示例回复」，再点「情景 B」。两种情景的爽约率降幅相同，看看原时段到场人数有什么不同。
+
+中英文各有三条模拟笔记，每条都能切换两种模拟情景。只有六条未经改动的内置回复支持切换。想试试引文核对，可以把预约示例的回复行号从 3 改为 2，再点「核对引文」，这次应该会被拒绝。
+
+**换成自己的笔记**　浏览器在本机核对引文，预测还需要用观察或实验来检验。
 
 1. 点「粘贴我的笔记」，输入一段文字，点「找出疑点」。也可以在同一行里手动选一句，点「用选中内容」。
 2. 点「预览给 AI 的提示词」，检查原文和行号，只把愿意分享的内容发给你信任的 AI。
@@ -35,13 +41,15 @@
 说明什么结果会推翻它，再设计一个低成本对照。不要调用工具或编造结果。
 ```
 
-**已有测量表**　[打开实验台](https://263311487-ux.github.io/curious-loop/lab.html?lang=zh) 或[下载单文件离线版](https://github.com/263311487-ux/curious-loop/releases/download/v0.12.0/curious-loop-lab.html)。可以重放示例、自己做预测，或者让 AI 提问。浏览器内的计算无需安装软件或提供密钥。
+**已有测量表**　[打开实验台](https://263311487-ux.github.io/curious-loop/lab.html?lang=zh) 或[下载单文件离线版](https://github.com/263311487-ux/curious-loop/releases/download/v0.13.0/curious-loop-lab.html)。可以重放示例、自己做预测，或者让 AI 提问。浏览器内的计算无需安装软件或提供密钥。
 
 1. 写几句背景，粘贴或选择 CSV。表格里要有一列叫 `group`，其他列填数值。也可以直接用模拟工单试。
 2. 预览提示词，确认可以分享再发给 AI。提示词包含笔记全文、列名、组名、总行数和之前的问题摘要，不包含 CSV 的测量值。
 3. 把 AI 回复的 JSON 粘贴回来，浏览器会核对引文、比较两组均值。复制更新后的提示词，让 AI 根据结果追问。每次最多三轮，可以下载包含引文和均值的验证记录。
 
-**在 Codex 项目中使用**　在项目目录里用 Node.js 运行下方命令。它只安装[探索指引](skills/curious-loop/SKILL.md)，不包含示例文件和 Python 工具。模型权限、隐私和费用设置沿用你的客户端。
+### 在 Codex 中安装
+
+在项目目录里用 Node.js 运行下方命令。它只安装[探索指引](skills/curious-loop/SKILL.md)，不包含示例文件和 Python 工具，也不会自动巡查。模型权限、隐私和费用设置沿用你的客户端。需要复查时，可以[指定文件和检查次数](docs/pulse.md#中文上手)。
 
 ```sh
 npx -y skills@1.12.1 add https://raw.githubusercontent.com/263311487-ux/curious-loop/main/skills/curious-loop/SKILL.md -p -a codex -y --no-telemetry
@@ -51,7 +59,15 @@ npx -y skills@1.12.1 add https://raw.githubusercontent.com/263311487-ux/curious-
 
 > 使用 $curious-loop，只核对这两条模拟记录。① 发布指南要求运行 `npm run check`。② package.json 的 scripts 只有 `test` 和 `build`。发布前你会追问什么？列出证据和下一问，不运行命令。
 
-**在本机复算**　需要 Python 3.10 或更高版本。下载仓库后即可离线运行，无需额外运行依赖或 API 密钥。
+想在自己的 npm 项目里试用，可以新开对话，粘贴下面这段话。
+
+> 使用 $curious-loop，只读 README.md 和 package.json。逐一核对 README 里的 npm 脚本名，看看哪些没有在 package.json 的 scripts 里声明。若有遗漏，引用原文和行号，列出已声明的脚本名，告诉我怎样复核。没有差异就保持安静。不要修改文件或执行脚本。
+
+在 [clean-css 的一个固定版本](docs/field-notes.md)里，指南第 960 行写着 `npm run check`，清单却没有 `check`。在对照副本里只把它换成 `lint`，提示就消失了。这里仅核对名称。
+
+### 在本机复算
+
+需要 Python 3.10 或更高版本。下载仓库后即可离线运行，无需额外运行依赖或 API 密钥。
 
 ```sh
 git clone https://github.com/263311487-ux/curious-loop.git
@@ -93,7 +109,7 @@ python -m curious paired --demo
 python -m curious pulse --demo
 ```
 
-在仓库里运行上面的命令，或安装后用 `curious-loop pulse --demo`。它会用临时笔记本离线复算。无需安装就能[下载三轮探索的离线演示](https://github.com/263311487-ux/curious-loop/releases/download/v0.12.0/curious-loop-pulse.html)，用浏览器打开即可。也可以[指定自己的文件、限制检查次数或接入本地模型](docs/pulse.md#中文上手)。
+在仓库里运行上面的命令，或安装后用 `curious-loop pulse --demo`。它会用临时笔记本离线复算。无需安装就能[下载三轮探索的离线演示](https://github.com/263311487-ux/curious-loop/releases/download/v0.13.0/curious-loop-pulse.html)，用浏览器打开即可。也可以[指定自己的文件、限制检查次数或接入本地模型](docs/pulse.md#中文上手)。
 
 ### 你会先追问哪一条？
 
@@ -188,4 +204,6 @@ python -m curious run --notes examples/notes.md --memory .curious --checks 3 --i
 
 Python 工具只读取指定文件和自己的记忆目录，输入为不超过 1 MiB 的 UTF-8 文件。默认不写入探索记录，不联网，不执行资料中的命令。只有在 `seek`、`bridge`、`investigate` 或 `pulse` 中明确指定 `--ollama MODEL` 才连接本地模型服务。`pulse` 使用指定的私有记忆目录，每轮最多新增一条记录。开启记忆后，引用的原文会保存在本地 JSON，`seek` 和 `bridge` 用文件完整路径的摘要区分来源，其他功能按文件名识别，每个项目和同名文件组请用独立私有目录。用 `python -m curious history --memory .curious --json` 查看完整记录和偏好分。导出的日志可能包含私人引文。不要提交真实笔记、对话或记忆文件。
 
-运行 `python -m unittest discover -s tests` 可复验。欢迎贡献脱敏的最小样例，并附上一组应该保持沉默的对照。项目采用 [MIT 许可证](LICENSE)。
+[反馈漏问、误报或初次使用时卡住的步骤](https://github.com/263311487-ux/curious-loop/issues/new?template=feedback-zh.yml)，一句话就够了。也可以附上简短的虚构示例，说明改动哪一处后应该保持安静。提交内容会公开，请勿分享真实笔记、私人对话或记忆文件。
+
+修改代码后可运行 `python -m unittest discover -s tests` 复验。项目采用 [MIT 许可证](LICENSE)。

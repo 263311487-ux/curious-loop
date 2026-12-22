@@ -8,6 +8,16 @@ Choose a saved example or bring your own note. In the [help-link example](https:
 
 The [three examples in each language](../home.js) use synthetic observations. Six separate Codex chats each received a single numbered passage and instructions to propose a check. The English and Chinese replies were produced independently. **Check a sample reply** loads the saved JSON and checks its quote in your browser. The proposed controls were never run. A new agent may pick a different question or return `{}`.
 
+Switch between **Scenario A** and **Scenario B**. The [invented numbers and follow-up questions](../sample-checks.js) illustrate what the original note leaves open. The displayed change is the last row's right value minus its left value. No statistical or causal inference is made.
+
+| Sample | Held fixed | Scenario A | Scenario B |
+| --- | --- | --- | --- |
+| Help link | Per 100 attempts, tickets fall from 20 to 14 and help opens from 60 to 45 | Unresolved problems rise from 8 to 15 | Unresolved problems fall from 8 to 5 |
+| Reminders | 100 bookings, no replacements or rescheduling, no-shows fall from 12 to 8 | Cancellations rise from 8 to 12. Attendance stays at 80 | Cancellations fall to 4. Attendance rises to 88 |
+| Preview | Saving immediately takes 9 seconds. Try waiting 3 seconds before clicking | 6 seconds after the click, 9 from preview opening | 9 seconds after the click, 12 from preview opening |
+
+These scenarios appear only when all six fields match the selected sample reply. Edits hide the simulation until you check the original reply again. Personal notes never trigger it. The feedback link opens a public GitHub issue form with only the template name in the URL. Submit invented examples only.
+
 1. **Use my note** accepts up to 24 KiB of UTF-8 text and 500 lines. **Find a lead** looks for contrasts, causal language, absolute claims, unfinished checks, questions and numerical changes, in that order. It keeps the first occurrence of an identical quote. The English and Chinese rules in [note-leads.js](../curious/lab/note-leads.js) can miss good questions and misread context. They skip common Markdown headings, completed tasks, fenced code and sentences with URLs or backticks. They cannot detect secrets.
 2. **Use selection** works even if no rule matches. Highlight 4–400 printable characters on one line. Review the quote beside the copy button. The prompt contains instructions, a JSON shape and one passage with its original line number. It omits other passages. Shorten the selection if it includes anything private. The page makes no model calls and stores no notes. Clipboard history and any chat you choose to use have their own privacy settings.
 3. Paste a single JSON reply up to 16 KiB. The browser accepts one optional JSON code fence. It verifies the six fields, original line number and exact contiguous quote inside the selected passage. Each string must contain 1–400 printable characters on one line, with at least four characters in the quote. It cannot verify the quality of the prediction or the truth of the claim. A response of `{}` ends the check.
@@ -24,6 +34,16 @@ The second command builds the offline notebook from the checkout. Use a new file
 ## 单段笔记
 
 [打开预约提醒示例](https://263311487-ux.github.io/curious-loop/?sample=reminders&lang=zh)。三条中英文模拟笔记分别交给六次独立的 Codex 对话，每次只给一条带行号的原句。点「核对示例回复」可以查看保存的预测、推翻条件和对照方案。中英文回复各自生成，提出的实验都没有实际执行。
+
+切换「情景 A」和「情景 B」。[数字和后续追问](../sample-checks.js)均为演示编写。页面用表格最后一行的右列减左列，展示差值。这里只做描述性比较，未检验因果关系，也未计算预约预测要求的置信区间。
+
+| 示例 | 两种情景的共同条件 | 情景 A | 情景 B |
+| --- | --- | --- | --- |
+| 帮助入口 | 每组 100 人，工单从 20 减到 14，打开帮助页的从 60 人减到 45 人 | 24 小时后未解决且未提工单的从 8 人增到 15 人 | 同一指标从 8 人减到 5 人 |
+| 预约提醒 | 每组 100 份原始预约，无改期或补位，爽约从 12 人降到 8 人 | 提前取消从 8 人增到 12 人，到场仍是 80 人 | 提前取消减到 4 人，到场增至 88 人 |
+| 首帧预览 | 每组 100 人，首帧从第 4 秒提前至第 1 秒，都在第 9 秒开放保存 | 过早点击的从 20 人增到 35 人 | 过早点击的从 20 人减到 14 人 |
+
+只有回复的六个字段与当前示例完全吻合，才会显示模拟数据。编辑后需要重新核对，自己的笔记不会触发模拟。反馈链接只指定表单模板，自己提交的内容会在 GitHub 公开，请只用虚构示例。
 
 点「粘贴我的笔记」后，最多输入 24 KiB、500 行。点「找出疑点」，页面按转折、因果、绝对说法、待核实事项、问句、数值变化的顺序筛选，只保留重复引文第一次出现的位置。规则可能漏掉问题，也无法识别隐私。可以手动选中同一行里的 4 至 400 个可打印字符，点「用选中内容」。
 

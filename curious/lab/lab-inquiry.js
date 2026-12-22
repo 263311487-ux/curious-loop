@@ -108,7 +108,9 @@ const LabInquiry = (() => {
     try {
       item = JSON.parse(json)
     } catch {
-      throw new Error(lang === 'zh' ? '请只粘贴一个有效的 JSON 对象。' : 'Paste a single valid JSON object.')
+      throw new Error(lang === 'zh'
+        ? '请只粘贴一个有效的 JSON 对象，从 { 到 }，去掉 AI 的开场白和结尾说明。'
+        : 'Paste one valid JSON object from { to }. Remove any introduction or closing remarks from the AI.')
     }
     if (fields(item, [])) return null
     if (numeric) {

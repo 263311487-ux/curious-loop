@@ -75,9 +75,9 @@ textarea{display:block;width:100%;border:1px solid #c6c6e2;border-radius:12px;re
 #test{font-size:16px;color:#dcdbf6;margin:14px 0 24px;line-height:1.55;text-wrap:pretty}
 #nextActions{margin-top:auto;border-top:1px solid #514c77;padding-top:17px}
 .answer .actions{margin-top:0}
-#ask{background:var(--mint);color:#1e2143;border-color:transparent}
-#ask:hover{background:#b2f8e7}
-#replay{color:white;padding:9px 0;background:none;border:none;text-decoration:underline;text-underline-offset:4px}
+#replay,#replay[hidden]+#ask{background:var(--mint);color:#1e2143;border-color:transparent}
+#replay:hover,#replay[hidden]+#ask:hover{background:#b2f8e7}
+#replay:not([hidden])+#ask{color:white;padding:9px 0;background:none;border:none;text-decoration:underline;text-underline-offset:4px}
 #localHint{color:#c6c2e0;font-size:13px;margin-top:9px}
 #agent{padding:26px 30px;margin-top:16px;border:1px solid var(--rule);background:white;border-radius:22px;scroll-margin:16px}
 #agent h2{font-size:23px}
@@ -89,10 +89,29 @@ textarea{display:block;width:100%;border:1px solid #c6c6e2;border-radius:12px;re
 #prompt{background:#f1f1fc}
 #disclosure{border-left:3px solid var(--accent);padding-left:12px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px}
 #copied{font-size:14px}
-#outcome{margin-top:22px;background:#eef8f5;padding:20px 22px;border-radius:14px;overflow-wrap:anywhere}
+#outcome{margin-top:22px;background:#eef8f5;padding:20px 22px;border-radius:14px;overflow-wrap:anywhere;scroll-margin:16px}
 #outcome h3{font-size:21px;margin:6px 0 10px;line-height:1.36}
 #outcome blockquote{border-left:3px solid #488c78;padding-left:12px;white-space:pre-wrap}
 #status{font-weight:650;color:#146552}
+#simulation{background:var(--ink);color:white;border-radius:14px;padding:22px 24px;margin:16px 0 20px}
+#simulation .eyebrow{color:var(--mint)}
+#simulation .help{color:#d4d1eb}
+#simulation h3{margin:6px 0 8px;font-size:clamp(20px,2.2vw,26px);text-wrap:balance}
+#simulation button{background:transparent;color:white;border-color:#8480a5}
+#simulation button:hover{border-color:var(--mint)}
+#simulation button[aria-pressed=true]{color:var(--ink);background:var(--mint);border-color:var(--mint)}
+#simulation button:focus-visible{outline-color:var(--warm)}
+.comparison{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:center;gap:14px 32px;margin-top:17px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;table-layout:fixed}
+th,td{text-align:right;padding:8px 3px;border-bottom:1px solid #504d70}
+th{font-size:14px;font-weight:400;color:#dedcf1}
+th:first-child{text-align:left;width:46%}
+tbody tr:last-child>*{font-weight:650;color:var(--mint);border:none}
+#difference{font:700 42px/1.12 "Trebuchet MS",Arial,sans-serif;color:var(--mint)}
+#followUp{border-top:1px solid #504d70;padding-top:12px;margin-top:12px;text-wrap:pretty}
+#followUp strong{color:var(--warm)}
+.feedback{margin:18px 0 24px;font-size:14px;color:var(--muted)}
+.feedback a{color:var(--accent);margin-right:6px}
 dl{display:grid;grid-template-columns:auto 1fr;gap:9px 18px;margin:16px 0 4px}
 dt{font-weight:600}
 dd{margin:0}
@@ -112,7 +131,7 @@ footer a:last-child{margin-left:auto;color:var(--accent)}
 @media(max-width:800px){
  main{max-width:630px}
  header{padding:18px 0}
- .workbench,.columns,.routes{grid-template-columns:minmax(0,1fr)}
+ .workbench,.columns,.routes,.comparison{grid-template-columns:minmax(0,1fr)}
  .sheet{border:1px solid var(--rule);border-bottom:0;border-radius:20px 20px 0 0}
  .answer{border-radius:0 0 20px 20px;scroll-margin-top:12px}
  #sample{margin:10px 0;gap:2px}
@@ -144,6 +163,10 @@ footer a:last-child{margin-left:auto;color:var(--accent)}
  .pager button{width:30px;height:30px}
  .badge{margin-top:12px}
  #outcome{padding:14px}
+ #simulation{margin:14px -7px;padding:15px 12px}
+ #simulation button{font-size:13px;padding:8px 11px}
+ #difference{font-size:32px}
+ th{font-size:13px}
  dl{display:block}
  dt{margin-top:11px}
 }
@@ -170,7 +193,7 @@ footer a:last-child{margin-left:auto;color:var(--accent)}
 <section class="sheet" aria-labelledby="sheetTitle">
 <div class="bar"><h2 id="sheetTitle">Sample note</h2><button id="mode" aria-controls="editor">Use my note</button></div>
 <div id="sample"></div>
-<p class="help" id="sampleHelp"><span data-zh="点一句，回看 AI 的追问。每次只给它一句模拟笔记，预测尚未检验。">Pick a line. Each chat saw one synthetic passage. The predictions are untested.</span> <a id="permalink" data-zh="本例链接 ↗">Link to this example ↗</a></p>
+<p class="help" id="sampleHelp"><span data-zh="选一句，点「核对示例回复」，再切换两组模拟数据，看看哪个数字会改变你的判断。">Pick a line and choose “Check a sample reply” to compare two simulated outcomes. Which number changes your mind?</span> <a id="permalink" data-zh="本例链接 ↗">Link to this example ↗</a></p>
 <div id="editor" hidden>
 <label class="help" for="notes" data-zh="只在当前页处理。最多 24 KiB、500 行。">Local to this page. Up to 24 KiB and 500 lines.</label>
 <textarea id="notes" spellcheck="false" autocomplete="off" autocorrect="off" aria-describedby="entryError"></textarea>
@@ -190,8 +213,8 @@ footer a:last-child{margin-left:auto;color:var(--accent)}
 <p id="test"></p>
 </div>
 <div id="nextActions">
-<div class="actions"><button id="ask" aria-controls="agent" aria-expanded="false" data-zh="预览给 AI 的提示词 →">Preview AI prompt →</button>
-<button id="replay" data-zh="核对示例回复">Check a sample reply</button></div>
+<div class="actions"><button id="replay" aria-controls="outcome" data-zh="核对示例回复">Check a sample reply</button>
+<button id="ask" aria-controls="agent" aria-expanded="false" data-zh="预览给 AI 的提示词 →">Preview AI prompt →</button></div>
 <p id="localHint" data-zh="提示词只带这句原文和行号。网页不会调用模型。">Only this passage and its line number go into the prompt. No model runs here.</p>
 </div>
 </section>
@@ -214,8 +237,30 @@ footer a:last-child{margin-left:auto;color:var(--accent)}
 <div class="actions"><button id="verify" class="primary" data-zh="核对引文">Check quote</button><button id="fill" class="quiet" data-zh="填入示例回复">Fill sample reply</button></div>
 </div>
 </div>
-<div id="outcome" role="status" tabindex="-1" hidden>
-<p id="status"></p>
+<div id="outcome" tabindex="-1" hidden>
+<p id="status" role="status"></p>
+<section id="simulation" aria-labelledby="simTitle" hidden>
+<div class="bar">
+<span class="eyebrow" data-zh="模拟数据 · 未做真实实验">Simulation · No experiment run</span>
+<div role="group" aria-labelledby="simTitle">
+<button id="scenarioA" data-zh="情景 A">Scenario A</button>
+<button id="scenarioB" data-zh="情景 B">Scenario B</button>
+</div>
+</div>
+<h3 id="simTitle"></h3>
+<p id="basis" class="help"></p>
+<div class="comparison">
+<table aria-labelledby="simTitle" aria-describedby="basis">
+<thead><tr><th scope="col" data-zh="指标">Metric</th><th scope="col" id="before"></th><th scope="col" id="after"></th></tr></thead>
+<tbody id="counts"></tbody>
+</table>
+<div aria-live="polite" aria-atomic="true">
+<p class="help"><span data-zh="变化 · ">Change · </span><span id="metric"></span></p>
+<p id="difference"></p>
+<p id="followUp"><strong data-zh="接着问 · ">Ask next · </strong><span id="followQuestion"></span></p>
+</div>
+</div>
+</section>
 <div id="proposal">
 <h3 id="proposalQuestion"></h3>
 <blockquote id="quote"></blockquote>
@@ -227,6 +272,7 @@ footer a:last-child{margin-left:auto;color:var(--accent)}
 </div>
 </div>
 </section>
+<p class="feedback"><a id="feedback" target="_blank" rel="noopener noreferrer" data-zh="反馈疑问或漏掉的线索 ↗">Report a missed question or confusing step ↗</a> <span data-zh="你提交的 GitHub 反馈会公开。请只用虚构示例，链接不会附带笔记。">GitHub issues are public. Use invented examples only. This link includes no note text.</span></p>
 <section class="routes" aria-label="More ways to explore">
 <a href="paired.html" class="pulse"><span class="eyebrow" data-zh="两轮评测">Two evaluations</span><strong data-zh="净增 14 题，为什么有 54 题变了？ →">Net +14. Why did 54 results flip? →</strong><span class="help" data-zh="核对 500 条公开结果，或导入配对的 CSV。">Inspect 500 public results or bring a paired CSV.</span></a>
 <a href="lab.html"><span class="eyebrow" data-zh="笔记和测量表">Note and measurements</span><strong data-zh="草稿出来得快，关单就更快吗？ →">Faster drafts, faster resolution? →</strong><span class="help" data-zh="用两组测量值检验 AI 的预测。">Test a prediction against two groups of numbers.</span></a>
@@ -246,6 +292,7 @@ footer a:last-child{margin-left:auto;color:var(--accent)}
 </main>
 <script src="curious/lab/lab-inquiry.js"></script>
 <script src="curious/lab/note-leads.js"></script>
+<script src="sample-checks.js"></script>
 <script src="home.js"></script>
 </body>
 </html>

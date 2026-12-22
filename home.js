@@ -100,6 +100,7 @@ const examples = {
     for (const [el, en] of translations) el.textContent = t(en, el.dataset.zh)
     for (const [el, path] of paths) el.href = root + path + t('', '?lang=zh')
     $('guide').href = 'https://github.com/263311487-ux/curious-loop/' + t('#quick-start','blob/main/README.zh-CN.md#快速开始')
+    $('feedback').href = 'https://github.com/263311487-ux/curious-loop/issues/new?template=' + t('feedback.yml', 'feedback-zh.yml')
     text('language', t('中文', 'English'))
     text('sheetTitle', custom ? t('Your note', '你的笔记') : t('Three sample notes', '三条模拟笔记'))
     text('mode', custom ? t('Show sample', '看示例') : t('Use my note', '粘贴我的笔记'))
@@ -116,7 +117,7 @@ const examples = {
     $('reply').value = ''
     $('prompt').value = ''
     text('disclosure', '')
-    $('replyError').hidden = $('outcome').hidden = true
+    clearOutcome()
     for (const id of ['replyError','status','proposalQuestion','quote','prediction','falsifier','control','copied']) text(id,'')
   }
 
@@ -240,8 +241,36 @@ const examples = {
     $('reply').oninput()
   }
 
-  function verify(scroll = true) {
+  function clearOutcome() {
     $('outcome').hidden = $('replyError').hidden = true
+    $('simulation').hidden = true
+  }
+
+  function compare(scenario) {
+    const result = SampleChecks.compare(cases[index], lang, scenario)
+    for (const option of ['A', 'B']) {
+      $('scenario' + option).setAttribute('aria-pressed', String(scenario === option))
+    }
+    text('simTitle', result.title)
+    text('basis', result.basis)
+    text('before', result.groups[0])
+    text('after', result.groups[1])
+    $('counts').replaceChildren()
+    for (const row of result.rows) {
+      const tr = $('counts').insertRow()
+      const th = document.createElement('th')
+      th.scope = 'row'
+      th.textContent = row[0]
+      tr.append(th)
+      for (const value of row.slice(1)) tr.insertCell().textContent = value
+    }
+    text('metric', result.metric)
+    text('difference', (result.delta > 0 ? '+' : '') + result.delta + (result.delta === 0 ? t(' (unchanged)', '（不变）') : ''))
+    text('followQuestion', result.next)
+  }
+
+  function verify(scroll = true) {
+    clearOutcome()
     let item
     try {
       item = LabInquiry.noteReply($('reply').value, notes(), lang, leads[index])
@@ -263,8 +292,15 @@ const examples = {
       text('prediction', item.prediction)
       text('falsifier', item.falsifier)
       text('control', item.next)
+      if (!custom && SampleChecks.matches(examples[lang].proposals[index], item)) {
+        compare('A')
+        $('simulation').hidden = false
+      }
     }
-    if (scroll) $('outcome').focus()
+    if (scroll) {
+      $('outcome').focus({preventScroll:true})
+      $('outcome').scrollIntoView({block:'start'})
+    }
   }
 
   $('language').onclick = () => {
@@ -314,8 +350,10 @@ const examples = {
   $('replay').onclick = () => { reveal(); fill(); verify() }
   $('close').onclick = () => { close(); $('ask').focus() }
   $('fill').onclick = fill
-  $('reply').oninput = () => { $('outcome').hidden = $('replyError').hidden = true }
+  $('reply').oninput = clearOutcome
   $('verify').onclick = () => verify()
+  $('scenarioA').onclick = () => compare('A')
+  $('scenarioB').onclick = () => compare('B')
   $('copy').onclick = async () => {
     const current = revision
     if ($('agent').hidden || !leads[index] || !$('prompt').value) return

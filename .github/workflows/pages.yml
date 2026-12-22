@@ -5,6 +5,7 @@ on:
     paths:
       - index.html
       - home.js
+      - sample-checks.js
       - topics.html
       - tools/build_home.py
       - benchmark.html
