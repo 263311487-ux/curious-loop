@@ -53,6 +53,20 @@ export function curiosityWatch(input, executable) {
   throw new Error('Unexpected curious-loop watch response')
 }
 
+// A review and a new question can share the same position. Deduplicate by (action, at).
+export function curiosityGoals(input, executable) {
+  const result = invoke('goals', input, executable, 1024 * 1024)
+  if (Number.isInteger(result?.seen) && result.seen >= 0 && result.seen <= 512
+      && ['learning', 'waiting', 'quiet', 'complete'].includes(result.status)
+      && Array.isArray(result.updates) && result.updates.every(update =>
+        Number.isInteger(update?.at) && update.at > 0 && update.at <= result.seen
+        && typeof update.source === 'string' && typeof update.target === 'string'
+        && ((update.action === 'ask' && typeof update.question === 'string')
+          || (update.action === 'review' && ['supported', 'rejected', 'inconclusive'].includes(update.verdict))))
+  ) return result
+  throw new Error('Unexpected curious-loop goals response')
+}
+
 export function curiosityNotice(input, executable) {
   const result = invoke('notice', input, executable, 2 * 1024 * 1024)
   if (result?.action === 'stop' && typeof result.reason === 'string') return result

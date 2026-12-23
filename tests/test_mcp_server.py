@@ -48,7 +48,7 @@ class TestMCPServer(TestCase):
                 await client.initialize()
                 tools = {t.name: t for t in (await client.list_tools()).tools}
                 self.assertEqual(set(tools), {"curiosity_next", "curiosity_notice", "curiosity_watch",
-                                              "curiosity_gap", "curiosity_trail"})
+                                              "curiosity_gap", "curiosity_trail", "curiosity_goals"})
                 tool = tools["curiosity_next"]
                 self.assertEqual(tool.name, "curiosity_next")
                 self.assertTrue(tool.annotations.read_only_hint)
@@ -158,6 +158,32 @@ class TestMCPServer(TestCase):
 
                 await self.check_trail(client, tools["curiosity_trail"], history)
                 await self.check_calibration(client, tools["curiosity_trail"])
+                await self.check_goals(client, tools["curiosity_goals"])
+
+    async def check_goals(self, client, tool):
+        from curious.goals import goals, simulated
+
+        self.assertTrue(tool.annotations.read_only_hint)
+        self.assertTrue(tool.annotations.idempotent_hint)
+        self.assertFalse(tool.annotations.destructive_hint)
+        self.assertFalse(tool.annotations.open_world_hint)
+        self.assertEqual(set(tool.input_schema["properties"]), {"events"})
+        events = simulated("switch")
+        for size in (0, 63, 64, 128, 192, 64):
+            prefix = events[:size]
+            reply = await client.call_tool(tool.name, dict(events=prefix))
+            self.assertFalse(reply.is_error, reply)
+            self.assertEqual(reply.structured_content, goals(prefix))
+            if size == 128:
+                actions = [(item["action"], item["at"]) for item in reply.structured_content["updates"]]
+                self.assertEqual(actions, [("ask", 64), ("review", 128), ("ask", 128)])
+        event = dict(id="a", facts=dict(first=True, second=False))
+        for args in (dict(events="[]"), dict(events=[], target="second"), dict(events=[], candidates=[]),
+                     dict(events=[dict(event, outcome=True)]), dict(events=[dict(event, facts=dict(first=0))]),
+                     dict(events=[event, dict(event, facts=dict(first=False, second=True))]),
+                     dict(events=[event] * 513)):
+            with self.subTest(invalid=str(args)[:90]):
+                self.assertTrue((await client.call_tool(tool.name, args)).is_error)
 
     async def check_trail(self, client, tool, history):
         from curious.trail import trail

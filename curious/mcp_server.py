@@ -154,6 +154,31 @@ def serve() -> None:
     @server.tool(annotations=types.ToolAnnotations(
         readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=False,
     ))
+    def curiosity_goals(ctx: Context, events: list[Event]) -> dict[str, object]:
+        """Discover which fact now might predict another fact in the next event.
+
+        Replay the complete authorized prefix of up to 512 ordered, verified events
+        (1 MiB). Use unique local IDs and the same 1–8 boolean facts. Supply no
+        target or candidates. Keep adjacent pairs independent and preserve order.
+        Each 64 new events can review an earlier prediction and raise a new one.
+        Report only new (action, at) updates. Never seek extra data to fill a batch
+        or infer causation. This local tool stores no history and runs no experiments.
+        """
+        from .goals import goals
+
+        raw = ctx.request_context.params["arguments"]
+        if raw != {"events": events}:
+            raise ToolError("Supply only events as an array.")
+        try:
+            if len(json.dumps(raw, ensure_ascii=False, separators=(",", ":")).encode("utf8")) > 1024 * 1024:
+                raise ValueError("Limit the input to 1 MiB")
+            return goals(events)
+        except ValueError as exc:
+            raise ToolError(str(exc)) from exc
+
+    @server.tool(annotations=types.ToolAnnotations(
+        readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=False,
+    ))
     def curiosity_gap(ctx: Context, records: list[Record],
                       experience: Experience | None = None) -> dict[str, object]:
         """Propose one unseen combination that separates competing predictions or stop.

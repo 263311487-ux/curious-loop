@@ -1,5 +1,11 @@
 # Curious Loop releases
 
+## 0.27.0
+
+- [Watch the agent choose a goal](https://263311487-ux.github.io/curious-loop/goals.html). It predicts one fact about the next event, tests the frozen forecast and can choose a different target. Try `curious-loop goals --demo`.
+- [Connect live events or replay a prefix](docs/goals.md#run-it-locally) with Python, CLI, Node.js or the local `curiosity_goals` MCP tool. Preview optional instructions with `curious-loop enable . --goals --preview`.
+- [Measure a Python cache](examples/goals.py) and [compare 3,200 synthetic streams](docs/goals.md#results). A mid-batch switch delayed discovery and a common clock produced strong predictions without a causal link.
+
 ## 0.26.0
 
 - [Adjust past agreement](https://263311487-ux.github.io/curious-loop/trail.html?mode=calibrate) while the latest build stays fast. Run `curious-loop trail --calibration-demo` to replay all 33 settings offline.

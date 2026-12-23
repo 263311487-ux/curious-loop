@@ -54,6 +54,27 @@ def _learn(rows):
             yield _Rule(fields, hits >= 29, max(hits, 32 - hits))
 
 
+def _record(events, event):
+    """Validate and copy a new event for either ordered-event policy."""
+    if not isinstance(event, dict) or set(event) != {"id", "facts"}:
+        raise ValueError("Supply exactly id and facts for each event")
+    key, facts = event["id"], event["facts"]
+    if not _name(key) or not isinstance(facts, dict) or not 1 <= len(facts) <= 8:
+        raise ValueError("Use a short local ID and 1–8 flags")
+    if not all(_name(k) and type(v) is bool for k, v in facts.items()):
+        raise ValueError("Use short identifiers and true or false for each flag")
+    if events and facts.keys() != next(iter(events.values())).keys():
+        raise ValueError("Keep the same flags throughout one episode")
+    if key in events:
+        if facts != events[key]:
+            raise ValueError("An event ID was reused with different facts")
+        return False
+    if len(events) >= LIMIT:
+        raise ValueError("Limit an episode to 512 distinct events")
+    events[key] = facts.copy()
+    return True
+
+
 class Watch:
     """One bounded episode in memory. feed returns an update only when warranted."""
 
@@ -71,25 +92,11 @@ class Watch:
 
     def feed(self, event):
         """Accept one verified event. Repeated IDs cannot contribute evidence."""
-        if not isinstance(event, dict) or set(event) != {"id", "facts"}:
-            raise ValueError("Supply exactly id and facts for each event")
-        key, facts = event["id"], event["facts"]
-        if not _name(key) or not isinstance(facts, dict) or not 1 <= len(facts) <= 8:
-            raise ValueError("Use a short local ID and 1–8 flags")
-        if not all(_name(k) and type(v) is bool for k, v in facts.items()):
-            raise ValueError("Use short identifiers and true or false for each flag")
-        if self._events and facts.keys() != next(iter(self._events.values())).keys():
-            raise ValueError("Keep the same flags throughout one episode")
-        if key in self._events:
-            if facts != self._events[key]:
-                raise ValueError("An event ID was reused with different facts")
+        if not _record(self._events, event):
             return None
-        if self.seen >= LIMIT:
-            raise ValueError("Limit an episode to 512 distinct events")
-        self._events[key] = facts.copy()
         if self.status in ("reviewed", "quiet"):
             return None
-        self._batch.append(self._events[key])
+        self._batch.append(self._events[event["id"]])
         if len(self._batch) < (32 if self.seen <= 64 else BLOCK):
             return None
         rows, self._batch = self._batch, []

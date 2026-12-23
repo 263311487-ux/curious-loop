@@ -19,6 +19,11 @@ def parser():
     demos.add_argument("--learn-demo", action="store_true", help="Show how feedback changes the next choice")
     notice = sub.add_parser("notice", help="Find one question in categorical records on stdin")
     notice.add_argument("--demo", action="store_true", help="Compare simulated carriers and packaging offline")
+    goals = sub.add_parser("goals", help="Choose and test a next-event prediction without a target")
+    source = goals.add_mutually_exclusive_group()
+    source.add_argument("--demo", nargs="?", const="switch", choices=("stable", "switch", "noise"),
+                        help="Replay simulated jobs and see which goals survive")
+    source.add_argument("--stream", action="store_true", help="Read one event per line and flush each update")
     trail = sub.add_parser("trail", help="Resume an open comparison when verified evidence arrives")
     mode = trail.add_mutually_exclusive_group()
     mode.add_argument("--demo", action="store_true", help="Replay four outcomes and one dismissal offline")
@@ -42,6 +47,7 @@ def parser():
     enable.add_argument("--drive", action="store_true", help="Add the optional evidence selection routine")
     enable.add_argument("--notice", action="store_true", help="Add the optional question discovery routine")
     enable.add_argument("--watch", action="store_true", help="Ask when an established event pattern breaks")
+    enable.add_argument("--goals", action="store_true", help="Find a new goal in ordered events")
     enable.add_argument("--gap", action="store_true", help="Propose an untried combination that separates two rules")
     enable.add_argument("--trail", action="store_true", help="Follow a comparison across verified turns")
     enable.add_argument("--calibrate", action="store_true",
@@ -309,16 +315,21 @@ def main():
             result = gap.demo() if args.demo else gap.request(sys.stdin)
             print(json.dumps(result, indent=2))
             return 0
-        if args.command == "watch":
-            from . import watch
+        if args.command in ("watch", "goals"):
+            if args.command == "goals":
+                from . import goals as policy
+                replay = policy.goals
+            else:
+                from . import watch as policy
+                replay = policy.watch
             if args.stream:
-                for update in watch.listen(sys.stdin):
+                for update in policy.listen(sys.stdin):
                     print(json.dumps(update), flush=True)
             else:
                 if args.demo:
-                    result = dict(simulated=True, scenario=args.demo, **watch.watch(watch.simulated(args.demo)))
+                    result = dict(simulated=True, scenario=args.demo, **replay(policy.simulated(args.demo)))
                 else:
-                    result = watch.request(sys.stdin)
+                    result = policy.request(sys.stdin)
                 print(json.dumps(result, indent=2))
             return 0
         if args.command == "notice":
@@ -342,7 +353,7 @@ def main():
             from .enable import enable
             print(enable(args.project, args.host, preview=args.preview, backup_dir=args.backup_dir,
                          remember=args.remember, drive=args.drive, notice=args.notice, watch=args.watch,
-                         gap=args.gap, trail=args.trail, calibrate=args.calibrate))
+                         gap=args.gap, trail=args.trail, calibrate=args.calibrate, goals=args.goals))
             return 0
         if args.command == "thought":
             from . import thought

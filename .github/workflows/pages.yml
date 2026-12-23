@@ -19,6 +19,9 @@ on:
       - trail.html
       - trail.js
       - tools/build_trail.py
+      - goals.html
+      - goals.js
+      - tools/build_goals.py
       - curious/data/wonder.md
       - tools/build_wonder.py
       - explore.html
@@ -76,6 +79,7 @@ jobs:
           python -m tools.build_watch _public/watch.html
           python -m tools.build_gap _public/gap.html
           python -m tools.build_trail _public/trail.html
+          python -m tools.build_goals _public/goals.html
           python -m tools.build_explore _public/explore.html
           python -m tools.build_scripts _public/scripts.html
           python -m curious paired --html _public/paired.html
