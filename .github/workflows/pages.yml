@@ -28,6 +28,9 @@ on:
       - resume.html
       - resume.js
       - tools/build_resume.py
+      - discover.html
+      - discover.js
+      - tools/build_discover.py
       - curious/resume.py
       - curious/progress.py
       - curious/goals.py
@@ -91,6 +94,7 @@ jobs:
           python -m tools.build_goals _public/goals.html
           python -m tools.build_progress _public/progress.html
           python -m tools.build_resume _public/resume.html
+          python -m tools.build_discover _public/discover.html
           python -m tools.build_explore _public/explore.html
           python -m tools.build_scripts _public/scripts.html
           python -m curious paired --html _public/paired.html

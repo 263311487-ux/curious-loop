@@ -17,16 +17,18 @@ The model revised its conclusion in the same conversation and left the cause ope
 
 We tested delivery and behavior separately. In an isolated project, Codex CLI's prompt preview included the block once after installation, including from a Git subdirectory. The block was absent before installation and with a same-directory override. In fresh Codex conversations we supplied the startup text as project context, then gave the ordinary tasks above. The checkout figures are invented. Two further Chinese writing tasks produced similarly cautious release copy and similar weekly summaries with and without the routine. These small trials do not measure a persistent drive or guarantee new discoveries.
 
+For a partial table, add `--discover` to [choose an unknown result to check](discover.md).
+
 For ordered yes/no events, add `--goals` to preview or enable [next-event questions](goals.md). The host must supply the observations. Choose `--progress` to focus on [forecasts that have improved](progress.md). Use `--resume` to [revisit predictions across chats](resume.md) when your host provides history.
 
 [Optional memory across chats](remember.md) is off by default. The instructions below use only the current conversation.
 
 ## Enable in one project
 
-Use Python 3.10+ in a virtual environment. Replace `../my-project` with an existing project directory. The first command installs v0.29.0. The previews print the proposed instructions without writing a project file or backup.
+Use Python 3.10+ in a virtual environment. Replace `../my-project` with an existing project directory. The first command installs v0.30.0. The previews print the proposed instructions without writing a project file or backup.
 
 ```sh
-python -m pip install https://github.com/263311487-ux/curious-loop/releases/download/v0.29.0/curious_loop-0.29.0-py3-none-any.whl
+python -m pip install https://github.com/263311487-ux/curious-loop/releases/download/v0.30.0/curious_loop-0.30.0-py3-none-any.whl
 python -m curious enable ../my-project --preview
 python -m curious enable ../my-project --host claude --preview
 ```
@@ -62,7 +64,7 @@ The host decides what to load and how to respond. Compliance varies. The block c
 
 **让你的 AI 拥有自己的好奇心。**
 
-[跨会话重提预测](resume.md#中文说明) · [按学习进展选题](progress.md#中文说明) · [查看两轮周会实测](https://263311487-ux.github.io/curious-loop/wonder.html?lang=zh) · [阅读完整启动说明](../curious/data/wonder.md)
+[自主选取未知结果](discover.md#中文说明) · [跨会话重提预测](resume.md#中文说明) · [按学习进展选题](progress.md#中文说明) · [查看两轮周会实测](https://263311487-ux.github.io/curious-loop/wonder.html?lang=zh) · [阅读完整启动说明](../curious/data/wonder.md)
 
 在项目里启用一次，以后照常给 Codex 或 Claude Code 布置任务。启动说明鼓励它主动找出一个可能改变判断的问题，先做预测，再用已有证据做一次低成本核对。发现影响结论时，直接写进你要的成果。新证据到来时，在同一段对话里重新判断。
 
@@ -83,10 +85,10 @@ The host decides what to load and how to respond. Compliance varies. The block c
 
 ### 选择宿主并预览
 
-建议使用 Python 3.10 或更高版本的虚拟环境。把 `../my-project` 换成已有的项目目录。第一条安装 v0.29.0，后两条分别预览 Codex 和 Claude Code 的启动说明。预览不会写入项目或生成备份。
+建议使用 Python 3.10 或更高版本的虚拟环境。把 `../my-project` 换成已有的项目目录。第一条安装 v0.30.0，后两条分别预览 Codex 和 Claude Code 的启动说明。预览不会写入项目或生成备份。
 
 ```sh
-python -m pip install https://github.com/263311487-ux/curious-loop/releases/download/v0.29.0/curious_loop-0.29.0-py3-none-any.whl
+python -m pip install https://github.com/263311487-ux/curious-loop/releases/download/v0.30.0/curious_loop-0.30.0-py3-none-any.whl
 python -m curious enable ../my-project --preview
 python -m curious enable ../my-project --host claude --preview
 ```

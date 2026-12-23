@@ -4,7 +4,31 @@
 
 Enable it once in a project. As you work, your AI can notice a gap, choose its own question and test a hunch against the evidence it already has. When the facts change, it can revisit the answer without waiting for you to ask.
 
-[**See it change its mind →**](https://263311487-ux.github.io/curious-loop/resume.html) · [Install](#install-for-codex) · [Watch it pick a goal](https://263311487-ux.github.io/curious-loop/goals.html) · [Connect your agent](docs/hosts.md) · [Read the instructions](curious/data/wonder.md) · [简体中文](README.zh-CN.md)
+[**Let the agent choose →**](https://263311487-ux.github.io/curious-loop/discover.html) · [Install](#install-for-codex) · [Connect your agent](docs/hosts.md) · [Algorithm and results](docs/discover.md) · [简体中文](README.zh-CN.md)
+
+### 24 unknowns. Two checks. Where does your agent start?
+
+Each of 12 simulated jobs has two missing results. **Was it fast? Did it retry?** Both forecasts sit at 50%. With no assigned target, the agent checks speed on job 25. That answer could help it predict seven other jobs that used caching alone.
+
+[![After one fast job, the forecast for seven others moves to 90.5%. The agent chooses job 33 to test batching alone.](docs/discover.en.png)](https://263311487-ux.github.io/curious-loop/discover.html)
+
+[**Try a fast finish, then a slow one.**](https://263311487-ux.github.io/curious-loop/discover.html) The forecast for the other cache-only jobs moves to 90.5% or 9.5%. Retry stays at 50%. Set the limit to one and the agent stops there.
+
+Try it on [real Python number checks](examples/discover.py). The agent picks two checks and finds that `int()` accepts `10_024` while an ASCII digits-only pattern rejects it. [When did checking hurt in 2,400 simulations?](docs/discover.md#results)
+
+### Install for Codex
+
+Use Python 3.10+ in a virtual environment. From your project, install the package, run the offline demo and preview the instructions.
+
+```sh
+python -m pip install https://github.com/263311487-ux/curious-loop/releases/download/v0.30.0/curious_loop-0.30.0-py3-none-any.whl
+curious-loop discover --demo
+curious-loop enable . --discover --preview
+```
+
+Remove `--preview` to create `AGENTS.md`. If it exists, add `--backup-dir` with an existing private directory outside the project. For [everyday curiosity](curious/data/wonder.md) alone, omit `--discover` on both calls. Add `--host claude` for Claude Code or `--host gemini` for Gemini CLI. [More modes and hosts](docs/hosts.md) · [Backups and removal](docs/wonder.md#enable-in-one-project)
+
+Start a new chat and give your agent its usual work. The host decides when to invoke the tool. For automatic checks on a result event, wire [Python `explore`](docs/discover.md#connect-a-host) to an approved callback. No background monitoring or changes to model weights.
 
 ### What would make your AI ask again?
 
@@ -108,19 +132,6 @@ curious-loop drive --learn-demo
 
 The optional policy rewards checks that improved predictions on **new cases**. With a stable pattern in a simulation, 85% of its checks reached the useful topic, up from 50%. In a replay of public programming tasks, average error went up slightly. Learning is off by default. [How it learns and when it fails](docs/learning.md) · [Python host](examples/learning.py)
 
-### Install for Codex
-
-From your project, use Python 3.10+ in a virtual environment. Install the package and preview the project instructions.
-
-```sh
-python -m pip install https://github.com/263311487-ux/curious-loop/releases/download/v0.29.0/curious_loop-0.29.0-py3-none-any.whl
-python -m curious enable . --preview
-```
-
-Run `python -m curious enable .` to create `AGENTS.md`. Add `--resume` for [predictions across chats](curious/data/resume.md), `--progress` for [learning progress](curious/data/progress.md), `--goals` for [next-event predictions](curious/data/goals.md), `--calibrate` for [follow-ups with historical pairs](curious/data/calibrate.md), `--trail` for [follow-ups](curious/data/trail.md), `--gap` for [missing comparisons](curious/data/gap.md) or `--watch` for [event rules](curious/data/watch.md). For Claude Code, add `--host claude` to the preview and enable commands to use `CLAUDE.md`. If the file exists, supply `--backup-dir` with a private directory outside the project. [Setup and removal](docs/wonder.md#enable-in-one-project)
-
-Start a new chat in that project and ask for your usual work. There's no special command to remember. Your host decides what it loads and how it responds. This adds project instructions, with no background jobs, extra permissions or changes to model weights.
-
 ### What if nobody gives it a question?
 
 Give the agent a table of orders. In the first 80, every box went through carrier B. **Are the delays tracking the box or the carrier?** Curious Loop asks on its own and checks just the cases where the explanations disagree. In the next batch, 16 of 20 bags with B arrived late, compared with 2 of 20 boxes with A.
@@ -192,7 +203,7 @@ python -m curious trace ../my-project --depth 20
 
 It follows one missing name through committed history and stops at the nearest change or a gap. Here, `check` disappeared and `lint` appeared. Do they check the same files? [See the evidence and limits](docs/field-notes.md#trace-a-local-repository)
 
-[Seventeen offline demos from main](https://263311487-ux.github.io/curious-loop/downloads.html) · [Fixed v0.29.0 downloads](https://github.com/263311487-ux/curious-loop/releases/tag/v0.29.0)
+[Eighteen offline demos from main](https://263311487-ux.github.io/curious-loop/downloads.html) · [Fixed v0.30.0 downloads](https://github.com/263311487-ux/curious-loop/releases/tag/v0.30.0)
 
 [Give feedback](https://github.com/263311487-ux/curious-loop/issues/new?template=feedback.yml) · Issues are public. Use invented examples only.
 

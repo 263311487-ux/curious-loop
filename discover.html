@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Curious Loop · Which answer would teach your AI the most?</title>
+<meta name="description" content="Give your agent two checks and no assigned question. Choose the answers and watch what changes for the other jobs.">
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+:root{--ink:#211d41;--accent:#5038c8;--paper:#f2f3fc;--mint:#8debd3;--night:#26214f;--muted:#57546e;--line:#d6d6ed}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 "Segoe UI","Microsoft YaHei",Arial,sans-serif}
+main{width:min(1100px,92%);margin:auto}
+p,h1,h2,h3,figure{margin:0}
+p{text-wrap:pretty}
+header,nav,footer,.brand,.line,.group,button,.selector,.legend,.legend span,.options{display:flex;align-items:center}
+header,footer,.line{justify-content:space-between;gap:12px}
+header{padding:20px 0 24px}
+nav{gap:20px}
+nav,footer{font-size:14px}
+a,button,summary{font:inherit;color:var(--accent);text-underline-offset:4px;font-weight:600;cursor:pointer}
+button{justify-content:center;background:transparent;border:0;padding:8px 16px;border-radius:24px;gap:8px}
+button svg{width:21px;height:21px;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round}
+#language{border:1px solid #babedc}
+#language:hover{border-color:currentColor}
+.brand{gap:10px;color:var(--ink);font-size:22px;text-decoration:none;letter-spacing:-.7px;font-weight:720}
+.brand svg{width:38px}
+:focus-visible{outline:3px solid #d65020;outline-offset:3px}
+h1{font:700 clamp(34px,4.73vw,57px)/1.12 "Trebuchet MS",Arial,sans-serif;letter-spacing:-.058em;text-wrap:balance}
+h1 em{color:var(--accent);font-family:Georgia,serif;white-space:nowrap}
+html[lang=zh] h1{line-height:1.24;letter-spacing:-.045em}
+html[lang=zh] h1 em{font:inherit}
+html[lang=zh] h1 span,.setting{white-space:nowrap}
+#sub{margin:12px 0 22px;color:var(--muted);font-size:18px;max-width:91ch}
+#desk{background:white;border:1px solid var(--line);border-radius:24px;overflow:hidden;box-shadow:0 16px 48px #3023670b;font-variant-numeric:tabular-nums}
+#controls{padding:14px 28px;border-bottom:1px solid var(--line)}
+.group{gap:14px;font-size:15px;font-weight:650}
+.selector{padding:3px;border-radius:24px;background:var(--paper)}
+.selector button{color:var(--muted);padding:6px 16px;min-width:44px}
+.selector button[aria-pressed=true]{color:white;background:var(--accent)}
+.selector button:hover,#reset:hover{text-decoration:underline}
+#reset{padding:6px 0;font-size:15px}
+#panels{display:grid;grid-template-columns:minmax(0,52%) minmax(0,48%)}
+#evidence,#decision{padding:26px 32px 28px;display:flex;flex-direction:column;justify-content:space-between;gap:20px}
+#evidence h2,#evidence figcaption{font-size:18px;font-weight:700;letter-spacing:-.02em}
+#count,.legend{font-size:14px;color:var(--muted)}
+#matrix{display:grid;grid-template-columns:3.3em repeat(8,1fr) .4em repeat(4,1fr);align-items:center;gap:7px 5px;margin:14px 0;font-size:15px;font-weight:650}
+#matrix .setting{text-align:center;font-size:14px;color:var(--muted);border-bottom:1px solid var(--line);padding-bottom:4px}
+#matrix .setting:first-child{grid-column:2/10}
+#matrix .setting:nth-child(2){grid-column:11/15}
+.legend{gap:20px}
+.legend span{gap:6px}
+.cell{display:grid;place-items:center;width:100%;max-width:30px;aspect-ratio:1;justify-self:center;border-radius:50%;color:#696686;background:#eeeffa;font:600 15px/1 "Segoe UI",sans-serif}
+.cell.active{color:white;background:var(--accent);box-shadow:0 0 0 3px #dfd9ff}
+.cell.yes{color:#025d4c;background:#a8f4df}
+.cell.no{color:#9f371c;background:#ffe2d5}
+.legend .cell{width:17px;font-size:12px}
+.legend .cell.active{box-shadow:none}
+#forecasts{border-top:1px solid var(--line);padding-top:16px}
+.forecast{display:grid;grid-template-columns:11em 1fr 4.1em;gap:12px;align-items:center;margin-top:10px;font-size:15px}
+.forecast b{font:700 18px/1.45 Consolas,monospace;text-align:right;color:var(--accent)}
+.forecast:last-child b{color:var(--muted)}
+.track{position:relative;background:#e8e7f9;height:9px;border-radius:6px}
+.track::after{position:absolute;content:"";top:-3px;bottom:-3px;left:50%;border-left:1px solid #8e89b1}
+.track i{display:block;height:100%;background:var(--accent);border-radius:inherit}
+.forecast:last-child i{background:#8b88ab}
+#decision{background:var(--night);color:white}
+#stage{font:600 14px/1.5 Consolas,"Microsoft YaHei",monospace;letter-spacing:.045em;color:var(--mint)}
+#question{margin:8px 0 12px;font-size:clamp(27px,2.6vw,34px);line-height:1.19;letter-spacing:-.03em;text-wrap:balance}
+html[lang=zh] #question{line-height:1.36;letter-spacing:0}
+html[lang=zh] #desk[data-state=ask] #question{white-space:pre-line;text-wrap:wrap}
+#question:focus-visible{outline:none}
+#decision p,#comparison figcaption{color:#e0def9}
+#comparison,#outcome{border-top:1px solid #514c77;padding-top:14px;font-size:15px}
+.scores,.options{display:flex;gap:12px}
+.scores{margin-top:10px}
+.scores .line{flex:1;gap:6px;background:#393564;padding:8px 14px;border-radius:10px}
+.scores .line:first-child{color:var(--mint);background:#2c435e}
+.scores b{font:700 19px/1.4 Consolas,monospace}
+#outcome{font-size:16px;color:var(--mint)}
+#outcome p{margin-top:6px}
+.options button{flex:1;min-height:46px;background:var(--mint);color:var(--ink);font-weight:700}
+.options button:hover{background:#b5ffeb}
+#slow{color:white;border:1px solid #b4afd7;background:transparent}
+#slow:hover{background:#423e6c}
+.options button:focus-visible{outline-color:#ffab8d}
+footer{align-items:baseline;flex-wrap:wrap;padding:16px 0 28px;color:var(--muted)}
+footer a{white-space:nowrap}
+details{max-width:76%}
+summary{width:fit-content}
+details p{margin-top:8px}
+@media(max-width:1020px){
+ #evidence,#decision{padding:22px;gap:16px}
+ #controls{padding:12px 22px}
+ #sub{font-size:16px}
+ .scores .line{padding:8px 10px}
+ .forecast{gap:8px}
+ #matrix{gap:6px 4px}
+}
+@media(max-width:840px){
+ main{max-width:620px}
+ header{padding:16px 0 20px}
+ #panels{grid-template-columns:minmax(0,1fr)}
+ #evidence{padding-block:16px}
+ #matrix{margin:10px 0}
+ #forecasts{padding-top:12px}
+ .forecast{margin-top:5px}
+ #sub{margin:10px 0 16px}
+ details{max-width:100%}
+}
+@media(max-width:600px){
+ header{padding-bottom:14px}
+ nav{gap:10px;font-size:13px}
+ .brand{gap:6px;font-size:18px}
+ .brand svg{width:29px}
+ #language{padding:7px 10px}
+ h1{font-size:clamp(28px,8.1vw,42px)}
+ #sub{font-size:15px}
+ #desk{border-radius:18px}
+ #controls{padding:9px 16px;gap:8px}
+ #reset span{display:none}
+ #reset{width:36px;height:36px}
+ .group{gap:10px}
+ .group,.selector button{font-size:14px}
+ .selector button{min-width:38px;padding:6px 8px}
+ #evidence,#decision{padding:14px 16px;gap:12px}
+ #evidence h2,#evidence figcaption{font-size:16px}
+ #count,.legend,#matrix,#matrix .setting{font-size:13px}
+ #matrix{gap:6px 3px;grid-template-columns:3.1em repeat(8,1fr) .22em repeat(4,1fr)}
+ .cell{font-size:13px}
+ .legend{gap:14px}
+ .forecast{font-size:14px;grid-template-columns:10.8em 1fr 3.6em}
+ .forecast b{font-size:16px}
+ #decision,#outcome{font-size:15px}
+ #question{font-size:24px;margin:5px 0 8px}
+ #comparison,#outcome{padding-top:9px}
+ #comparison{font-size:14px}
+ .scores{margin-top:6px}
+ .scores b{font-size:17px}
+}
+@media(max-width:380px){
+ nav a{display:none}
+ #evidence,#decision,#controls{padding:12px}
+ #matrix{gap:6px 2px}
+ #matrix .setting{font-size:12px}
+ .cell{font-size:12px}
+ .cell.active{box-shadow:0 0 0 2px #dfd9ff}
+ .legend,.scores{gap:9px}
+ .forecast{font-size:13px}
+ .scores .line{padding:7px 9px}
+}
+@media(max-width:420px){
+ #matrix .setting{font-size:12px}
+ #matrix .setting .size{display:none}
+ html[lang=zh] h1{font-size:8vw}
+}
+@media(forced-colors:active){
+ [aria-pressed=true],.cell.active{outline:2px solid Highlight}
+ .track{forced-color-adjust:none;background:GrayText}
+ .track i,.forecast:last-child i{background:CanvasText}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+<a class="brand" href="https://github.com/263311487-ux/curious-loop"><svg viewBox="0 0 44 44" aria-hidden="true"><ellipse cx="22" cy="22" rx="11" ry="21" transform="rotate(42 22 22)" fill="none" stroke="#4835cd" stroke-width="3.5"/><ellipse cx="22" cy="22" rx="11" ry="21" transform="rotate(-42 22 22)" fill="none" stroke="#4835cd" stroke-width="3.5"/><circle cx="22" cy="22" r="4" fill="#c14427"/></svg>Curious Loop</a>
+<nav><a href="https://github.com/263311487-ux/curious-loop">GitHub ↗</a>
+<button id="language" lang="zh">中文</button></nav>
+</header>
+<h1><span data-zh="哪一个答案，">Which answer would teach your AI </span><em data-zh="最能让 AI 学到东西？">the most?</em></h1>
+<p id="sub" data-zh="过去 24 次模拟任务，缓存和批处理总是一起开关。现在两者分开了。你只需限定核验次数，AI 自己选问题。">In 24 simulated jobs, caching and batching always switched together. Now they run separately. You set the check limit. The agent picks the question.</p>
+<noscript>Enable JavaScript for the replay. 请启用 JavaScript 查看回放。</noscript>
+<div id="desk" hidden>
+<div id="controls" class="line">
+<div class="group" role="group" aria-labelledby="limitLabel">
+<span id="limitLabel" data-zh="最多核验次数">Check limit</span>
+<div class="selector">
+<button data-budget="0">0</button>
+<button data-budget="1">1</button>
+<button data-budget="2">2</button>
+</div>
+</div>
+<button id="reset" aria-labelledby="resetText"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5v6h6M3 11a9 9 0 1 1 3 8"/></svg><span id="resetText" data-zh="从头开始">Start over</span></button>
+</div>
+<div id="panels">
+<section id="evidence" aria-labelledby="jobs">
+<div>
+<div class="line"><h2 id="jobs" data-zh="12 次新任务">12 new jobs</h2><span id="count"></span></div>
+<div id="matrix" role="img"></div>
+<div class="legend" aria-hidden="true">
+<span><i class="cell active">?</i><span data-zh="AI 选中">AI pick</span></span>
+<span><i class="cell yes">✓</i><span data-zh="快">Fast</span></span>
+<span><i class="cell no">×</i><span data-zh="慢">Slow</span></span>
+<span><i class="cell">?</i><span data-zh="未知">Hidden</span></span>
+</div>
+</div>
+<figure id="forecasts">
+<figcaption data-zh="AI 对其他任务的预测">Forecasts for other jobs</figcaption>
+<div class="forecast"><span data-zh="只开缓存，完成快">Fast with cache only</span><div class="track" aria-hidden="true"><i></i></div><b id="cache"></b></div>
+<div class="forecast"><span data-zh="只开批处理，完成快">Fast with batching only</span><div class="track" aria-hidden="true"><i></i></div><b id="batch"></b></div>
+<div class="forecast"><span data-zh="只开缓存，需重试">Retry with cache only</span><div class="track" aria-hidden="true"><i></i></div><b id="retry"></b></div>
+</figure>
+</section>
+<section id="decision" aria-labelledby="question">
+<div aria-live="polite" aria-atomic="true">
+<div id="stage"></div>
+<h2 id="question" tabindex="-1"></h2>
+<p id="reason"></p>
+</div>
+<figure id="comparison">
+<figcaption data-zh="核验一次，预计能让其他预测的总误差降低多少？">Expected drop in total error across other predictions</figcaption>
+<div class="scores">
+<div class="line"><span data-zh="查速度">Speed</span><b id="gain"></b></div>
+<div class="line"><span data-zh="查重试">Retry</span><b id="noise"></b></div>
+</div>
+</figure>
+<div id="outcome" hidden><strong id="result"></strong><p id="takeaway"></p></div>
+<div class="options">
+<button id="fast" data-zh="完成得快">It was fast</button>
+<button id="slow" data-zh="完成得慢">It was slow</button>
+<button id="again" hidden></button>
+</div>
+</section>
+</div>
+</div>
+<footer>
+<details>
+<summary data-zh="模拟实验 · AI 为什么选这个问题？">Simulated experiment · Why choose this question?</summary>
+<p data-zh="前 24 次任务里，两个设置都打开就快，两个都关就慢。重试在两种情况下都各占一半。现在有 8 次只开缓存，4 次只开批处理。每次任务的速度和是否重试都未知，一共有 24 个结果可供选择。">In the first 24 jobs, runs were fast with both settings on and slow with both off. Half needed a retry in each group. The next 8 jobs use caching alone and 4 use batching alone. Each has two hidden outcomes, speed and retry, giving the agent 24 possible checks.</p>
+<p data-zh="AI 分别假设每个未知结果为真或假，计算其他同类预测的平方误差总和预计能降低多少。被查的那一格不计入收益。数值越高，越值得核验。最低门槛为 0.05。这里显示的是模型估计，实际误差可能升高。">For each hidden result, the agent considers both possible answers. It estimates how much the sum of squared probability errors would fall for the other jobs on that outcome. The checked cell earns no credit. Higher scores win, with a minimum of 0.05. These are model estimates. Actual errors can increase.</p>
+<p data-zh="每次点击都在切换预先算好的模拟分支。改变次数上限会重开实验。页面不会读取或存储你的数据，也不会运行真实任务。">Each choice switches between precomputed simulations. Changing the limit restarts the experiment. The page reads no personal data, saves no answers and runs no real jobs.</p>
+</details>
+<a href="https://github.com/263311487-ux/curious-loop/blob/main/docs/discover.md" data-zh="查看算法 ↗">Read the algorithm ↗</a>
+</footer>
+</main>
+<script src="discover.js"></script>
+</body>
+</html>

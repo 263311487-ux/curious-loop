@@ -68,11 +68,12 @@ export function curiosityGoals(input, executable) {
 }
 
 // Check raw keys before JSON.stringify can silently omit an undefined field.
+const record = value => value !== null && typeof value === 'object'
+  && [null, Object.prototype].includes(Object.getPrototypeOf(value))
+const exact = (value, ...keys) => record(value) && Reflect.ownKeys(value).length === keys.length
+  && keys.every(key => Object.hasOwn(value, key))
+
 function resumeInput(input) {
-  const record = value => value !== null && typeof value === 'object'
-    && [null, Object.prototype].includes(Object.getPrototypeOf(value))
-  const exact = (value, ...keys) => record(value) && Reflect.ownKeys(value).length === keys.length
-    && keys.every(key => Object.hasOwn(value, key))
   const event = row => exact(row, 'id', 'facts') && typeof row.id === 'string' && record(row.facts)
     && Object.values(row.facts).every(flag => typeof flag === 'boolean')
   const turn = row => (exact(row, 'dismiss') && typeof row.dismiss === 'string')
@@ -99,6 +100,37 @@ export function curiosityResume(input, executable) {
       && Array.isArray(result.dismissed) && result.dismissed.every(name => typeof name === 'string')
   ) return result
   throw new Error('Unexpected curious-loop resume response')
+}
+
+function discoverInput(input) {
+  // JSON.stringify would turn a NaN into null, creating a hidden result by accident.
+  const flags = (values, partial) => record(values) && Reflect.ownKeys(values).every(key =>
+    typeof key === 'string' && (typeof values[key] === 'boolean' || (partial && values[key] === null)))
+  const row = item => exact(item, 'id', 'conditions', 'results') && typeof item.id === 'string'
+    && flags(item.conditions, false) && flags(item.results, true)
+  const answer = item => exact(item, 'id', 'target', 'value') && typeof item.id === 'string'
+    && typeof item.target === 'string' && typeof item.value === 'boolean'
+  return record(input) && Reflect.ownKeys(input).every(key => ['records', 'budget', 'answers'].includes(key))
+    && Array.isArray(input.records) && input.records.every(row)
+    && (!Object.hasOwn(input, 'budget') || (Number.isInteger(input.budget) && input.budget >= 0 && input.budget <= 8))
+    && (!Object.hasOwn(input, 'answers') || (Array.isArray(input.answers) && input.answers.every(answer)))
+}
+
+// Preserve the original records and budget. Append only outcomes the host verified.
+export function curiosityDiscover(input, executable) {
+  if (!discoverInput(input)) throw new TypeError('Supply records and optional budget and answers')
+  const result = invoke('discover', input, executable, 2 * 1024 * 1024)
+  const remaining = (input.budget ?? 1) - (input.answers?.length ?? 0)
+  if (Array.isArray(result?.trace) && result.remaining === remaining && remaining >= 0) {
+    if (result.action === 'stop' && typeof result.reason === 'string') return result
+    if (result.action === 'ask' && remaining > 0 && typeof result.question === 'string'
+        && typeof result.id === 'string' && typeof result.target === 'string'
+        && Number.isFinite(result.p_true) && result.p_true >= 0 && result.p_true <= 1
+        && Number.isFinite(result.gain) && result.gain > 0
+        && input.records.some(row => row.id === result.id && row.results[result.target] === null)
+        && !input.answers?.some(a => a.id === result.id && a.target === result.target)) return result
+  }
+  throw new Error('Unexpected curious-loop discover response')
 }
 
 export function curiosityNotice(input, executable) {

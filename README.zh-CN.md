@@ -4,7 +4,31 @@
 
 在项目里启用一次，之后照常交代工作。AI 会尝试从手头的资料里发现疑点，自己选一个值得追问的问题，找证据检验猜想。新证据出现时，它可以主动回头修正判断。
 
-[**看 AI 重新追问 →**](https://263311487-ux.github.io/curious-loop/resume.html?lang=zh) · [安装](#在-codex-中安装) · [看 AI 自己选目标](https://263311487-ux.github.io/curious-loop/goals.html?lang=zh) · [接入你的 Agent](docs/hosts.md#中文接入) · [查看启动说明](curious/data/wonder.md) · [English](README.md)
+[**让 AI 自己选一次 →**](https://263311487-ux.github.io/curious-loop/discover.html?lang=zh) · [安装](#在-codex-中安装) · [接入你的 Agent](docs/hosts.md#中文接入) · [算法和实测](docs/discover.md#中文说明) · [English](README.md)
+
+### 24 个未知结果，只能查两个。你的 AI 先查什么？
+
+12 次模拟任务，每次都缺两个答案。**完成得快吗？需要重试吗？** 两件事的预测概率都是 50%。没人指定目标，AI 先查第 25 次任务的速度。因为这个答案还能帮它判断另外 7 次只开缓存的任务。
+
+[![任务 25 完成得快，其他同类任务的预测从 50% 升到 90.5%。AI 接着选择只开批处理的任务 33。](docs/discover.zh.png)](https://263311487-ux.github.io/curious-loop/discover.html?lang=zh)
+
+[**选「完成得快」，再回头试试「完成得慢」。**](https://263311487-ux.github.io/curious-loop/discover.html?lang=zh) 同类任务的预测会变成 90.5% 或 9.5%。重试概率仍然是 50%。把核验上限调成 1，AI 就在这里停下。
+
+用[真实的 Python 数字校验](examples/discover.py)试试。AI 自己挑了两个检查，发现 `int()` 能读懂 `10_024`，只允许 ASCII 数字的正则却不接受它。[在 2,400 组模拟实验中，哪些追问让预测变差了？](docs/discover.md#实测与局限)
+
+### 在 Codex 中安装
+
+在项目目录里，用 Python 3.10 或更高版本的虚拟环境安装。下面三条命令会安装工具、运行离线示例、预览项目说明。
+
+```sh
+python -m pip install https://github.com/263311487-ux/curious-loop/releases/download/v0.30.0/curious_loop-0.30.0-py3-none-any.whl
+curious-loop discover --demo
+curious-loop enable . --discover --preview
+```
+
+确认后去掉 `--preview`，新建 `AGENTS.md`。文件已存在时加 `--backup-dir` 并指定项目外已有的私有目录。只想启用[日常好奇心](curious/data/wonder.md)，两次都省略 `--discover`。Claude Code 加 `--host claude`，Gemini CLI 加 `--host gemini`。[其他能力和宿主](docs/hosts.md#中文接入) · [备份和移除](docs/wonder.md#中文上手)
+
+新开会话照常工作。是否调用由宿主决定。若要在数据就绪时自动核验，接入 [Python 的 `explore`](docs/discover.md#中文说明)，由宿主提供获准调用的函数。没有后台监听，不改变模型权重。
 
 ### 什么会让 AI 重新追问？
 
@@ -110,19 +134,6 @@ curious-loop drive --learn-demo
 
 算法根据查证后对**新样本**的预测改善调整兴趣。模拟中，规律稳定时，查中有用方向的比例从 50% 升至 85%。公开编程任务回放里，平均误差却略有上升。因此默认关闭，宿主可以选择启用。[算法与实测](docs/learning.md#中文说明) · [Python 示例](examples/learning.py)
 
-### 在 Codex 中安装
-
-在自己的项目目录里，使用 Python 3.10 或更高版本的虚拟环境，安装工具并预览将要写入的内容。
-
-```sh
-python -m pip install https://github.com/263311487-ux/curious-loop/releases/download/v0.29.0/curious_loop-0.29.0-py3-none-any.whl
-python -m curious enable . --preview
-```
-
-运行 `python -m curious enable .` 新建 `AGENTS.md`。需要[跨会话重提预测](curious/data/resume.md)时，预览和启用都加 `--resume`。需要[按学习进展选题](curious/data/progress.md)时，预览和启用都加 `--progress`。需要[自主选择预测目标](curious/data/goals.md)时，预览和启用都加 `--goals`。需要[历史校准](curious/data/calibrate.md)时，预览和启用都加 `--calibrate`。需要[跨轮追问](curious/data/trail.md)时，预览和启用都加 `--trail`。需要[设计缺失的对照](curious/data/gap.md)时，预览和启用都加 `--gap`。需要[按事件追问](curious/data/watch.md)时，两次都加 `--watch`。使用 Claude Code 时，在预览和启用命令上都加 `--host claude`，目标文件为 `CLAUDE.md`。如果文件已存在，需加 `--backup-dir` 并指定项目外已有的私有目录，核验备份后才会追加。[启用、备份和移除方法](docs/wonder.md#中文上手)
-
-在项目里新开对话，照常布置任务，不用每次点名调用。实际效果取决于宿主加载了哪些说明、模型如何响应。它不会改动模型权重、增加权限或启动后台任务。
-
 ### 没人出题，AI 能自己发现什么？
 
 给它一张订单表。前 80 单里，所有纸箱都由乙送。**延误跟纸箱有关，还是跟承运商有关？** 算法自己提出问题，只挑两种解释会给出不同预测的订单复核。下一批里，乙送纸袋延误了 16/20 单，甲送纸箱只延误了 2/20 单。
@@ -194,7 +205,7 @@ python -m curious trace ../my-project --depth 20
 
 工具沿着一个缺失的脚本名回查已提交的历史，找到最近一次变化或遇到证据缺口就停。这里 `check` 消失，`lint` 出现了。它们检查的是同一批文件吗？[查看追查依据与限制](docs/field-notes.md#追查本地仓库)
 
-[十七个离线演示，随主分支更新](https://263311487-ux.github.io/curious-loop/downloads.html) · [下载固定版本 v0.29.0](https://github.com/263311487-ux/curious-loop/releases/tag/v0.29.0)
+[十八个离线演示，随主分支更新](https://263311487-ux.github.io/curious-loop/downloads.html) · [下载固定版本 v0.30.0](https://github.com/263311487-ux/curious-loop/releases/tag/v0.30.0)
 
 [反馈问题](https://github.com/263311487-ux/curious-loop/issues/new?template=feedback-zh.yml) · 提交内容会公开，请只用虚构示例。
 

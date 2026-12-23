@@ -9,7 +9,7 @@ def serve() -> None:
         from mcp import types
         from mcp.server.mcpserver import Context, MCPServer
         from mcp.server.mcpserver.exceptions import ToolError
-        from pydantic import ConfigDict, Field, StrictBool, StrictFloat, StrictStr, with_config
+        from pydantic import ConfigDict, Field, StrictBool, StrictFloat, StrictInt, StrictStr, with_config
         from typing_extensions import TypedDict
     except ImportError as exc:
         raise ValueError("Install the mcp extra from the same trusted wheel or checkout.") from exc
@@ -66,6 +66,18 @@ def serve() -> None:
     @strict
     class RecordsTurn(TypedDict):
         records: list[Record]
+
+    @strict
+    class PartialRecord(TypedDict):
+        id: str
+        conditions: dict[str, bool]
+        results: dict[str, bool | None]
+
+    @strict
+    class Answer(TypedDict):
+        id: str
+        target: str
+        value: bool
 
     @strict
     class CalibrationTurn(TypedDict):
@@ -276,6 +288,35 @@ def serve() -> None:
             if len(json.dumps(raw, ensure_ascii=False, separators=(",", ":")).encode("utf8")) > LIMIT:
                 raise ValueError("Limit the input to 2 MiB")
             return resume(turns)
+        except ValueError as exc:
+            raise ToolError(str(exc)) from exc
+
+    @server.tool(annotations=types.ToolAnnotations(
+        readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=False,
+    ))
+    def curiosity_discover(ctx: Context, records: list[PartialRecord],
+                           budget: StrictInt = Field(default=1, ge=0, le=8),
+                           answers: list[Answer] = Field(default_factory=list)) -> dict[str, object]:
+        """Choose one hidden result that could improve predictions for other hidden results.
+
+        Supply up to 512 independent, non-sensitive records with unique local IDs,
+        the same 1–8 prior boolean conditions and 1–8 results, with disjoint names.
+        Results are verified booleans or null for hidden outcomes. No target or
+        candidate list is needed. Keep JSON within 2 MiB. The budget limits checks
+        (0–8, default 1) and grants no permission. On ask, the host may check only
+        the selected id and target using already authorized local evidence. Replay
+        unchanged records and budget with all verified answers in order. Stop if
+        unavailable or dismissed. This local tool runs no checks and stores no history.
+        """
+        from .discover import LIMIT, discover
+
+        raw = ctx.request_context.params["arguments"]
+        if {"budget": 1, "answers": [], **raw} != dict(records=records, budget=budget, answers=answers):
+            raise ToolError("Supply only records, optional budget and optional answers.")
+        try:
+            if len(json.dumps(raw, ensure_ascii=False, separators=(",", ":")).encode("utf8")) > LIMIT:
+                raise ValueError("Limit the input to 2 MiB")
+            return discover(records, budget=budget, answers=answers)
         except ValueError as exc:
             raise ToolError(str(exc)) from exc
 

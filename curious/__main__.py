@@ -13,6 +13,8 @@ def parser():
     cli = argparse.ArgumentParser(prog="curious-loop", description="Give your AI a mind that wonders.")
     cli.add_argument("--version", action="version", version=__version__)
     sub = cli.add_subparsers(required=True, dest="command")
+    discover = sub.add_parser("discover", help="Choose a hidden result that teaches us about other cases")
+    discover.add_argument("--demo", action="store_true", help="Watch a simulated host reveal two results")
     drive = sub.add_parser("drive", help="Select a useful binary check from a JSON request on stdin")
     demos = drive.add_mutually_exclusive_group()
     demos.add_argument("--demo", action="store_true", help="Replay the three-room example offline")
@@ -53,6 +55,7 @@ def parser():
     enable.add_argument("--host", choices=("codex", "claude", "gemini"), default="codex",
                         help="Choose AGENTS.md (default), CLAUDE.md or GEMINI.md.")
     enable.add_argument("--preview", action="store_true", help="Show what would be added without writing")
+    enable.add_argument("--discover", action="store_true", help="Choose an informative missing result")
     enable.add_argument("--drive", action="store_true", help="Add the optional evidence selection routine")
     enable.add_argument("--notice", action="store_true", help="Add the optional question discovery routine")
     enable.add_argument("--watch", action="store_true", help="Ask when an established event pattern breaks")
@@ -305,6 +308,11 @@ def main():
             stream.reconfigure(errors="backslashreplace")
     args = parser().parse_args()
     try:
+        if args.command == "discover":
+            from . import discover
+            result = discover.demo() if args.demo else discover.request(sys.stdin)
+            print(json.dumps(result, indent=2))
+            return 0
         if args.command == "resume":
             from . import resume
             if args.show and args.memory is None:
@@ -392,7 +400,7 @@ def main():
             print(enable(args.project, args.host, preview=args.preview, backup_dir=args.backup_dir,
                          remember=args.remember, drive=args.drive, notice=args.notice, watch=args.watch,
                          gap=args.gap, trail=args.trail, calibrate=args.calibrate, goals=args.goals,
-                         progress=args.progress, resume=args.resume))
+                         progress=args.progress, resume=args.resume, discover=args.discover))
             return 0
         if args.command == "thought":
             from . import thought

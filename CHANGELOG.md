@@ -1,5 +1,11 @@
 # Curious Loop releases
 
+## 0.30.0
+
+- [Choose two results out of 24](https://263311487-ux.github.io/curious-loop/discover.html). A check earns credit only for improving predictions on other unresolved cases. Try `curious-loop discover --demo`.
+- [Connect a host](docs/discover.md). Python `explore` can invoke an approved callback. The CLI, Node.js and read-only MCP tool `curiosity_discover` replay observations without performing checks. Preview with `curious-loop enable . --discover --preview`.
+- [Run real Python number checks](examples/discover.py) and [reproduce 2,400 simulations](docs/discover.md#results). A shared rule can overgeneralize. The model now also considers a separate outcome for each combination of conditions.
+
 ## 0.29.0
 
 - [Replay five chats](https://263311487-ux.github.io/curious-loop/resume.html). The agent can reopen a prediction once after a strong reversal. Dismissing a flag rules it out for the rest of that history.

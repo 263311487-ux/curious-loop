@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "curious-loop"
-version = "0.29.0"
+version = "0.30.0"
 description = "Give your AI a mind that wonders. Help your agent notice a gap, test a hunch and revise its answer."
 requires-python = ">=3.10"
 readme = "README.md"
@@ -29,7 +29,7 @@ include-package-data = false
 curious = [
     "data/stones.csv", "data/pulse.json", "data/signals.json", "data/wonder.md", "data/drive.md",
     "data/notice.md", "data/watch.md", "data/gap.md", "data/trail.md", "data/calibrate.md", "data/goals.md",
-    "data/progress.md", "data/resume.md",
+    "data/progress.md", "data/resume.md", "data/discover.md",
     "data/swebench.csv", "paired/paired.html", "paired/paired-core.js", "paired/paired.js",
     "lab/lab.html", "lab/lab-core.js", "lab/lab-inquiry.js", "lab/lab.js",
     "data/seek.json", "seek/seek.html", "seek/seek-core.js", "seek/seek.js",

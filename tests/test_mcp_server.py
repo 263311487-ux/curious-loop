@@ -49,7 +49,7 @@ class TestMCPServer(TestCase):
                 tools = {t.name: t for t in (await client.list_tools()).tools}
                 self.assertEqual(set(tools), {"curiosity_next", "curiosity_notice", "curiosity_watch",
                                               "curiosity_gap", "curiosity_trail", "curiosity_goals",
-                                              "curiosity_resume"})
+                                              "curiosity_resume", "curiosity_discover"})
                 tool = tools["curiosity_next"]
                 self.assertEqual(tool.name, "curiosity_next")
                 self.assertTrue(tool.annotations.read_only_hint)
@@ -162,6 +162,49 @@ class TestMCPServer(TestCase):
                 await self.check_goals(client, tools["curiosity_goals"])
                 await self.check_progress(client, tools["curiosity_goals"])
                 await self.check_resume(client, tools["curiosity_resume"])
+                await self.check_discover(client, tools["curiosity_discover"])
+
+    async def check_discover(self, client, tool):
+        from curious.discover import discover, simulated
+
+        self.assertTrue(tool.annotations.read_only_hint)
+        self.assertTrue(tool.annotations.idempotent_hint)
+        self.assertFalse(tool.annotations.destructive_hint)
+        self.assertFalse(tool.annotations.open_world_hint)
+        self.assertEqual(set(tool.input_schema["properties"]), {"records", "budget", "answers"})
+        self.assertEqual(tool.input_schema["required"], ["records"])
+        rows = simulated()
+        first = discover(rows)
+        self.assertEqual(first["action"], "ask")
+        answer = dict(id=first["id"], target=first["target"], value=True)
+        for args in (dict(records=[]), dict(records=rows), dict(records=rows, budget=0),
+                     dict(records=rows, answers=[answer]), dict(records=rows, answers=[], budget=8),
+                     dict(records=rows, answers=[dict(answer, value=False)], budget=2), dict(records=rows)):
+            reply = await client.call_tool(tool.name, args)
+            self.assertFalse(reply.is_error, reply)
+            self.assertEqual(reply.structured_content, discover(**args))
+
+        row = dict(id="job", conditions=dict(cache=True), results=dict(fast=None))
+        for invalid in (dict(records="[]"), dict(answers="[]"), dict(answers=None), dict(target="fast"),
+                        dict(candidates=[]), dict(budget=None), dict(budget=True), dict(budget=9),
+                        dict(budget=-1), dict(budget="1"), dict(budget=1.5), dict(unknown=False),
+                        dict(records=[dict(row, extra=True)]), dict(records=[dict(row, conditions=dict(cache=None))]),
+                        dict(records=[dict(row, results=dict(fast=1))]),
+                        dict(records=[dict(row, results=dict(fast="null"))]),
+                        dict(answers=[dict(answer, value=1)]), dict(answers=[dict(answer, value=None)]),
+                        dict(answers=[dict(answer, extra=True)]), dict(answers=[answer], budget=0),
+                        dict(answers=[dict(answer, id="wrong")]), dict(answers=[answer, answer], budget=2)):
+            with self.subTest(invalid=invalid):
+                reply = await client.call_tool(tool.name, {"records": rows, **invalid})
+                self.assertTrue(reply.is_error)
+
+        # Supplementary-plane letters use four UTF-8 bytes each.
+        flags = {"\U00020000" * 63 + str(i): True for i in range(8)}
+        results = {"\U00020001" * 63 + str(i): None for i in range(8)}
+        large = [dict(id=f"job{i}", conditions=flags, results=results) for i in range(512)]
+        reply = await client.call_tool(tool.name, dict(records=large))
+        self.assertTrue(reply.is_error)
+        self.assertIn("2 MiB", reply.content[0].text)
 
     async def check_resume(self, client, tool):
         from curious.resume import resume, simulated

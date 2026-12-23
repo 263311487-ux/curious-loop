@@ -15,7 +15,13 @@ Keep the question, prediction and deciding observation in this conversation. Rev
 
 This routine grants no extra permissions. Never expand the search, execute project code, write a notebook, contact a service or schedule work on the strength of curiosity alone. The modes below apply only when the task includes those inputs and actions. For hosts with project instructions, `curious-loop enable PROJECT` makes the short routine available on startup when the user chooses to install it. Never install it implicitly.
 
-Choose at most one of resume, goals, trail, gap, watch, notice and drive per task.
+Choose at most one of discover, resume, goals, trail, gap, watch, notice and drive per task.
+
+## Pick one unknown result
+
+Use the trusted local `curiosity_discover` tool or installed `curious-loop discover` when the host supplies authorized independent observations and a check could improve other forecasts. Send `{"records":[...]}` with at most 512 records, each with a unique local `id`, the same 1–8 boolean `conditions` and the same 1–8 `results`. Results are booleans or `null` when hidden. Keep requests within 2 MiB. Never encode the answer in an ID or condition. No target is needed.
+
+An `ask` selects one ID and result. Use only a check already authorized for that cell. Stop if unavailable, dismissed or out of scope. The optional `budget` caps checks at 0–8, default 1. Preserve it and replay the original records with verified `answers` appended in order, each containing `id`, `target` and a boolean `value`. Never repeat a check. Stop on `stop`. Report only material verified findings and distinguish estimates from observations.
 
 ## Revisit a prediction across chats
 

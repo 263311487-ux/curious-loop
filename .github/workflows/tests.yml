@@ -30,6 +30,12 @@ jobs:
       - run: python -X utf8 -m tools.build_goals curious-loop-goals.html
       - run: python -X utf8 -m tools.build_progress curious-loop-progress.html
       - run: python -X utf8 -m tools.build_resume curious-loop-resume.html
+      - run: python -X utf8 -m tools.build_discover curious-loop-discover.html
+      - run: curious-loop discover --demo
+        working-directory: ${{ runner.temp }}
+      - run: curious-loop enable . --discover --preview
+        working-directory: ${{ runner.temp }}
+      - run: python -X utf8 -m examples.discover
       - run: curious-loop resume --demo
         working-directory: ${{ runner.temp }}
       - run: curious-loop enable . --resume --preview
