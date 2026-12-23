@@ -1,5 +1,11 @@
 # Curious Loop releases
 
+## 0.23.0
+
+- [Replay two identical histories](https://263311487-ux.github.io/curious-loop/watch.html) or run `curious-loop watch --demo`. See the question at build 96, then reveal 16 new results that confirm or overturn the prediction.
+- [Feed your agent one result at a time](docs/watch.md) with Python `Watch.feed` or `curious-loop watch --stream`. The JSON, Node.js and local MCP `curiosity_watch` interfaces replay one episode. [Preview optional instructions](docs/hosts.md) with `curious-loop enable . --watch --preview`.
+- Compare [seven simulations](tools/evaluate_watch.py) and [a chronological replay of daily bike rentals](tools/replay_watch.py). Strong reversals often triggered a question. Weak shifts rarely met the prediction.
+
 ## 0.22.0
 
 - [Try the bilingual replay](https://263311487-ux.github.io/curious-loop/learning.html) or run `curious-loop drive --learn-demo`. Change one outcome to see how the next choice changes.

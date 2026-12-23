@@ -27,6 +27,13 @@ function invoke(command, input, executable, limit) {
   return JSON.parse(result.stdout)
 }
 
+export function curiosityWatch(input, executable) {
+  const result = invoke('watch', input, executable, 1024 * 1024)
+  if (Number.isInteger(result?.seen) && Array.isArray(result.updates)
+      && typeof result.status === 'string') return result
+  throw new Error('Unexpected curious-loop watch response')
+}
+
 export function curiosityNotice(input, executable) {
   const result = invoke('notice', input, executable, 2 * 1024 * 1024)
   if (result?.action === 'stop' && typeof result.reason === 'string') return result

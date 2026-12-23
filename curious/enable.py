@@ -15,6 +15,8 @@ DRIVE_START = "<!-- curious-loop:drive:start -->"
 DRIVE_END = "<!-- curious-loop:drive:end -->"
 NOTICE_START = "<!-- curious-loop:notice:start -->"
 NOTICE_END = "<!-- curious-loop:notice:end -->"
+WATCH_START = "<!-- curious-loop:watch:start -->"
+WATCH_END = "<!-- curious-loop:watch:end -->"
 MEMORY_START = "<!-- curious-loop:remember:start -->"
 MEMORY_END = "<!-- curious-loop:remember:end -->"
 MEMORY = f"""{MEMORY_START}
@@ -102,7 +104,8 @@ def installed(text):
     for start, end, body, name in ((START, END, block(), "basic"),
                                    (MEMORY_START, MEMORY_END, MEMORY, "remember"),
                                    (DRIVE_START, DRIVE_END, block("drive.md", DRIVE_START, DRIVE_END), "drive"),
-                                   (NOTICE_START, NOTICE_END, block("notice.md", NOTICE_START, NOTICE_END), "notice")):
+                                   (NOTICE_START, NOTICE_END, block("notice.md", NOTICE_START, NOTICE_END), "notice"),
+                                   (WATCH_START, WATCH_END, block("watch.md", WATCH_START, WATCH_END), "watch")):
         if start in text or end in text:
             if (text.count(start) != 1 or text.count(end) != 1 or f"\n{body}" not in f"\n{text}\n"
                     or (name != "basic" and "basic" not in state)):
@@ -112,7 +115,7 @@ def installed(text):
 
 
 def enable(project: Path, host="codex", *, preview=False, backup_dir=None, remember=False, drive=False,
-           notice=False):
+           notice=False, watch=False):
     from . import thought
     path = _target(project, host)
     existed = os.path.lexists(path)
@@ -130,6 +133,8 @@ def enable(project: Path, host="codex", *, preview=False, backup_dir=None, remem
         parts.append(block("drive.md", DRIVE_START, DRIVE_END))
     if notice and "notice" not in state:
         parts.append(block("notice.md", NOTICE_START, NOTICE_END))
+    if watch and "watch" not in state:
+        parts.append(block("watch.md", WATCH_START, WATCH_END))
     if not parts:
         if remember:
             if preview:

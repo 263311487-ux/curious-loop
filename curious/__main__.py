@@ -19,7 +19,12 @@ def parser():
     demos.add_argument("--learn-demo", action="store_true", help="Show how feedback changes the next choice")
     notice = sub.add_parser("notice", help="Find one question in categorical records on stdin")
     notice.add_argument("--demo", action="store_true", help="Compare simulated carriers and packaging offline")
-    sub.add_parser("mcp", help="Serve curiosity_notice and curiosity_next over stdio with the optional MCP SDK")
+    watch = sub.add_parser("watch", help="Learn expectations and ask when verified events contradict them")
+    source = watch.add_mutually_exclusive_group()
+    source.add_argument("--demo", nargs="?", const="shift", choices=("stable", "burst", "shift"),
+                        help="Replay simulated builds offline")
+    source.add_argument("--stream", action="store_true", help="Read one event per line and flush each update")
+    sub.add_parser("mcp", help="Serve curiosity tools over stdio with the optional MCP SDK")
     enable = sub.add_parser("enable", help="Add curiosity to a project's normal AI conversations",
                             description="Create project instructions or append a reviewed block with a backup.")
     enable.add_argument("project", type=Path, help="Existing project directory")
@@ -28,6 +33,7 @@ def parser():
     enable.add_argument("--preview", action="store_true", help="Show what would be added without writing")
     enable.add_argument("--drive", action="store_true", help="Add the optional evidence selection routine")
     enable.add_argument("--notice", action="store_true", help="Add the optional question discovery routine")
+    enable.add_argument("--watch", action="store_true", help="Ask when an established event pattern breaks")
     enable.add_argument("--remember", action="store_true",
                         help="Opt into one open question across chats. Local history retains closed entries.")
     enable.add_argument("--backup-dir", type=Path,
@@ -270,6 +276,18 @@ def main():
             stream.reconfigure(errors="backslashreplace")
     args = parser().parse_args()
     try:
+        if args.command == "watch":
+            from . import watch
+            if args.stream:
+                for update in watch.listen(sys.stdin):
+                    print(json.dumps(update), flush=True)
+            else:
+                if args.demo:
+                    result = dict(simulated=True, scenario=args.demo, **watch.watch(watch.simulated(args.demo)))
+                else:
+                    result = watch.request(sys.stdin)
+                print(json.dumps(result, indent=2))
+            return 0
         if args.command == "notice":
             from . import notice
             result = notice.demo() if args.demo else notice.request(sys.stdin)
@@ -290,7 +308,7 @@ def main():
         if args.command == "enable":
             from .enable import enable
             print(enable(args.project, args.host, preview=args.preview, backup_dir=args.backup_dir,
-                         remember=args.remember, drive=args.drive, notice=args.notice))
+                         remember=args.remember, drive=args.drive, notice=args.notice, watch=args.watch))
             return 0
         if args.command == "thought":
             from . import thought

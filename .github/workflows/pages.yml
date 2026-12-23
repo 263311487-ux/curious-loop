@@ -10,6 +10,9 @@ on:
       - learning.html
       - learning.js
       - tools/build_learning.py
+      - watch.html
+      - watch.js
+      - tools/build_watch.py
       - curious/data/wonder.md
       - tools/build_wonder.py
       - explore.html
@@ -64,6 +67,7 @@ jobs:
           python -m tools.build_home _public/index.html
           python -m tools.build_wonder _public/wonder.html
           python -m tools.build_learning _public/learning.html
+          python -m tools.build_watch _public/watch.html
           python -m tools.build_explore _public/explore.html
           python -m tools.build_scripts _public/scripts.html
           python -m curious paired --html _public/paired.html

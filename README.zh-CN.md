@@ -4,9 +4,24 @@
 
 在项目里启用一次，之后照常交代工作。AI 会尝试从手头的资料里发现疑点，自己选一个值得追问的问题，找证据检验猜想。新证据出现时，它可以主动回头修正判断。
 
-[**动手改变它的下一次选择 →**](https://263311487-ux.github.io/curious-loop/learning.html?lang=zh) · [接入你的 Agent](docs/hosts.md#中文接入) · [自主提问与实测](docs/notice.md#中文说明) · [查看启动说明](curious/data/wonder.md) · [English](README.md)
+[**揭晓接下来的 16 次构建 →**](https://263311487-ux.github.io/curious-loop/watch.html?lang=zh) · [接入你的 Agent](docs/hosts.md#中文接入) · [何时追问与实测](docs/watch.md#中文说明) · [查看启动说明](curious/data/wonder.md) · [English](README.md)
 
-[![同一条线索帮助 B 线预测得更准，下一次 AI 选择查 B 线。](docs/learning.zh.png)](https://263311487-ux.github.io/curious-loop/learning.html?lang=zh)
+### 什么时候值得主动问一句？
+
+没人要求 AI 查缓存。它从构建记录里发现，缓存命中和快速完成通常同时出现、同时消失。可最近 16 次构建，两者**只一致了 2 次**。在第 97 次构建开始前，它问了一个能验证的问题。
+
+**接下来 16 次里，两者还会有至少 8 次不一致吗？**
+
+[![第 96 次构建，AI 给出预测。接下来 16 次构建的结果尚未揭晓。](docs/watch.zh.png)](https://263311487-ux.github.io/curious-loop/watch.html?lang=zh)
+
+[**揭晓后 16 次，再切换结局。**](https://263311487-ux.github.io/curious-loop/watch.html?lang=zh) 两条模拟路径在提问时完全相同。后来，一条的变化持续了，另一条恢复了原样。换成平稳记录，它就不问。
+
+```sh
+curious-loop watch --demo
+curious-loop enable . --watch --preview
+```
+
+宿主提供已经核实的真假条件。[逐条输入事件](docs/watch.md#中文说明)，由算法选规律、定提问时机。回放公开的共享单车日记录时，它在 4 月 22 日问，接下来 16 天里，能有至少 8 天的租借量达到 2,000 次吗？后来 16 天全部达标。这个例子的字段和阈值由人看过数据后选定。变化较弱时，算法容易漏检。
 
 ### AI 能从经验里学会下一次该问什么吗？
 
@@ -23,11 +38,11 @@ curious-loop drive --learn-demo
 在自己的项目目录里，使用 Python 3.10 或更高版本的虚拟环境，安装工具并预览将要写入的内容。
 
 ```sh
-python -m pip install https://github.com/263311487-ux/curious-loop/releases/download/v0.22.0/curious_loop-0.22.0-py3-none-any.whl
+python -m pip install https://github.com/263311487-ux/curious-loop/releases/download/v0.23.0/curious_loop-0.23.0-py3-none-any.whl
 python -m curious enable . --preview
 ```
 
-运行 `python -m curious enable .` 新建 `AGENTS.md`。使用 Claude Code 时，在预览和启用命令上都加 `--host claude`，目标文件为 `CLAUDE.md`。如果文件已存在，需加 `--backup-dir` 并指定项目外已有的私有目录，核验备份后才会追加。[启用、备份和移除方法](docs/wonder.md#中文上手)
+运行 `python -m curious enable .` 新建 `AGENTS.md`。要加上[按事件追问的规则](curious/data/watch.md)，预览和启用时都加 `--watch`。使用 Claude Code 时，在预览和启用命令上都加 `--host claude`，目标文件为 `CLAUDE.md`。如果文件已存在，需加 `--backup-dir` 并指定项目外已有的私有目录，核验备份后才会追加。[启用、备份和移除方法](docs/wonder.md#中文上手)
 
 在项目里新开对话，照常布置任务，不用每次点名调用。实际效果取决于宿主加载了哪些说明、模型如何响应。它不会改动模型权重、增加权限或启动后台任务。
 
@@ -102,7 +117,7 @@ python -m curious trace ../my-project --depth 20
 
 工具沿着一个缺失的脚本名回查已提交的历史，找到最近一次变化或遇到证据缺口就停。这里 `check` 消失，`lint` 出现了。它们检查的是同一批文件吗？[查看追查依据与限制](docs/field-notes.md#追查本地仓库)
 
-[十一个离线演示，随主分支更新](https://263311487-ux.github.io/curious-loop/downloads.html) · [下载固定版本 v0.22.0](https://github.com/263311487-ux/curious-loop/releases/tag/v0.22.0)
+[十二个离线演示，随主分支更新](https://263311487-ux.github.io/curious-loop/downloads.html) · [下载固定版本 v0.23.0](https://github.com/263311487-ux/curious-loop/releases/tag/v0.23.0)
 
 [反馈问题](https://github.com/263311487-ux/curious-loop/issues/new?template=feedback-zh.yml) · 提交内容会公开，请只用虚构示例。
 

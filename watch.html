@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Curious Loop · When will it speak up?</title>
+<meta name="description" content="Replay a stream of simulated builds. See when an AI asks its own question and whether the next 16 builds back it up.">
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+:root{--ink:#211d41;--accent:#5038c8;--paper:#f2f3fc;--mint:#8debd3;--night:#26214f;--muted:#57546e;--line:#d6d6ed;--rust:#bc4729}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 "Segoe UI","Microsoft YaHei",Arial,sans-serif}
+main{width:min(1100px,92%);margin:auto}
+p,h1,h2,fieldset,figure{margin:0}
+header,nav,footer,.brand,fieldset,.options,figcaption,.key,.controls,#advance,.metrics{display:flex;align-items:center}
+header,footer,fieldset,figcaption{justify-content:space-between;gap:12px}
+header{padding:20px 0 28px}
+nav{gap:20px}
+a,button{font:inherit;color:var(--accent);text-underline-offset:4px;font-weight:600}
+.brand{gap:10px;color:var(--ink);font-size:22px;text-decoration:none;letter-spacing:-.7px;font-weight:720}
+.brand svg{width:38px}
+button,input,label{cursor:pointer}
+button{background:transparent;border:1px solid #babedc;border-radius:24px;padding:8px 16px}
+button:hover:not(:disabled){border-color:currentColor}
+button:disabled{cursor:default;opacity:.4}
+:focus-visible,input:focus-visible+span{outline:3px solid #d65020;outline-offset:3px}
+h1{font:700 clamp(36px,5.5vw,72px)/1.14 "Trebuchet MS",Arial,sans-serif;letter-spacing:-.058em;text-wrap:balance}
+h1 em{color:var(--accent);font-family:Georgia,serif}
+html[lang=zh] h1{line-height:1.24;letter-spacing:-.045em}
+html[lang=zh] h1 em{font:inherit}
+#sub{margin:13px 0 24px;color:var(--muted);font-size:18px;text-wrap:pretty}
+#desk{display:grid;grid-template-columns:55% 45%;background:white;border:1px solid var(--line);border-radius:24px;overflow:hidden;box-shadow:0 16px 48px #3023670b}
+section{min-width:0;display:flex;flex-direction:column;padding:28px 32px;gap:20px}
+fieldset{padding:0;min-width:0;border:0}
+legend{float:left;font-weight:650;padding:0;font-size:18px}
+.options{background:var(--paper);padding:3px;border-radius:13px}
+.options label{position:relative;flex:1}
+.options span{display:block;text-align:center;padding:8px 14px;white-space:nowrap;border-radius:10px;color:var(--muted);font-weight:600;font-size:15px}
+.options input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0}
+.options label:hover span{color:var(--accent);text-decoration:underline}
+.options input:checked+span{background:var(--accent);color:white}
+figure{flex:1;display:flex;flex-direction:column;gap:8px}
+figcaption{font-size:14px;color:var(--muted);padding:0 10px}
+.key{gap:6px}
+.key~.key{margin-right:auto}
+.key:first-of-type{margin-left:auto}
+.mark{display:block;position:relative;justify-self:center;width:min(100%,15px);aspect-ratio:1;border-radius:50%;background:var(--accent)}
+.key .mark{width:12px}
+.miss{background:none}
+.miss::before,.miss::after{content:"";width:115%;height:22%;background:var(--rust);border-radius:4px;position:absolute;left:-7.5%;top:39%;transform:rotate(45deg)}
+.miss::after{transform:rotate(-45deg)}
+.unseen{background:none;border:1px dashed #9b99b9}
+#stages{flex:1;display:grid;grid-template-rows:repeat(7,1fr);gap:2px}
+.batch{display:grid;grid-template-columns:68px minmax(0,1fr) 58px;gap:12px;align-items:center;padding:0 10px;min-height:36px;border:1px solid transparent;border-radius:10px;color:var(--muted);font-size:15px;font-variant-numeric:tabular-nums;text-align:left;font-weight:500}
+.batch strong{text-align:right;font:600 17px/1.3 Consolas,monospace;color:var(--ink)}
+.batch:hover,.batch[aria-current=true]{background:var(--paper);color:var(--accent)}
+.batch[aria-current=true]{box-shadow:inset 3px 0 var(--accent);font-weight:700}
+.batch[aria-current=true] strong{color:var(--accent)}
+.batch:focus-visible{outline-offset:0}
+.dots{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:4px;align-items:center}
+.controls{border-top:1px solid var(--line);padding-top:15px;gap:12px}
+.controls button{display:grid;place-items:center;padding:0;flex:none;width:36px;height:36px}
+.controls svg,#advance svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#timeline{margin:0;min-width:0;flex:1;accent-color:var(--accent);height:36px}
+#position{min-width:75px;text-align:right;font:600 17px/1 Consolas,monospace}
+#response{position:relative;isolation:isolate;background:var(--night);color:white;justify-content:space-between}
+#orbit{position:absolute;z-index:-1;top:0;right:0;width:125px;opacity:.25}
+#stage{font:600 14px/1.45 Consolas,"Microsoft YaHei",monospace;letter-spacing:.05em;color:var(--mint)}
+h2{margin-top:14px;font-size:clamp(25px,2.35vw,31px);line-height:1.25;letter-spacing:-.03em;text-wrap:pretty}
+html[lang=zh] h2{line-height:1.4;letter-spacing:0}
+.metrics{gap:20px;border-block:1px solid #514c77;padding:14px 0}
+.metrics div{flex:1;display:flex;flex-direction:column;color:#e0def9;font-size:15px}
+.metrics strong{font:700 38px/1.2 Consolas,monospace;color:white;letter-spacing:-.04em}
+.metrics #current{color:var(--mint)}
+.metrics svg{width:32px;stroke:#afa4eb;fill:none;stroke-width:2}
+#detail{color:#e0def9;font-size:17px;text-wrap:pretty}
+#advance{justify-content:center;gap:14px;font-size:16px;line-height:1.4;background:var(--mint);color:var(--ink);border:0;min-height:46px;font-weight:700}
+#advance svg{flex:none}
+#advance:hover{background:#aeffed}
+footer,nav,small{font-size:14px}
+footer{flex-wrap:wrap;color:var(--muted);padding:18px 0 32px}
+footer a{white-space:nowrap}
+@media(max-width:1000px){
+ section{padding:22px;gap:15px}#sub,#detail{font-size:16px}.options span{padding:8px 10px}
+ .batch{gap:8px;grid-template-columns:58px minmax(0,1fr) 48px;font-size:14px}.batch strong{font-size:16px}
+ .dots{gap:3px}.metrics{gap:12px}.metrics strong{font-size:32px}
+}
+@media(max-width:830px){
+ main{max-width:630px}header{padding:16px 0 20px}
+ #desk{grid-template-columns:minmax(0,1fr)}#sub{margin-bottom:16px}.batch{min-height:32px}
+ #desk section{gap:14px}.controls{padding-top:10px}
+}
+@media(max-width:540px){
+ header{padding-bottom:15px}nav,.brand{gap:8px;font-size:13px}.brand{font-size:18px}.brand svg{width:29px}button{padding:7px 9px}
+ h1{font-size:clamp(29px,8.1vw,44px)}#sub{font-size:15px;margin-top:8px}section{padding:16px}#desk{border-radius:18px}
+ legend{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ .options{width:100%}.options span{font-size:14px;padding:8px 3px}
+ figcaption{font-size:12px;gap:6px;padding:0 5px}.key{gap:4px}.key .mark{width:10px}
+ .batch{padding:0 4px;gap:5px;grid-template-columns:47px minmax(0,1fr) 40px;font-size:12px;min-height:29px}
+ .batch strong{font-size:13px}.dots{gap:3px}.controls{gap:8px}#position{font-size:15px;min-width:62px}
+ h2{margin-top:9px;font-size:22px}.metrics{padding:11px 0}.metrics div{font-size:13px}
+ #advance{font-size:15px}#stage{font-size:13px}
+}
+@media(max-width:365px){nav a{display:none}.dots{gap:2px}section{padding:12px}.options span{font-size:13px}figcaption{gap:4px}.metrics strong{font-size:27px}}
+@media(forced-colors:active){
+ input:checked+span,.batch[aria-current=true]{outline:2px solid Highlight;text-decoration:underline}
+ .mark:not(.miss,.unseen),.miss::before,.miss::after{background:CanvasText;forced-color-adjust:none}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+<a class="brand" href="https://github.com/263311487-ux/curious-loop"><svg viewBox="0 0 44 44" aria-hidden="true"><ellipse cx="22" cy="22" rx="11" ry="21" transform="rotate(42 22 22)" fill="none" stroke="#4835cd" stroke-width="3.5"/><ellipse cx="22" cy="22" rx="11" ry="21" transform="rotate(-42 22 22)" fill="none" stroke="#4835cd" stroke-width="3.5"/><circle cx="22" cy="22" r="4" fill="#c14427"/></svg>Curious Loop</a>
+<nav><a href="https://github.com/263311487-ux/curious-loop">GitHub ↗</a><button id="language" lang="zh">中文</button></nav>
+</header>
+<h1><span data-zh="AI 什么时候会">When will it </span><em data-zh="主动提问？">speak up?</em></h1>
+<p id="sub" data-zh="AI 逐条收到构建记录。每条都记着是否命中缓存、是否快速完成。没人给它目标，也没人指定问题。">The AI gets one record per build with two flags for cache hits and fast finishes. Nobody gives it a goal or a question.</p>
+<noscript>Enable JavaScript for the replay. 请启用 JavaScript 查看回放。</noscript>
+<div id="desk" hidden>
+<section>
+<fieldset id="scenarios">
+<legend data-zh="模拟走向">Scenario</legend>
+<div class="options">
+<label><input type="radio" name="scenario" id="stable" value="stable"><span data-zh="平常">Steady</span></label>
+<label><input type="radio" name="scenario" id="burst" value="burst"><span data-zh="变化 A">Change A</span></label>
+<label><input type="radio" name="scenario" id="shift" value="shift" checked><span data-zh="变化 B">Change B</span></label>
+</div>
+</fieldset>
+<figure>
+<figcaption>
+<b data-zh="构建序号">Builds</b>
+<span class="key"><i class="mark" aria-hidden="true"></i><span data-zh="一致">Match</span></span>
+<span class="key"><i class="mark miss" aria-hidden="true"></i><span data-zh="不一致">Mismatch</span></span>
+<b data-zh="一致次数">Matches</b>
+</figcaption>
+<div id="stages"></div>
+</figure>
+<div class="controls">
+<button id="back"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M13 4l-6 6 6 6"/></svg></button>
+<input id="timeline" type="range" min="1" max="112" value="96" step="1">
+<button id="forward"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 4l6 6-6 6"/></svg></button>
+<output for="timeline" id="position"></output>
+</div>
+</section>
+<section id="response" aria-live="polite">
+<svg id="orbit" viewBox="0 0 160 160" fill="none" stroke="#ae9dff" stroke-width="1.5" aria-hidden="true"><ellipse cx="80" cy="80" rx="32" ry="76" transform="rotate(49 80 80)"/><ellipse cx="80" cy="80" rx="32" ry="76" transform="rotate(-49 80 80)"/><circle cx="80" cy="80" r="7" fill="#8debd3" stroke="none"/></svg>
+<div><div id="stage"></div><h2 id="question"></h2></div>
+<div class="metrics">
+<div><span id="beforeLabel"></span><strong id="before"></strong></div>
+<svg viewBox="0 0 32 20" aria-hidden="true"><path d="M1 10h28M20 1l9 9-9 9"/></svg>
+<div><span id="currentLabel"></span><strong id="current"></strong></div>
+</div>
+<p id="detail"></p>
+<button id="advance"><span id="next"></span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 10h16M11 3l7 7-7 7"/></svg></button>
+</section>
+</div>
+<footer><small data-zh="模拟回放。两项同时为是或同时为否，记为一致。仅凭这些记录无法判断因果。">Simulated replay. A match means both flags are on or both are off. These records alone cannot establish cause.</small>
+<a href="https://github.com/263311487-ux/curious-loop/blob/main/docs/watch.md" data-zh="查看判定方法 ↗">How it works ↗</a></footer>
+</main>
+<script src="watch.js"></script>
+</body>
+</html>

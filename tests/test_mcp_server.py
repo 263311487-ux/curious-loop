@@ -29,6 +29,7 @@ class TestMCPServer(TestCase):
 
         from curious.drive import decide
         from curious.notice import notice
+        from curious.watch import simulated, watch
 
         server = StdioServerParameters(
             command=sys.executable,
@@ -45,7 +46,7 @@ class TestMCPServer(TestCase):
             async with stdio_client(server) as streams, ClientSession(*streams) as client:
                 await client.initialize()
                 tools = {t.name: t for t in (await client.list_tools()).tools}
-                self.assertEqual(set(tools), {"curiosity_next", "curiosity_notice"})
+                self.assertEqual(set(tools), {"curiosity_next", "curiosity_notice", "curiosity_watch"})
                 tool = tools["curiosity_next"]
                 self.assertEqual(tool.name, "curiosity_next")
                 self.assertTrue(tool.annotations.read_only_hint)
@@ -104,3 +105,16 @@ class TestMCPServer(TestCase):
                              dict(rows=[dict(a="yes", b=True)]), dict(rows=rows, holdout=[{"x": "1"}])):
                     with self.subTest(args=args):
                         self.assertTrue((await client.call_tool(tool.name, args)).is_error)
+
+                tool = tools["curiosity_watch"]
+                self.assertTrue(tool.annotations.read_only_hint)
+                self.assertFalse(tool.annotations.open_world_hint)
+                self.assertEqual(set(tool.input_schema["properties"]), {"events"})
+                for events in ([], simulated("burst")[:96], simulated("shift"), simulated("burst")):
+                    reply = await client.call_tool(tool.name, {"events": events})
+                    self.assertFalse(reply.is_error, reply)
+                    self.assertEqual(reply.structured_content, watch(events))
+                for args in (dict(events="[]"), dict(events=[], budget=1),
+                             dict(events=[dict(id="e", facts=dict(a=1))]),
+                             dict(events=[dict(id="e", facts=dict(a=True), outcome=False)])):
+                    self.assertTrue((await client.call_tool(tool.name, args)).is_error)

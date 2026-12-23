@@ -4,9 +4,22 @@
 
 Enable it once in a project. As you work, your AI can notice a gap, choose its own question and test a hunch against the evidence it already has. When the facts change, it can revisit the answer without waiting for you to ask.
 
-[**Change what it learns →**](https://263311487-ux.github.io/curious-loop/learning.html) · [Connect your agent](docs/hosts.md) · [How it finds a question](docs/notice.md) · [Read the instructions](curious/data/wonder.md) · [简体中文](README.zh-CN.md)
+[**Reveal the next 16 builds →**](https://263311487-ux.github.io/curious-loop/watch.html) · [Connect your agent](docs/hosts.md) · [How it decides when to ask](docs/watch.md) · [Read the instructions](curious/data/wonder.md) · [简体中文](README.zh-CN.md)
 
-[![After two checks, the agent prefers line B because its predictions improved on a fresh job.](docs/learning.en.png)](https://263311487-ux.github.io/curious-loop/learning.html)
+### When should an agent interrupt?
+
+Nobody told it to check the cache. It learned that a cache hit and a fast build usually went together. Then they matched just **2 times in 16**. Before build 97, the agent asks whether they'll disagree at least 8 more times in the next 16 builds.
+
+[![At build 96 the agent commits to a prediction. The next 16 builds are still hidden.](docs/watch.en.png)](https://263311487-ux.github.io/curious-loop/watch.html)
+
+[**Reveal the next 16 builds.**](https://263311487-ux.github.io/curious-loop/watch.html) Then switch endings. Both simulated histories are identical up to the question. One change lasts, the other disappears. With a stable history the agent stays quiet.
+
+```sh
+curious-loop watch --demo
+curious-loop enable . --watch --preview
+```
+
+Your host supplies verified yes/no facts. [Feed them one event at a time](docs/watch.md) to let the algorithm choose a pattern and a time to ask. In a [public bike rental replay](docs/watch.md#daily-bike-rentals) it asked on April 22 whether at least 8 of the next 16 days would reach 2,000 rentals. All 16 did. We chose the fields and thresholds after seeing the data. Small changes are easy to miss.
 
 ### Can it learn what to ask next?
 
@@ -23,11 +36,11 @@ The optional policy rewards checks that improved predictions on **new cases**. W
 From your project, use Python 3.10+ in a virtual environment. Install the package and preview the project instructions.
 
 ```sh
-python -m pip install https://github.com/263311487-ux/curious-loop/releases/download/v0.22.0/curious_loop-0.22.0-py3-none-any.whl
+python -m pip install https://github.com/263311487-ux/curious-loop/releases/download/v0.23.0/curious_loop-0.23.0-py3-none-any.whl
 python -m curious enable . --preview
 ```
 
-Run `python -m curious enable .` to create `AGENTS.md`. For Claude Code, add `--host claude` to the preview and enable commands to use `CLAUDE.md`. If the file exists, supply `--backup-dir` with a private directory outside the project. [Setup and removal](docs/wonder.md#enable-in-one-project)
+Run `python -m curious enable .` to create `AGENTS.md`. Add `--watch` to both preview and enable for [the optional event rules](curious/data/watch.md). For Claude Code, add `--host claude` to the preview and enable commands to use `CLAUDE.md`. If the file exists, supply `--backup-dir` with a private directory outside the project. [Setup and removal](docs/wonder.md#enable-in-one-project)
 
 Start a new chat in that project and ask for your usual work. There's no special command to remember. Your host decides what it loads and how it responds. This adds project instructions, with no background jobs, extra permissions or changes to model weights.
 
@@ -102,7 +115,7 @@ python -m curious trace ../my-project --depth 20
 
 It follows one missing name through committed history and stops at the nearest change or a gap. Here, `check` disappeared and `lint` appeared. Do they check the same files? [See the evidence and limits](docs/field-notes.md#trace-a-local-repository)
 
-[Eleven offline demos from main](https://263311487-ux.github.io/curious-loop/downloads.html) · [Fixed v0.22.0 downloads](https://github.com/263311487-ux/curious-loop/releases/tag/v0.22.0)
+[Twelve offline demos from main](https://263311487-ux.github.io/curious-loop/downloads.html) · [Fixed v0.23.0 downloads](https://github.com/263311487-ux/curious-loop/releases/tag/v0.23.0)
 
 [Give feedback](https://github.com/263311487-ux/curious-loop/issues/new?template=feedback.yml) · Issues are public. Use invented examples only.
 

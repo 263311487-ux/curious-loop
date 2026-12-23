@@ -46,6 +46,11 @@ def serve() -> None:
         round: int
         lessons: list[Lesson]
 
+    @strict
+    class Event(TypedDict):
+        id: str
+        facts: dict[str, bool]
+
     server = MCPServer("Curious Loop", log_level="WARNING")
 
     @server.tool(annotations=types.ToolAnnotations(
@@ -102,6 +107,27 @@ def serve() -> None:
             raise ToolError("Supply only rows and an optional holdout as arrays of string records.")
         try:
             return notice(rows, holdout)
+        except ValueError as exc:
+            raise ToolError(str(exc)) from exc
+
+    @server.tool(annotations=types.ToolAnnotations(
+        readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=False,
+    ))
+    def curiosity_watch(ctx: Context, events: list[Event]) -> dict[str, object]:
+        """Replay up to 512 ordered, verified events and ask once when a pattern breaks.
+
+        Use a unique local ID and the same 1–8 boolean facts for each event. No target
+        required. Supply the complete authorized prefix on each call. Do not reuse
+        observations under fresh IDs. Only report new updates, identified by action
+        and event position. A question needs 16 subsequent events for review.
+        This local tool neither stores records nor runs a background monitor.
+        """
+        from .watch import watch
+
+        if ctx.request_context.params["arguments"] != {"events": events}:
+            raise ToolError("Supply only events as an array.")
+        try:
+            return watch(events)
         except ValueError as exc:
             raise ToolError(str(exc)) from exc
 
