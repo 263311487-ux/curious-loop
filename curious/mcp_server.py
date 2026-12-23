@@ -54,6 +54,10 @@ def serve() -> None:
         facts: dict[str, bool]
 
     @strict
+    class EventsTurn(TypedDict):
+        events: list[Event]
+
+    @strict
     class Record(TypedDict):
         id: str
         conditions: dict[str, bool]
@@ -243,6 +247,35 @@ def serve() -> None:
             if len(json.dumps(raw, ensure_ascii=False, separators=(",", ":")).encode("utf8")) > LIMIT:
                 raise ValueError("Limit the input to 2 MiB")
             return trail(turns)
+        except ValueError as exc:
+            raise ToolError(str(exc)) from exc
+
+    @server.tool(annotations=types.ToolAnnotations(
+        readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=False,
+    ))
+    def curiosity_resume(ctx: Context, turns: list[EventsTurn | DismissTurn]) -> dict[str, object]:
+        """Continue next-event learning across sessions from a complete authorized history.
+
+        Replay up to 64 ordered turns and 2 MiB of JSON. Each turn has either up to
+        512 verified events or, only on explicit user dismissal, a known flag to
+        exclude permanently as source or target. Preserve dismissals. Use at most
+        2,048 distinct events with stable local IDs and the same 1–8 boolean facts.
+        Keep adjacent pairs independent. Never include personal or sensitive data.
+        A prediction needs 192 events to emerge and 64 more to review. A strong
+        reversal can reopen it once. The cost is fixed at 0.05 Brier points.
+        Report only material final-turn updates, once per (action, at, target).
+        Stay silent on dismissal and unchanged pending questions. This local tool
+        stores no history, collects no extra data and runs no experiments.
+        """
+        from .resume import LIMIT, resume
+
+        raw = ctx.request_context.params["arguments"]
+        if raw != {"turns": turns}:
+            raise ToolError("Supply only turns as an array.")
+        try:
+            if len(json.dumps(raw, ensure_ascii=False, separators=(",", ":")).encode("utf8")) > LIMIT:
+                raise ValueError("Limit the input to 2 MiB")
+            return resume(turns)
         except ValueError as exc:
             raise ToolError(str(exc)) from exc
 

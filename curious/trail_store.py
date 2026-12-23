@@ -1,4 +1,4 @@
-"""Explicit local trail history, separate from the one-question notebook."""
+"""Shared append-only storage for trail and resume, separate from the text notebook."""
 
 from hashlib import sha256
 import json
@@ -18,7 +18,7 @@ def _private(directory):
             raise ValueError("Use a private directory owned by your account (0700)")
 
 
-def _location(directory):
+def _location(directory, namespace="trail"):
     root = Path.cwd()
     _private(directory)
     folder = directory.resolve(strict=True)
@@ -27,7 +27,7 @@ def _location(directory):
     info = root.stat()
     identity = [os.path.normcase(str(root)), info.st_dev, info.st_ino]
     key = sha256(json.dumps(identity).encode()).hexdigest()
-    return folder / ("trail-" + key)
+    return folder / f"{namespace}-{key}"
 
 
 def _entry(store, number, turn):
@@ -36,7 +36,7 @@ def _entry(store, number, turn):
     return dict(turn=turn, checksum=sha256(payload).hexdigest())
 
 
-def _load(store):
+def _load(store, *, max_turns, limit):
     if not os.path.lexists(store):
         return [], 0
     _private(store)
@@ -44,8 +44,8 @@ def _load(store):
     for path in store.iterdir():
         if re.fullmatch(r"\.[a-f0-9]{32}\.pending", path.name):
             continue
-        if not re.fullmatch(r"[0-9]{3}\.json", path.name) or count >= trail.MAX_TURNS:
-            raise ValueError("Unexpected entry in trail directory")
+        if not re.fullmatch(r"[0-9]{3}\.json", path.name) or count >= max_turns:
+            raise ValueError("Unexpected entry in history directory")
         count += 1
     turns = []
     size = 0
@@ -53,27 +53,36 @@ def _load(store):
         path = store / f"{i:03}.json"
         before = path.lstat()
         size += before.st_size
-        if not scope._plain(before) or size > trail.LIMIT:
-            raise ValueError("Expected plain trail entries totaling at most 2 MiB")
+        if not scope._plain(before) or size > limit:
+            raise ValueError(f"Expected plain history entries totaling at most {limit:,} bytes")
         with open(path, "rb", opener=scope._open) as stream:
             info = os.fstat(stream.fileno())
             if not scope._plain(info) or not os.path.samestat(before, info):
-                raise ValueError("Trail entry changed during read")
+                raise ValueError("History entry changed during read")
             raw = stream.read(before.st_size + 1)
         if len(raw) != before.st_size:
-            raise ValueError("Trail entry changed size")
+            raise ValueError("History entry changed size")
         row = json.loads(raw.decode("utf8"), object_pairs_hook=_unique)
         if (not isinstance(row, dict) or set(row) != {"turn", "checksum"}
                 or not isinstance(row["turn"], dict)
                 or row != _entry(store, i, row["turn"])):
-            raise ValueError("Damaged or misplaced trail entry")
+            raise ValueError("Damaged or misplaced history entry")
         turns.append(row["turn"])
     return turns, size
 
 
+def _append(store, number, turn, size, limit):
+    entry = _entry(store, number, turn)
+    if size + len(json.dumps(entry, ensure_ascii=False).encode("utf8")) + 1 > limit:
+        raise ValueError(f"Limit the stored history to {limit:,} bytes including entry metadata")
+    store.mkdir(mode=0o700, exist_ok=True)
+    _private(store)
+    thought._publish(store / f"{number:03}.json", entry)
+
+
 def run(directory, stream):
     store = _location(directory)
-    history, size = _load(store)
+    history, size = _load(store, max_turns=trail.MAX_TURNS, limit=trail.LIMIT)
     state = trail.trail(history)
     if stream is None:
         return state | dict(snapshot=True)
@@ -92,11 +101,5 @@ def run(directory, stream):
         fields = ("at", "records", "map", "dismissed", "calibration_records")
         return {k: state[k] for k in fields if k in state} | dict(action="quiet")
     result = trail.trail(history + [turn])
-    number = len(history) + 1
-    entry = _entry(store, number, turn)
-    if size + len(json.dumps(entry, ensure_ascii=False).encode("utf8")) + 1 > trail.LIMIT:
-        raise ValueError("Limit the stored history to 2 MiB including entry metadata")
-    store.mkdir(mode=0o700, exist_ok=True)
-    _private(store)
-    thought._publish(store / f"{number:03}.json", entry)
+    _append(store, len(history) + 1, turn, size, trail.LIMIT)
     return result

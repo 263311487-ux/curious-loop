@@ -27,6 +27,12 @@ def parser():
     source.add_argument("--stream", action="store_true", help="Read one event per line and flush each update")
     goals.add_argument("--progress", action="store_true", help="Choose predictions that are improving on fresh events")
     goals.add_argument("--cost", type=float, help="Minimum Brier improvement with --progress (0.01–1, default 0.05)")
+    resume = sub.add_parser("resume", help="Carry a prediction across chats and revisit it when a pattern reverses")
+    mode = resume.add_mutually_exclusive_group()
+    mode.add_argument("--demo", nargs="?", const="reverse", choices=("reverse", "stable", "dismiss"),
+                      help="Replay simulated jobs over multiple chats")
+    mode.add_argument("--memory", type=Path, help="Append one turn in a private directory outside the project")
+    resume.add_argument("--show", action="store_true", help="Inspect --memory for this project without writing")
     trail = sub.add_parser("trail", help="Resume an open comparison when verified evidence arrives")
     mode = trail.add_mutually_exclusive_group()
     mode.add_argument("--demo", action="store_true", help="Replay four outcomes and one dismissal offline")
@@ -52,6 +58,7 @@ def parser():
     enable.add_argument("--watch", action="store_true", help="Ask when an established event pattern breaks")
     enable.add_argument("--goals", action="store_true", help="Find a new goal in ordered events")
     enable.add_argument("--progress", action="store_true", help="Include --goals and rank by learning progress")
+    enable.add_argument("--resume", action="store_true", help="Resume predictions from host-supplied history")
     enable.add_argument("--gap", action="store_true", help="Propose an untried combination that separates two rules")
     enable.add_argument("--trail", action="store_true", help="Follow a comparison across verified turns")
     enable.add_argument("--calibrate", action="store_true",
@@ -298,6 +305,19 @@ def main():
             stream.reconfigure(errors="backslashreplace")
     args = parser().parse_args()
     try:
+        if args.command == "resume":
+            from . import resume
+            if args.show and args.memory is None:
+                raise ValueError("--show requires --memory")
+            if args.memory is not None:
+                from . import resume_store
+                result = resume_store.run(args.memory, None if args.show else sys.stdin)
+            elif args.demo:
+                result = resume.demo(args.demo)
+            else:
+                result = resume.request(sys.stdin)
+            print(json.dumps(result, indent=2))
+            return 0
         if args.command == "trail":
             from . import trail
             if args.show and args.memory is None:
@@ -372,7 +392,7 @@ def main():
             print(enable(args.project, args.host, preview=args.preview, backup_dir=args.backup_dir,
                          remember=args.remember, drive=args.drive, notice=args.notice, watch=args.watch,
                          gap=args.gap, trail=args.trail, calibrate=args.calibrate, goals=args.goals,
-                         progress=args.progress))
+                         progress=args.progress, resume=args.resume))
             return 0
         if args.command == "thought":
             from . import thought

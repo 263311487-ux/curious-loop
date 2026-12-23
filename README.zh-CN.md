@@ -4,7 +4,24 @@
 
 在项目里启用一次，之后照常交代工作。AI 会尝试从手头的资料里发现疑点，自己选一个值得追问的问题，找证据检验猜想。新证据出现时，它可以主动回头修正判断。
 
-[**改变 AI 的经历 →**](https://263311487-ux.github.io/curious-loop/progress.html?lang=zh) · [看 AI 自己选目标](https://263311487-ux.github.io/curious-loop/goals.html?lang=zh) · [接入你的 Agent](docs/hosts.md#中文接入) · [查看启动说明](curious/data/wonder.md) · [English](README.md)
+[**看 AI 重新追问 →**](https://263311487-ux.github.io/curious-loop/resume.html?lang=zh) · [安装](#在-codex-中安装) · [看 AI 自己选目标](https://263311487-ux.github.io/curious-loop/goals.html?lang=zh) · [接入你的 Agent](docs/hosts.md#中文接入) · [查看启动说明](curious/data/wonder.md) · [English](README.md)
+
+### 什么会让 AI 重新追问？
+
+**「这次有积压，下个任务会延迟吗？」** 到了下次对话，32 对新任务里有 30 对支持这个预测。AI 暂时把问题画上句号。
+
+后来，规律反过来了。第一批可能是巧合。连续两批都这样，AI 主动提出了相反的猜想。
+
+[![第 4 次对话，AI 重新追问。这次有积压，下个任务反而会准时吗？](docs/resume.zh.png)](https://263311487-ux.github.io/curious-loop/resume.html?step=4&lang=zh)
+
+[**点进第 5 次对话，检验新猜想。**](https://263311487-ux.github.io/curious-loop/resume.html?step=4&lang=zh) 试试「规律稳定」和「不再追问」。后者的模拟任务与反转情景完全相同，你的决定会改变 AI 追问的内容。
+
+```sh
+curious-loop resume --demo
+curious-loop enable . --resume --preview
+```
+
+跨会话需要宿主提供核实过的完整历史，或明确启用[本地私有存储](docs/resume.md#中文说明)。没有后台监听。[实测 Python 缓存](examples/resume.py) · [2,800 条模拟历史里，它在哪些情况下会失手？](docs/resume.md#实测与局限)
 
 ### 眼前的线索一样，经历不同，AI 还会问同一个问题吗？
 
@@ -98,11 +115,11 @@ curious-loop drive --learn-demo
 在自己的项目目录里，使用 Python 3.10 或更高版本的虚拟环境，安装工具并预览将要写入的内容。
 
 ```sh
-python -m pip install https://github.com/263311487-ux/curious-loop/releases/download/v0.28.0/curious_loop-0.28.0-py3-none-any.whl
+python -m pip install https://github.com/263311487-ux/curious-loop/releases/download/v0.29.0/curious_loop-0.29.0-py3-none-any.whl
 python -m curious enable . --preview
 ```
 
-运行 `python -m curious enable .` 新建 `AGENTS.md`。需要[按学习进展选题](curious/data/progress.md)时，预览和启用都加 `--progress`。需要[自主选择预测目标](curious/data/goals.md)时，预览和启用都加 `--goals`。需要[历史校准](curious/data/calibrate.md)时，预览和启用都加 `--calibrate`。需要[跨轮追问](curious/data/trail.md)时，预览和启用都加 `--trail`。需要[设计缺失的对照](curious/data/gap.md)时，预览和启用都加 `--gap`。需要[按事件追问](curious/data/watch.md)时，两次都加 `--watch`。使用 Claude Code 时，在预览和启用命令上都加 `--host claude`，目标文件为 `CLAUDE.md`。如果文件已存在，需加 `--backup-dir` 并指定项目外已有的私有目录，核验备份后才会追加。[启用、备份和移除方法](docs/wonder.md#中文上手)
+运行 `python -m curious enable .` 新建 `AGENTS.md`。需要[跨会话重提预测](curious/data/resume.md)时，预览和启用都加 `--resume`。需要[按学习进展选题](curious/data/progress.md)时，预览和启用都加 `--progress`。需要[自主选择预测目标](curious/data/goals.md)时，预览和启用都加 `--goals`。需要[历史校准](curious/data/calibrate.md)时，预览和启用都加 `--calibrate`。需要[跨轮追问](curious/data/trail.md)时，预览和启用都加 `--trail`。需要[设计缺失的对照](curious/data/gap.md)时，预览和启用都加 `--gap`。需要[按事件追问](curious/data/watch.md)时，两次都加 `--watch`。使用 Claude Code 时，在预览和启用命令上都加 `--host claude`，目标文件为 `CLAUDE.md`。如果文件已存在，需加 `--backup-dir` 并指定项目外已有的私有目录，核验备份后才会追加。[启用、备份和移除方法](docs/wonder.md#中文上手)
 
 在项目里新开对话，照常布置任务，不用每次点名调用。实际效果取决于宿主加载了哪些说明、模型如何响应。它不会改动模型权重、增加权限或启动后台任务。
 
@@ -177,7 +194,7 @@ python -m curious trace ../my-project --depth 20
 
 工具沿着一个缺失的脚本名回查已提交的历史，找到最近一次变化或遇到证据缺口就停。这里 `check` 消失，`lint` 出现了。它们检查的是同一批文件吗？[查看追查依据与限制](docs/field-notes.md#追查本地仓库)
 
-[十六个离线演示，随主分支更新](https://263311487-ux.github.io/curious-loop/downloads.html) · [下载固定版本 v0.28.0](https://github.com/263311487-ux/curious-loop/releases/tag/v0.28.0)
+[十七个离线演示，随主分支更新](https://263311487-ux.github.io/curious-loop/downloads.html) · [下载固定版本 v0.29.0](https://github.com/263311487-ux/curious-loop/releases/tag/v0.29.0)
 
 [反馈问题](https://github.com/263311487-ux/curious-loop/issues/new?template=feedback-zh.yml) · 提交内容会公开，请只用虚构示例。
 

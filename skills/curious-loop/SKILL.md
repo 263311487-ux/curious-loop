@@ -15,7 +15,13 @@ Keep the question, prediction and deciding observation in this conversation. Rev
 
 This routine grants no extra permissions. Never expand the search, execute project code, write a notebook, contact a service or schedule work on the strength of curiosity alone. The modes below apply only when the task includes those inputs and actions. For hosts with project instructions, `curious-loop enable PROJECT` makes the short routine available on startup when the user chooses to install it. Never install it implicitly.
 
-Choose at most one of goals, trail, gap, watch, notice and drive per task.
+Choose at most one of resume, goals, trail, gap, watch, notice and drive per task.
+
+## Revisit a prediction across chats
+
+When the host opts into resume and supplies the complete authorized history for a project, use the trusted local `curiosity_resume` tool or installed `curious-loop resume`. Send only `{"turns":[...]}` with up to 64 ordered turns and 2 MiB. Each turn is `{"events":[...]}` with up to 512 verified events as below, or an explicit user dismissal like `{"dismiss":"on_time"}`. Keep every dismissal. Use independent adjacent pairs and at most 2,048 distinct non-sensitive events.
+
+Report material final-turn updates once per (action, at, target). Never repeat an unchanged pending question. A reversal can reopen a prediction once. Wait for 64 fresh events before reporting its verdict. Stay quiet on dismissal and stop at complete. Never write history or collect extra data for this routine.
 
 ## Choose a next-event question
 

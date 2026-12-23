@@ -4,9 +4,10 @@ from html.parser import HTMLParser
 from pathlib import Path
 import unittest
 
+from curious import __version__
 from curious.lab_export import render
 from tools import (build_explore, build_gap, build_goals, build_home, build_learning,
-                   build_progress, build_scripts, build_trail, build_watch, build_wonder)
+                   build_progress, build_resume, build_scripts, build_trail, build_watch, build_wonder)
 
 
 class Catalog(HTMLParser):
@@ -31,17 +32,21 @@ class DownloadsPage(unittest.TestCase):
         self.catalog.close()
 
     def test_same_origin_links_match_public_filenames_and_anchors(self):
-        expected = ["progress", "goals", "trail", "gap", "watch", "learning", "wonder", "explore", "scripts",
+        expected = ["resume", "progress", "goals", "trail", "gap", "watch", "learning", "wonder", "explore", "scripts",
                     "note", "paired", "pulse", "lab", "connect", "bridge", "seek"]
         self.assertEqual(self.catalog.links, [
             (name, "index.html" if name == "note" else f"{name}.html", f"curious-loop-{name}.html")
             for name in expected
         ])
+        self.assertIn(f"{len(expected)} demos", self.page)
+        self.assertIn(f"{len(expected)} 个演示", self.page)
+        self.assertIn(f"/releases/tag/v{__version__}", self.page)
         self.assertEqual(self.catalog.resources, [])
         self.assertIn("default-src 'none'", self.page)
 
     def test_linked_demos_embed_their_scripts(self):
         pages = {
+            "resume.html": build_resume.build(),
             "progress.html": build_progress.build(),
             "goals.html": build_goals.build(),
             "trail.html": build_trail.build(),

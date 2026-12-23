@@ -9,8 +9,6 @@ from random import Random
 from .goals import BATCH, HITS, PAIRS, _balanced, _conditional, _fit
 from .watch import LIMIT
 
-LOOKS = LIMIT // BATCH - 3
-
 
 def _error(model, xs, ys):
     return fsum((model[x] - y) ** 2 for x, y in zip(xs, ys)) / PAIRS
@@ -68,21 +66,22 @@ class _Bet:
 class Progress:
     """Compare two equal-sized windows on a third, then review on a fourth."""
 
-    def __init__(self, cost):
+    def __init__(self, cost, *, limit=LIMIT):
         if type(cost) not in (int, float) or not 0.01 <= cost <= 1:
             raise ValueError("Use a numeric cost from 0.01 to 1 Brier points")
         self.cost = cost
+        self.limit = limit
         self.profile = []
         self._history = deque(maxlen=2)
 
-    def select(self, at, now, later, retired):
+    def select(self, at, now, later, retired, *, allow=None):
         if len(self._history) < 2:
             self._history.append((now, later))
             return None, None
         (early, first), (recent, second) = self._history
         self._history.append((now, later))
         names = sorted(now)
-        comparisons = len(names) * (len(names) - 1) * 2 * LOOKS
+        comparisons = len(names) * (len(names) - 1) * 2 * (self.limit // BATCH - 3)
         baseline = {k: _fit(recent[k], second[k])[0] for k in names}
         self.profile = []
         best = None
@@ -94,7 +93,7 @@ class Progress:
             self.profile.append(row)
             p = row["conditional_p"]
             row["adjusted_p"] = min(1.0, p * comparisons) if p is not None else None
-            if at == LIMIT:
+            if at == self.limit:
                 row["reason"] = "complete"
             elif (source, target) in retired:
                 row["reason"] = "retired"
@@ -104,6 +103,8 @@ class Progress:
                 row["reason"] = "weak"
             elif row["score"] < self.cost:
                 row["reason"] = "below_cost"
+            elif allow is not None and not allow(row, recent[source], second[target]):
+                row["reason"] = "retired"
             else:
                 row["reason"] = "outscored"
                 rank = (-round(row["score"], 12), p, source, target)

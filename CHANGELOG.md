@@ -1,5 +1,11 @@
 # Curious Loop releases
 
+## 0.29.0
+
+- [Replay five chats](https://263311487-ux.github.io/curious-loop/resume.html). The agent can reopen a prediction once after a strong reversal. Dismissing a flag rules it out for the rest of that history.
+- Try `curious-loop resume --demo` or preview `curious-loop enable . --resume --preview`. [Python, Node.js, CLI and MCP](docs/resume.md) accept authorized history. Only the explicit CLI `--memory` option writes local history.
+- [Measure actual Python cache hits](examples/resume.py) and [compare 2,800 simulated histories](docs/resume.md#results). Short reversals can prompt premature questions and high noise hides real changes.
+
 ## 0.28.0
 
 - [Change only the first 64 jobs](https://263311487-ux.github.io/curious-loop/progress.html). Compare a familiar prediction with one the agent has just learned. Try `curious-loop goals --progress --demo`.

@@ -48,7 +48,8 @@ class TestMCPServer(TestCase):
                 await client.initialize()
                 tools = {t.name: t for t in (await client.list_tools()).tools}
                 self.assertEqual(set(tools), {"curiosity_next", "curiosity_notice", "curiosity_watch",
-                                              "curiosity_gap", "curiosity_trail", "curiosity_goals"})
+                                              "curiosity_gap", "curiosity_trail", "curiosity_goals",
+                                              "curiosity_resume"})
                 tool = tools["curiosity_next"]
                 self.assertEqual(tool.name, "curiosity_next")
                 self.assertTrue(tool.annotations.read_only_hint)
@@ -160,6 +161,45 @@ class TestMCPServer(TestCase):
                 await self.check_calibration(client, tools["curiosity_trail"])
                 await self.check_goals(client, tools["curiosity_goals"])
                 await self.check_progress(client, tools["curiosity_goals"])
+                await self.check_resume(client, tools["curiosity_resume"])
+
+    async def check_resume(self, client, tool):
+        from curious.resume import resume, simulated
+
+        self.assertTrue(tool.annotations.read_only_hint)
+        self.assertTrue(tool.annotations.idempotent_hint)
+        self.assertFalse(tool.annotations.destructive_hint)
+        self.assertFalse(tool.annotations.open_world_hint)
+        self.assertEqual(set(tool.input_schema["properties"]), {"turns"})
+        self.assertEqual(tool.input_schema["required"], ["turns"])
+        turns = simulated("reverse")
+        dismissed = simulated("dismiss")
+        for history, actions in ((turns[:2], []), (turns[:3], ["ask"]), (turns[:3] + [turns[2]], []),
+                                 (turns[:4], ["review"]), (dismissed[:4], ["dismissed"]), (dismissed, []),
+                                 (turns[:6], ["ask"]), (turns, ["review"]), (turns[:3], ["ask"])):
+            with self.subTest(size=len(history), actions=actions):
+                reply = await client.call_tool(tool.name, dict(turns=history))
+                self.assertFalse(reply.is_error, reply)
+                self.assertEqual(reply.structured_content, resume(history))
+                self.assertEqual([item["action"] for item in reply.structured_content["updates"]], actions)
+
+        event = dict(id="a", facts=dict(first=True, second=False))
+        first = dict(events=[event])
+        for args in (dict(turns="[]"), dict(turns=[first], memory=None), dict(turns=[first], cost=0.05),
+                     dict(turns=[{}]), dict(turns=[first] * 65), dict(turns=[dict(events=[event] * 513)]),
+                     dict(turns=[dict(first, dismiss="first")]), dict(turns=[first, dict(dismiss=False)]),
+                     dict(turns=[first, dict(dismiss="first", extra=0)]), dict(turns=[dict(events="[]")]),
+                     dict(turns=[dict(events=[dict(event, outcome=True)])]),
+                     dict(turns=[dict(events=[dict(event, facts=dict(first=1))])]),
+                     dict(turns=[dict(events=[dict(event, facts=dict(first="false"))])])):
+            with self.subTest(invalid=str(args)[:100]):
+                self.assertTrue((await client.call_tool(tool.name, args)).is_error)
+
+        # Replays can exceed the byte limit even with a single distinct event.
+        large = dict(id="a", facts={"雨" * 64: True})
+        reply = await client.call_tool(tool.name, dict(turns=[dict(events=[large] * 512)] * 20))
+        self.assertTrue(reply.is_error)
+        self.assertIn("2 MiB", reply.content[0].text)
 
     async def check_goals(self, client, tool):
         from curious.goals import goals, simulated

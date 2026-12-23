@@ -21,6 +21,8 @@ GOALS_START = "<!-- curious-loop:goals:start -->"
 GOALS_END = "<!-- curious-loop:goals:end -->"
 PROGRESS_START = "<!-- curious-loop:progress:start -->"
 PROGRESS_END = "<!-- curious-loop:progress:end -->"
+RESUME_START = "<!-- curious-loop:resume:start -->"
+RESUME_END = "<!-- curious-loop:resume:end -->"
 GAP_START = "<!-- curious-loop:gap:start -->"
 GAP_END = "<!-- curious-loop:gap:end -->"
 TRAIL_START = "<!-- curious-loop:trail:start -->"
@@ -119,6 +121,7 @@ def installed(text):
                                    (GOALS_START, GOALS_END, block("goals.md", GOALS_START, GOALS_END), "goals"),
                                    (PROGRESS_START, PROGRESS_END,
                                     block("progress.md", PROGRESS_START, PROGRESS_END), "progress"),
+                                   (RESUME_START, RESUME_END, block("resume.md", RESUME_START, RESUME_END), "resume"),
                                    (GAP_START, GAP_END, block("gap.md", GAP_START, GAP_END), "gap"),
                                    (TRAIL_START, TRAIL_END, block("trail.md", TRAIL_START, TRAIL_END), "trail"),
                                    (CALIBRATE_START, CALIBRATE_END,
@@ -134,7 +137,8 @@ def installed(text):
 
 
 def enable(project: Path, host="codex", *, preview=False, backup_dir=None, remember=False, drive=False,
-           notice=False, watch=False, gap=False, trail=False, calibrate=False, goals=False, progress=False):
+           notice=False, watch=False, gap=False, trail=False, calibrate=False, goals=False, progress=False,
+           resume=False):
     from . import thought
     path = _target(project, host)
     existed = os.path.lexists(path)
@@ -158,6 +162,8 @@ def enable(project: Path, host="codex", *, preview=False, backup_dir=None, remem
         parts.append(block("goals.md", GOALS_START, GOALS_END))
     if progress and "progress" not in state:
         parts.append(block("progress.md", PROGRESS_START, PROGRESS_END))
+    if resume and "resume" not in state:
+        parts.append(block("resume.md", RESUME_START, RESUME_END))
     if gap and "gap" not in state:
         parts.append(block("gap.md", GAP_START, GAP_END))
     if (trail or calibrate) and "trail" not in state:

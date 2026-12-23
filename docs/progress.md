@@ -1,6 +1,6 @@
 # What is your AI still learning?
 
-[Change only the early experience](https://263311487-ux.github.io/curious-loop/progress.html) · [中文说明](#中文说明) · [Source](../curious/progress.py) · [Host setup](hosts.md)
+[Change only the early experience](https://263311487-ux.github.io/curious-loop/progress.html) · [中文说明](#中文说明) · [Revisit predictions across chats](resume.md) · [Source](../curious/progress.py) · [Host setup](hosts.md)
 
 Two agents see exactly the same jobs from 65 onward. One has seen the backlog pattern before. The other just learned it. At job 192, the second one asks **“Does a backlog predict a delay on the next job?”** The first stays quiet. You supply ordered facts. Neither agent receives a target, a candidate list or a reward for asking.
 
@@ -94,7 +94,7 @@ The script also refits every selected pair on batch 3 to compare choices under t
 
 ## 中文说明
 
-[交互演示](https://263311487-ux.github.io/curious-loop/progress.html?lang=zh) · [宿主接入](hosts.md#中文接入) · [算法源码](../curious/progress.py)
+[交互演示](https://263311487-ux.github.io/curious-loop/progress.html?lang=zh) · [跨会话重提预测](resume.md#中文说明) · [宿主接入](hosts.md#中文接入) · [算法源码](../curious/progress.py)
 
 **让两段经历只在开头不同。** 从第 65 次模拟任务起，两个 AI 看到的记录完全一样。第 192 次，刚学会积压规律的 AI 想验证“这次有积压，下个任务会延迟吗”。早就熟悉它的 AI 保持安静。新旧预测的误差降幅分别是 0.240 和 0.001。只看目标自身历史时，两组改善都是 0.183。把门槛从 0.18 提到 0.19，第一组也不再追问。
 

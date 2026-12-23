@@ -54,7 +54,7 @@ def _learn(rows):
             yield _Rule(fields, hits >= 29, max(hits, 32 - hits))
 
 
-def _record(events, event):
+def _record(events, event, *, limit=LIMIT):
     """Validate and copy a new event for either ordered-event policy."""
     if not isinstance(event, dict) or set(event) != {"id", "facts"}:
         raise ValueError("Supply exactly id and facts for each event")
@@ -69,8 +69,8 @@ def _record(events, event):
         if facts != events[key]:
             raise ValueError("An event ID was reused with different facts")
         return False
-    if len(events) >= LIMIT:
-        raise ValueError("Limit an episode to 512 distinct events")
+    if len(events) >= limit:
+        raise ValueError(f"Limit an episode to {limit} distinct events")
     events[key] = facts.copy()
     return True
 

@@ -67,6 +67,40 @@ export function curiosityGoals(input, executable) {
   throw new Error('Unexpected curious-loop goals response')
 }
 
+// Check raw keys before JSON.stringify can silently omit an undefined field.
+function resumeInput(input) {
+  const record = value => value !== null && typeof value === 'object'
+    && [null, Object.prototype].includes(Object.getPrototypeOf(value))
+  const exact = (value, ...keys) => record(value) && Reflect.ownKeys(value).length === keys.length
+    && keys.every(key => Object.hasOwn(value, key))
+  const event = row => exact(row, 'id', 'facts') && typeof row.id === 'string' && record(row.facts)
+    && Object.values(row.facts).every(flag => typeof flag === 'boolean')
+  const turn = row => (exact(row, 'dismiss') && typeof row.dismiss === 'string')
+    || (exact(row, 'events') && Array.isArray(row.events) && row.events.every(event))
+  return exact(input, 'turns') && Array.isArray(input.turns) && input.turns.every(turn)
+}
+
+// Replay the full history. Report final-turn updates only once per (action, at, target).
+export function curiosityResume(input, executable) {
+  if (!resumeInput(input)) throw new TypeError('Supply only turns of events or explicit dismissals')
+  const result = invoke('resume', input, executable, 2 * 1024 * 1024)
+  const valid = update => {
+    if (!Number.isInteger(update?.at) || update.at < 1 || update.at > result.seen
+        || typeof update.target !== 'string') return false
+    if (update.action === 'dismissed') return true
+    if (typeof update.source !== 'string') return false
+    if (update.action === 'ask') return typeof update.question === 'string'
+    return update.action === 'review' && ['supported', 'rejected', 'inconclusive'].includes(update.verdict)
+  }
+  if (Number.isInteger(result?.seen) && result.seen >= 0 && result.seen <= 2048
+      && ['learning', 'waiting', 'quiet', 'complete'].includes(result.status)
+      && Array.isArray(result.updates) && result.updates.every(valid)
+      && (result.pending === null || (result.pending?.action === 'ask' && valid(result.pending)))
+      && Array.isArray(result.dismissed) && result.dismissed.every(name => typeof name === 'string')
+  ) return result
+  throw new Error('Unexpected curious-loop resume response')
+}
+
 export function curiosityNotice(input, executable) {
   const result = invoke('notice', input, executable, 2 * 1024 * 1024)
   if (result?.action === 'stop' && typeof result.reason === 'string') return result
