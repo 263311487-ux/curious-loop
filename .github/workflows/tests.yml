@@ -30,7 +30,11 @@ jobs:
       - run: python -X utf8 -m examples.trail
       - run: curious-loop trail --demo
         working-directory: ${{ runner.temp }}
+      - run: curious-loop trail --calibration-demo
+        working-directory: ${{ runner.temp }}
       - run: curious-loop enable . --trail --preview
+        working-directory: ${{ runner.temp }}
+      - run: curious-loop enable . --calibrate --preview
         working-directory: ${{ runner.temp }}
       - run: curious-loop gap --demo
         working-directory: ${{ runner.temp }}

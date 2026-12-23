@@ -17,9 +17,9 @@ This routine grants no extra permissions. Never expand the search, execute proje
 
 ## Resume a missing comparison
 
-Choose at most one of trail, gap, watch, notice and drive per task. When fresh evidence for the same project is already in scope, use the trusted local `curiosity_trail` MCP tool or installed `curious-loop trail` with UTF-8 JSON on stdin. Supply `turns` in order, up to 64 turns and 512 records in total. Each turn contains only `records` as defined below or only `dismiss` with the result name the user explicitly dismissed. Preserve all dismissals and stable IDs. Skip if the complete authorized history or tool is unavailable.
+Choose at most one of trail, gap, watch, notice and drive per task. When fresh evidence for the same project is already in scope, use the trusted local `curiosity_trail` MCP tool or installed `curious-loop trail` with UTF-8 JSON on stdin. Supply `turns` in order, up to 64 turns and 512 records in total. If the host already supplied an independent earlier cohort of repeated cases, the first turn may contain only `calibration` with adjacent pairs of records under identical conditions. Keep the original pairing and disjoint IDs. Never create a cohort from current records. Skip invalid or noncomparable history. Each other turn contains only `records` as defined below or only `dismiss` with the result name the user explicitly dismissed. Preserve all dismissals and stable IDs. Skip if the complete authorized history or tool is unavailable.
 
-Report a meaningful update at most once per history and turn number `at`. On `ask` or `follow`, mention the missing comparison only when it matters. On `review`, revise the answer if warranted. Never infer a cause or present model weights as measured reliability. Stay silent on `quiet` and `dismissed`. Do not enable storage, run experiments or seek more data for this routine.
+Report a meaningful update at most once per history and turn number `at`. On `ask` or `follow`, mention the missing comparison only when it matters. On `review`, revise the answer if warranted. A calibrated `p_true` concerns a new observation under the same settings. Never infer a cause or present model weights as measured reliability. Stay silent on `quiet` and `dismissed`. Do not enable storage, run experiments or seek more data for this routine.
 
 ## Find a missing comparison
 

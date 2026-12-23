@@ -64,6 +64,10 @@ def serve() -> None:
         records: list[Record]
 
     @strict
+    class CalibrationTurn(TypedDict):
+        calibration: list[Record]
+
+    @strict
     class DismissTurn(TypedDict):
         dismiss: str
 
@@ -178,13 +182,17 @@ def serve() -> None:
     @server.tool(annotations=types.ToolAnnotations(
         readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=False,
     ))
-    def curiosity_trail(ctx: Context, turns: list[RecordsTurn | DismissTurn]) -> dict[str, object]:
+    def curiosity_trail(ctx: Context,
+                        turns: list[CalibrationTurn | RecordsTurn | DismissTurn]) -> dict[str, object]:
         """Revisit a pending question when verified evidence arrives in the same project.
 
         Replay the complete authorized history, up to 64 turns, 512 records total and
-        2 MiB of JSON. Each turn contains only records or an explicitly dismissed
-        result name. Use stable local IDs and the same 1–8 prior boolean conditions
-        and 1–8 verified boolean results, with disjoint names. Never include personal
+        2 MiB of JSON. Optionally start with one calibration turn containing earlier
+        independent observations in adjacent pairs with identical conditions.
+        These estimate repeatability only and never count toward discovery. Never
+        reuse calibration IDs. Each other turn contains only records or an explicitly
+        dismissed result name. Use stable local IDs and the same 1–8 prior boolean
+        conditions and 1–8 verified boolean results, with disjoint names. Never include personal
         or sensitive data. Keep dismissals in the history. Report only the last action,
         at most once per trail and turn number (at). Stay silent on quiet or dismissed,
         even if the map lists open questions. This tool stores no history and runs

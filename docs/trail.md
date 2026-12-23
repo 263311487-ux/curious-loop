@@ -6,6 +6,8 @@ A team wants to know which build setting to keep. In 16 observations, caching an
 
 The agent can save a question before either answer is known. A later observation can trigger the next question without the user picking a topic. The host supplies the evidence and controls every action. Installing instructions alone gives the model no new access to earlier chats.
 
+[Optional calibration](calibration.md) uses a separate earlier cohort of matched repeats to decide whether to ask. Below is the original behavior when no cohort is supplied.
+
 ## Host contract
 
 With [the package installed](hosts.md#install-and-try-it), run this complete simulated example in Python.
@@ -90,6 +92,8 @@ Across these 3,200 designed trials, replaying `gap` on all unique records repeat
 Both score columns use the same [four-rule predictor](../curious/gap.py) with a fixed 5% error assumption. They measure the value of the second observation separately from the question policy. **At 20% noise it hurt.** A single observation moves the forecast for its setting from 0.5 to 0.905 or 0.095. When two independent labels flip at rate p, they disagree with probability 2p(1−p). At p = 0.20 the expected score on that setting is 0.009025 + 0.81 × 0.32 = 0.268225, worse than staying at 0.5 (score 0.25). Avoid using one result to justify a consequential decision.
 
 ## 中文说明
+
+若有独立的历史复测记录，可以[加入校准](calibration.md#中文说明)，让过去的吻合程度影响是否追问。以下为未提供校准数据时的行为。
 
 [体验四次模拟对话](https://263311487-ux.github.io/curious-loop/trail.html?lang=zh) · [接入宿主](hosts.md#中文接入) · [可直接运行的 Python 例子](#host-contract)
 

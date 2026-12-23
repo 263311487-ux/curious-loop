@@ -4,7 +4,7 @@
 
 Enable it once in a project. As you work, your AI can notice a gap, choose its own question and test a hunch against the evidence it already has. When the facts change, it can revisit the answer without waiting for you to ask.
 
-[**Try four chats →**](https://263311487-ux.github.io/curious-loop/trail.html) · [Connect your agent](docs/hosts.md) · [How it remembers](docs/trail.md) · [Read the instructions](curious/data/wonder.md) · [简体中文](README.zh-CN.md)
+[**Try four chats →**](https://263311487-ux.github.io/curious-loop/trail.html) · [Change how reliable the evidence is](https://263311487-ux.github.io/curious-loop/trail.html?mode=calibrate) · [Connect your agent](docs/hosts.md) · [Read the instructions](curious/data/wonder.md) · [简体中文](README.zh-CN.md)
 
 ### A new chat. What did your AI still want to know?
 
@@ -22,6 +22,19 @@ curious-loop enable . --trail --preview
 ```
 
 The demo uses simulated records. Across chats your host must replay verified observations or explicitly use [private local history](docs/trail.md#optional-local-memory). No background work. [Try two real CSV checks](examples/trail.py) · [See when a second check hurt accuracy](docs/trail.md#what-we-measured) · [How it finds the first question](https://263311487-ux.github.io/curious-loop/gap.html)
+
+### What makes a clue worth following?
+
+Two possible questions fit today's data equally well. Earlier repeats agree 16 times out of 32 for cost, and 22 times for speed. With [optional calibration](docs/calibration.md), the agent spends its one question on speed.
+
+[![Keep today's fast build fixed. With 22 matches in 32 historical pairs the repeat forecast falls from 90.5% to 66.67%.](docs/calibration.en.png)](https://263311487-ux.github.io/curious-loop/trail.html?mode=calibrate)
+
+[**Move the slider from 22 to 20.**](https://263311487-ux.github.io/curious-loop/trail.html?mode=calibrate) The new observation stays the same. The agent now stays quiet. [Run the two-question example](examples/calibration.py) · [See why trusting old evidence can backfire](docs/calibration.md#results)
+
+```sh
+curious-loop trail --calibration-demo
+curious-loop enable . --calibrate --preview
+```
 
 ### When should an agent interrupt?
 
@@ -53,11 +66,11 @@ The optional policy rewards checks that improved predictions on **new cases**. W
 From your project, use Python 3.10+ in a virtual environment. Install the package and preview the project instructions.
 
 ```sh
-python -m pip install https://github.com/263311487-ux/curious-loop/releases/download/v0.25.0/curious_loop-0.25.0-py3-none-any.whl
+python -m pip install https://github.com/263311487-ux/curious-loop/releases/download/v0.26.0/curious_loop-0.26.0-py3-none-any.whl
 python -m curious enable . --preview
 ```
 
-Run `python -m curious enable .` to create `AGENTS.md`. Add `--trail` to both commands for [follow-ups](curious/data/trail.md), `--gap` for [missing comparisons](curious/data/gap.md) or `--watch` for [event rules](curious/data/watch.md). For Claude Code, add `--host claude` to the preview and enable commands to use `CLAUDE.md`. If the file exists, supply `--backup-dir` with a private directory outside the project. [Setup and removal](docs/wonder.md#enable-in-one-project)
+Run `python -m curious enable .` to create `AGENTS.md`. Add `--calibrate` for [follow-ups with historical pairs](curious/data/calibrate.md), `--trail` for [follow-ups](curious/data/trail.md), `--gap` for [missing comparisons](curious/data/gap.md) or `--watch` for [event rules](curious/data/watch.md). For Claude Code, add `--host claude` to the preview and enable commands to use `CLAUDE.md`. If the file exists, supply `--backup-dir` with a private directory outside the project. [Setup and removal](docs/wonder.md#enable-in-one-project)
 
 Start a new chat in that project and ask for your usual work. There's no special command to remember. Your host decides what it loads and how it responds. This adds project instructions, with no background jobs, extra permissions or changes to model weights.
 
@@ -132,7 +145,7 @@ python -m curious trace ../my-project --depth 20
 
 It follows one missing name through committed history and stops at the nearest change or a gap. Here, `check` disappeared and `lint` appeared. Do they check the same files? [See the evidence and limits](docs/field-notes.md#trace-a-local-repository)
 
-[Fourteen offline demos from main](https://263311487-ux.github.io/curious-loop/downloads.html) · [Fixed v0.25.0 downloads](https://github.com/263311487-ux/curious-loop/releases/tag/v0.25.0)
+[Fourteen offline demos from main](https://263311487-ux.github.io/curious-loop/downloads.html) · [Fixed v0.26.0 downloads](https://github.com/263311487-ux/curious-loop/releases/tag/v0.26.0)
 
 [Give feedback](https://github.com/263311487-ux/curious-loop/issues/new?template=feedback.yml) · Issues are public. Use invented examples only.
 

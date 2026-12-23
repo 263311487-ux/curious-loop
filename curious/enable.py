@@ -21,6 +21,8 @@ GAP_START = "<!-- curious-loop:gap:start -->"
 GAP_END = "<!-- curious-loop:gap:end -->"
 TRAIL_START = "<!-- curious-loop:trail:start -->"
 TRAIL_END = "<!-- curious-loop:trail:end -->"
+CALIBRATE_START = "<!-- curious-loop:calibrate:start -->"
+CALIBRATE_END = "<!-- curious-loop:calibrate:end -->"
 MEMORY_START = "<!-- curious-loop:remember:start -->"
 MEMORY_END = "<!-- curious-loop:remember:end -->"
 MEMORY = f"""{MEMORY_START}
@@ -111,17 +113,20 @@ def installed(text):
                                    (NOTICE_START, NOTICE_END, block("notice.md", NOTICE_START, NOTICE_END), "notice"),
                                    (WATCH_START, WATCH_END, block("watch.md", WATCH_START, WATCH_END), "watch"),
                                    (GAP_START, GAP_END, block("gap.md", GAP_START, GAP_END), "gap"),
-                                   (TRAIL_START, TRAIL_END, block("trail.md", TRAIL_START, TRAIL_END), "trail")):
+                                   (TRAIL_START, TRAIL_END, block("trail.md", TRAIL_START, TRAIL_END), "trail"),
+                                   (CALIBRATE_START, CALIBRATE_END,
+                                    block("calibrate.md", CALIBRATE_START, CALIBRATE_END), "calibrate")):
         if start in text or end in text:
             if (text.count(start) != 1 or text.count(end) != 1 or f"\n{body}" not in f"\n{text}\n"
-                    or (name != "basic" and "basic" not in state)):
+                    or (name != "basic" and "basic" not in state)
+                    or (name == "calibrate" and "trail" not in state)):
                 raise ValueError("Found an edited, partial or duplicate Curious Loop block. Review it manually.")
             state.add(name)
     return state
 
 
 def enable(project: Path, host="codex", *, preview=False, backup_dir=None, remember=False, drive=False,
-           notice=False, watch=False, gap=False, trail=False):
+           notice=False, watch=False, gap=False, trail=False, calibrate=False):
     from . import thought
     path = _target(project, host)
     existed = os.path.lexists(path)
@@ -143,8 +148,10 @@ def enable(project: Path, host="codex", *, preview=False, backup_dir=None, remem
         parts.append(block("watch.md", WATCH_START, WATCH_END))
     if gap and "gap" not in state:
         parts.append(block("gap.md", GAP_START, GAP_END))
-    if trail and "trail" not in state:
+    if (trail or calibrate) and "trail" not in state:
         parts.append(block("trail.md", TRAIL_START, TRAIL_END))
+    if calibrate and "calibrate" not in state:
+        parts.append(block("calibrate.md", CALIBRATE_START, CALIBRATE_END))
     if not parts:
         if remember:
             if preview:

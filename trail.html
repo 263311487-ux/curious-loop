@@ -6,7 +6,7 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <title>Curious Loop · Does curiosity survive a new chat?</title>
-<meta name="description" content="Replay four chats about a project. Change two build results to see when the AI follows up, stays quiet or lets a question go.">
+<meta name="description" content="Replay four chats or change how often past results agreed. See when an agent asks a follow-up and when it stays quiet.">
 <style>
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -23,6 +23,7 @@ a,button{font:inherit;color:var(--accent);text-underline-offset:4px;font-weight:
 .brand svg{width:38px}
 button{cursor:pointer;background:transparent;border:1px solid #babedc;border-radius:24px;padding:8px 16px;justify-content:center;gap:8px}
 button:hover{border-color:currentColor}
+#mode{background:white}
 button:disabled{cursor:default;opacity:.5}
 button svg{width:19px;height:19px;stroke:currentColor;stroke-width:1.9;fill:none;stroke-linecap:round;stroke-linejoin:round}
 :focus-visible{outline:3px solid #d65020;outline-offset:3px}
@@ -32,7 +33,7 @@ html[lang=zh] h1{line-height:1.24;letter-spacing:-.045em}
 html[lang=zh] h1 em{font:inherit;display:inline-block}
 p{text-wrap:pretty}
 #sub{margin:13px 0 24px;color:var(--muted);font-size:18px}
-#desk{display:grid;grid-template-columns:52% 48%;background:white;border:1px solid var(--line);border-radius:24px;overflow:hidden;box-shadow:0 16px 48px #3023670b;font-variant-numeric:tabular-nums}
+#desk,#calibration{display:grid;grid-template-columns:52% 48%;background:white;border:1px solid var(--line);border-radius:24px;overflow:hidden;box-shadow:0 16px 48px #3023670b;font-variant-numeric:tabular-nums}
 section{min-width:0;display:flex;flex-direction:column;padding:26px 32px;gap:18px}
 #timeline{font-size:21px}
 .link{padding:6px 0;border:0;font-size:15px}
@@ -56,8 +57,8 @@ li .question{color:var(--accent);font-weight:600;margin-top:3px}
 .pair button{padding:5px 14px;border:none;min-width:64px;color:var(--muted);font-size:15px}
 .pair button:hover{color:var(--accent);text-decoration:underline}
 .pair button[aria-pressed=true]{background:var(--accent);color:white}
-#response{background:var(--night);color:white;justify-content:space-between}
-#stage{font:600 14px/1.5 Consolas,"Microsoft YaHei",monospace;letter-spacing:.05em;color:var(--mint)}
+#response,#calibrationResponse{background:var(--night);color:white;justify-content:space-between}
+#stage,#calibrationStage{font:600 14px/1.5 Consolas,"Microsoft YaHei",monospace;letter-spacing:.05em;color:var(--mint)}
 #question{margin:12px 0;font-size:clamp(27px,2.6vw,34px);line-height:1.23;letter-spacing:-.03em;text-wrap:balance}
 html[lang=zh] #question{line-height:1.4;letter-spacing:0}
 #reason,#hint{color:#e0def9}
@@ -74,6 +75,33 @@ html[lang=zh] #question{line-height:1.4;letter-spacing:0}
 #response .link{color:#dedbf7}
 #response :focus-visible{outline-color:#ffab8d}
 #nav{margin-top:10px}
+#calibration h2{font-size:21px;line-height:1.3}
+#calibration p{margin-top:6px;color:var(--muted)}
+#calibrationResponse p{color:#e0def9}
+#historyInput{justify-content:space-between}
+#historyInput label{font-weight:650}
+#historyInput .line{align-items:baseline;flex-wrap:wrap;gap:0 12px}
+#matchCount{color:var(--accent);font-size:40px;font-weight:750;letter-spacing:-.05em}
+#historyBars{display:flex;gap:4px;height:52px;position:relative;margin:8px 12px}
+#historyBars i{flex:1;border-radius:4px;background:#deddf0}
+#historyBars .match{background:var(--accent)}
+#historyBars:after{content:"";position:absolute;left:var(--cutoff);inset-block:-5px;width:2px;margin-left:-1px;background:#ba4919;outline:1px solid white}
+#matches{cursor:pointer;accent-color:var(--accent);width:100%;margin:0;display:block;height:36px}
+#matches:focus-visible{outline-offset:-1px;border-radius:12px}
+#historyInput .scale{color:var(--muted);font-size:14px}
+#threshold{color:#a7390c;font-weight:650}
+#historyInput .formula{font-size:15px;border-top:1px solid var(--line);padding-top:14px}
+#forecasts{display:grid;gap:14px}
+#forecasts .line{font-weight:600;line-height:1.25}
+#forecasts span{color:#e0def9}
+#forecasts b{font-size:clamp(25px,3vw,34px);letter-spacing:-.04em}
+#forecasts .track{background:#47416b;border-radius:6px;height:11px;margin-top:6px}
+#forecasts .track i{display:block;height:100%;border-radius:inherit;background:#bcb5f2}
+#forecasts #repeatForecast,#forecasts .learned span{color:var(--mint)}
+#forecasts .learned i{background:var(--mint)}
+#calibrationDecision{border-top:1px solid #514c77;padding-top:16px}
+#calibrationQuestion{font-size:clamp(22px,2.1vw,28px);line-height:1.25;letter-spacing:-.025em;margin-top:6px}
+#calibrationResponse[data-state=quiet] #calibrationStage{color:#ffc6a6}
 footer,nav,small{font-size:14px}
 footer{flex-wrap:wrap;color:var(--muted);padding:18px 0 32px}
 footer a{white-space:nowrap}
@@ -85,13 +113,20 @@ footer a{white-space:nowrap}
 }
 @media(max-width:830px){
  main{max-width:630px}header{padding:16px 0 20px}
- #desk{grid-template-columns:minmax(0,1fr)}#sub{margin-bottom:16px}
+ #desk,#calibration{grid-template-columns:minmax(0,1fr)}#sub{margin-bottom:16px}
  section{gap:14px}
  li{padding-bottom:14px}
 }
 @media(max-width:540px){
  header{padding-bottom:15px}nav,.brand{gap:8px;font-size:13px}.brand{font-size:18px}.brand svg{width:29px}button{padding:7px 9px}
- h1{font-size:clamp(29px,8.1vw,44px)}#sub{font-size:15px;margin-top:8px}section{padding:16px;gap:12px}#desk{border-radius:18px}
+ h1{font-size:clamp(29px,8.1vw,44px)}#sub{font-size:15px;margin-top:8px}section{padding:16px;gap:12px}#desk,#calibration{border-radius:18px}
+ nav a,#mode svg{display:none}
+ #calibration,#historyInput .formula{font-size:14px}
+ #calibration h2{font-size:18px}
+ #historyBars{height:31px;gap:2px}
+ #matchCount{font-size:30px}
+ #forecasts{gap:10px}
+ #calibrationDecision{padding-top:12px}
  #timeline{font-size:clamp(16px,4.6vw,18px)}.link,li p{font-size:14px}
  html[lang=zh] h1{font-size:7.7vw}
  li{padding-left:40px;padding-bottom:12px}
@@ -105,12 +140,13 @@ footer a{white-space:nowrap}
  .pair button{min-width:48px;padding:6px}
 }
 @media(max-width:365px){
- nav a{display:none}section{padding:12px}
+ .brand{gap:4px;font-size:16px}.brand svg{width:24px}section{padding:12px}
  li .line{flex-wrap:wrap}
  #nav{flex-wrap:wrap;gap:4px 10px}
 }
 @media(forced-colors:active){
  li[aria-current] .number,.pair button[aria-pressed=true]{outline:2px solid Highlight}
+ #historyBars .match,#forecasts .track i{background:Highlight;forced-color-adjust:none}
 }
 </style>
 </head>
@@ -118,7 +154,9 @@ footer a{white-space:nowrap}
 <main>
 <header>
 <a class="brand" href="https://github.com/263311487-ux/curious-loop"><svg viewBox="0 0 44 44" aria-hidden="true"><ellipse cx="22" cy="22" rx="11" ry="21" transform="rotate(42 22 22)" fill="none" stroke="#4835cd" stroke-width="3.5"/><ellipse cx="22" cy="22" rx="11" ry="21" transform="rotate(-42 22 22)" fill="none" stroke="#4835cd" stroke-width="3.5"/><circle cx="22" cy="22" r="4" fill="#c14427"/></svg>Curious Loop</a>
-<nav><a href="https://github.com/263311487-ux/curious-loop">GitHub ↗</a><button id="language" lang="zh">中文</button></nav>
+<nav><a href="https://github.com/263311487-ux/curious-loop">GitHub ↗</a>
+<button id="mode" aria-controls="desk calibration" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 6h9m5 0h2M2 14h3m5 0h8"/><circle cx="13.5" cy="6" r="2.5"/><circle cx="7.5" cy="14" r="2.5"/></svg><span></span></button>
+<button id="language" lang="zh">中文</button></nav>
 </header>
 <h1><span data-zh="换了对话，">Does curiosity survive </span><em data-zh="好奇心还在吗？">a new chat?</em></h1>
 <p id="sub" data-zh="只给 AI 项目的构建记录。试着改变两次构建的结果，看看它什么时候会接着问。">Give the AI just a project’s build log. Change two results and see when it picks up an old question.</p>
@@ -172,6 +210,34 @@ footer a{white-space:nowrap}
 <button id="back" class="link"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M17 10H3M9 4l-6 6 6 6"/></svg><span data-zh="上一次对话">Back</span></button>
 <button id="dismiss" class="link"></button>
 </div>
+</div>
+</section>
+</div>
+<div id="calibration" hidden>
+<section id="historyInput" aria-labelledby="historyTitle">
+<div><h2 id="historyTitle" data-zh="过去的结果有多稳定？">How often did past results repeat?</h2>
+<p id="pairNote" data-zh="只开缓存、只开批处理，各有 32 对历史记录。每对在相同条件下构建两次，都快或都慢就算吻合。">Earlier tests paired 32 runs with their repeats for each setting, cache only and batching only. Two fast or two slow builds count as a match.</p></div>
+<div>
+<div class="line"><label for="matches" data-zh="每种设置下吻合的对数">Matches per setting</label><span id="matchCount"></span></div>
+<div id="historyBars" aria-hidden="true"></div>
+<input type="range" min="0" max="32" step="1" value="22" id="matches" aria-describedby="pairNote threshold">
+<div class="line scale"><span>0</span><span id="threshold"></span><span>32</span></div>
+</div>
+<p class="formula" data-zh="拖动滑块，同时改变两组记录。达到门槛后，估算时各加 2 对吻合与不吻合的假想记录，避免过于肯定。">Drag to change both histories together. Once both meet the cutoff, the model adds two virtual matches and two virtual mismatches to avoid overconfidence.</p>
+</section>
+<section id="calibrationResponse" aria-labelledby="forecastTitle">
+<div><h2 id="forecastTitle" data-zh="下次只开缓存，还会快吗？">Will the next cache-only build be fast?</h2>
+<p data-zh="这次只开缓存，构建很快。两种预测都只看同样的设置。">Caching alone was fast this time. Both forecasts refer to the same setting.</p></div>
+<div id="forecasts">
+<div><div class="line"><span data-zh="固定假设出错率 5%">Assuming 5% error</span><b id="priorForecast"></b></div>
+<div class="track" aria-hidden="true"><i id="priorBar"></i></div></div>
+<div class="learned"><div class="line"><span data-zh="参考历史吻合度">Using past agreement</span><b id="repeatForecast"></b></div>
+<div class="track" aria-hidden="true"><i id="repeatBar"></i></div></div>
+</div>
+<div id="calibrationDecision" aria-live="polite" aria-atomic="true">
+<div id="calibrationStage"></div>
+<h3 id="calibrationQuestion"></h3>
+<p id="calibrationReason"></p>
 </div>
 </section>
 </div>

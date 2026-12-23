@@ -1,5 +1,11 @@
 # Curious Loop releases
 
+## 0.26.0
+
+- [Adjust past agreement](https://263311487-ux.github.io/curious-loop/trail.html?mode=calibrate) while the latest build stays fast. Run `curious-loop trail --calibration-demo` to replay all 33 settings offline.
+- [Prioritize a repeatable question](examples/calibration.py) with optional historical pairs on the existing trail interfaces. Preview the host routine with `curious-loop enable . --calibrate --preview`. Existing histories keep their behavior.
+- [Compare forecasts on fresh samples](docs/calibration.md#results). Calibration helped with 20% label noise, lost a little at 5% and performed poorly when noisy history was followed by much cleaner data.
+
 ## 0.25.0
 
 - [Resume an open comparison](docs/trail.md) across turns. Try `curious-loop trail --demo` or [choose both outcomes](https://263311487-ux.github.io/curious-loop/trail.html). Dismiss a question to silence it for that history.

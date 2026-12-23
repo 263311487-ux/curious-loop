@@ -78,13 +78,19 @@ def run(directory, stream):
     if stream is None:
         return state | dict(snapshot=True)
     turn = trail.read(stream)
+    if isinstance(turn, dict) and set(turn) == {"calibration"} and history:
+        trial = trail._normalize([turn])[0]
+        if trial != history[0]:
+            raise ValueError("Calibration must be the original first turn")
+        turn = {"records": []}
     # A retry (even of a large batch) consumes no additional space or turn.
     if isinstance(turn, dict) and set(turn) == {"records"}:
         known = {r["id"]: r for t in history for r in t.get("records", [])}
         rows = trail._normalize([turn])[0]["records"]
         turn = dict(records=[r for r in rows if known.get(r["id"]) != r])
     if turn == {"records": []} or (isinstance(turn, dict) and "dismiss" in turn and turn in history):
-        return {k: state[k] for k in ("at", "records", "map", "dismissed")} | dict(action="quiet")
+        fields = ("at", "records", "map", "dismissed", "calibration_records")
+        return {k: state[k] for k in fields if k in state} | dict(action="quiet")
     result = trail.trail(history + [turn])
     number = len(history) + 1
     entry = _entry(store, number, turn)

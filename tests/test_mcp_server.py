@@ -157,6 +157,7 @@ class TestMCPServer(TestCase):
                         self.assertTrue((await client.call_tool(tool.name, args)).is_error)
 
                 await self.check_trail(client, tools["curiosity_trail"], history)
+                await self.check_calibration(client, tools["curiosity_trail"])
 
     async def check_trail(self, client, tool, history):
         from curious.trail import trail
@@ -193,3 +194,49 @@ class TestMCPServer(TestCase):
                      dict(turns=[first, dict(records=[dict(solo, id=history[0]["id"])])])):
             with self.subTest(args=args):
                 self.assertTrue((await client.call_tool(tool.name, args)).is_error)
+
+    async def check_calibration(self, client, tool):
+        from curious.calibration import example
+        from curious.trail import trail
+
+        # Each setting has 24 agreeing pairs and 8 disagreeing pairs.
+        start, first, solo = example(24)
+        past = start["calibration"]
+        other = dict(id="other", conditions=dict(cache=False, batch=True), results=dict(fast=False))
+        turns = [start, first, solo, dict(records=[other])]
+        for n, action in enumerate(("quiet", "ask", "follow", "review"), 1):
+            with self.subTest(calibration_turn=n):
+                reply = await client.call_tool(tool.name, dict(turns=turns[:n]))
+                self.assertFalse(reply.is_error, reply)
+                self.assertEqual(reply.structured_content, trail(turns[:n]))
+                self.assertEqual(reply.structured_content["action"], action)
+                self.assertEqual(reply.structured_content["at"], n)
+                if n == 1:
+                    self.assertEqual(reply.structured_content["map"], [])
+                if action == "review":
+                    for item in reply.structured_content["map"][0]["comparisons"]:
+                        self.assertAlmostEqual(item["p_true"], (26 if item["true"] else 10) / 36)
+
+        uncertain = [*example(16), turns[-1]]
+        reply = await client.call_tool(tool.name, dict(turns=uncertain))
+        self.assertFalse(reply.is_error, reply)
+        self.assertEqual(reply.structured_content, trail(uncertain))
+        self.assertEqual(reply.structured_content["action"], "quiet")
+        self.assertEqual(reply.structured_content["map"][0]["stage"], "review")
+
+        for reason, invalid in (
+            ("out of order", [first, start]),
+            ("repeated calibration", [start, start]),
+            ("reused ID", [start, first, dict(records=[past[0]])]),
+            ("duplicate ID", [dict(calibration=[past[0], past[0]])]),
+            ("different conditions", [dict(calibration=[past[0], past[64]])]),
+            ("incomplete pair", [dict(calibration=past[:-1])]),
+            ("mixed turn", [dict(start, records=[])]),
+            ("unexpected key", [dict(start, target="fast")]),
+            ("string", [dict(calibration="[]")]),
+            ("missing conditions", [dict(calibration=[dict(id="a", results=dict(fast=True))])]),
+            ("integer flag", [dict(calibration=[dict(past[0], results=dict(fast=1)), past[1]])]),
+            ("extra field", [dict(calibration=[dict(past[0], extra=True), past[1]])]),
+        ):
+            with self.subTest(reason=reason):
+                self.assertTrue((await client.call_tool(tool.name, dict(turns=invalid))).is_error)

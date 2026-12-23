@@ -22,6 +22,7 @@ def parser():
     trail = sub.add_parser("trail", help="Resume an open comparison when verified evidence arrives")
     mode = trail.add_mutually_exclusive_group()
     mode.add_argument("--demo", action="store_true", help="Replay four outcomes and one dismissal offline")
+    mode.add_argument("--calibration-demo", action="store_true", help="Vary agreement across 32 historical pairs")
     mode.add_argument("--memory", type=Path, help="Append one turn to an existing private directory outside the project")
     trail.add_argument("--show", action="store_true", help="Inspect --memory for this working directory without writing")
     gap = sub.add_parser("gap", help="Propose a missing comparison from verified records on stdin")
@@ -43,6 +44,8 @@ def parser():
     enable.add_argument("--watch", action="store_true", help="Ask when an established event pattern breaks")
     enable.add_argument("--gap", action="store_true", help="Propose an untried combination that separates two rules")
     enable.add_argument("--trail", action="store_true", help="Follow a comparison across verified turns")
+    enable.add_argument("--calibrate", action="store_true",
+                        help="Include --trail and use an optional earlier cohort of paired observations")
     enable.add_argument("--remember", action="store_true",
                         help="Opt into one open question across chats. Local history retains closed entries.")
     enable.add_argument("--backup-dir", type=Path,
@@ -294,6 +297,9 @@ def main():
                 result = trail_store.run(args.memory, None if args.show else sys.stdin)
             elif args.demo:
                 result = dict(simulated=True, paths=trail.demo())
+            elif args.calibration_demo:
+                from . import calibration
+                result = dict(simulated=True, pairs=32, feedback=calibration.demo())
             else:
                 result = trail.request(sys.stdin)
             print(json.dumps(result, indent=2))
@@ -336,7 +342,7 @@ def main():
             from .enable import enable
             print(enable(args.project, args.host, preview=args.preview, backup_dir=args.backup_dir,
                          remember=args.remember, drive=args.drive, notice=args.notice, watch=args.watch,
-                         gap=args.gap, trail=args.trail))
+                         gap=args.gap, trail=args.trail, calibrate=args.calibrate))
             return 0
         if args.command == "thought":
             from . import thought

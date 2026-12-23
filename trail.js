@@ -1,10 +1,13 @@
 'use strict'
 {
   const replay = {{REPLAY}}
+  const feedback = {{FEEDBACK}}
   const $ = id => document.getElementById(id)
   const labels = Array.from(document.querySelectorAll('[data-zh]'), el => [el, el.textContent])
   const chats = Array.from(document.querySelectorAll('#desk li'))
-  let zh = new URLSearchParams(location.search).get('lang') === 'zh'
+  const params = new URLSearchParams(location.search)
+  let zh = params.get('lang') === 'zh'
+  let calibrating = params.get('mode') === 'calibrate'
   const t = (en, cn) => zh ? cn : en
   let chat = 3
   let cache = true
@@ -126,13 +129,58 @@
     }
   }
 
+  const cutoff = feedback.find(row => row.action === 'follow').matches
+  const total = feedback.length - 1
+  $('historyBars').style.setProperty('--cutoff', cutoff / total * 100 + '%')
+  for (let i = 0; i < total; i++) $('historyBars').append(document.createElement('i'))
+
+  function calibrate() {
+    const {matches, baseline, p_true, action} = feedback[$('matches').valueAsNumber]
+    const percent = p => Math.round(p * 10000) / 100 + '%'
+    $('matchCount').textContent = matches + ' / ' + total
+    $('matches').setAttribute('aria-valuetext', t(matches + ' of ' + total + ' pairs match',
+      total + ' 对中有 ' + matches + ' 对吻合'))
+    Array.from($('historyBars').children).forEach((bar, i) => bar.classList.toggle('match', i < matches))
+    $('threshold').textContent = t('Follow up at ' + cutoff + '+', '至少 ' + cutoff + ' 对才追问')
+    $('priorForecast').textContent = percent(baseline)
+    $('repeatForecast').textContent = percent(p_true)
+    $('priorBar').style.width = percent(baseline)
+    $('repeatBar').style.width = percent(p_true)
+    $('calibrationResponse').dataset.state = action
+    const follow = action === 'follow'
+    $('calibrationStage').textContent = follow ? t('AI FOLLOWS UP', 'AI 主动追问') : t('AI STAYS QUIET', 'AI 保持安静')
+    $('calibrationQuestion').textContent = follow
+      ? t('What if we turn on only batching?', '那只开批处理呢？')
+      : t('One fast build tells us too little.', '只快一次，线索还不够。')
+    $('calibrationReason').textContent = follow
+      ? t('Both histories meet the cutoff. The agent now asks about the untested setting.',
+        '两组记录的吻合对数都达标了。AI 接着问起这次还没试过的另一种设置。')
+      : t('Past pairs agree too rarely to trust a repeat. The forecast stays at 50% and the agent holds off.',
+        '过去同样条件下的结果不够稳定，模型把预测留在 50%，暂不追问。')
+  }
+
   function localize() {
     document.documentElement.lang = t('en', 'zh')
-    document.title = 'Curious Loop · ' + t('Does curiosity survive a new chat?', '换了对话，好奇心还在吗？')
     $('language').lang = t('zh', 'en')
     $('language').textContent = t('中文', 'English')
     for (const [el, en] of labels) el.textContent = t(en, el.dataset.zh)
-    draw()
+    $('mode').querySelector('span').textContent = calibrating
+      ? t('Four chats', '四次对话') : t('Calibration', '测试可信度')
+    $('calibration').hidden = !calibrating
+    $('desk').hidden = calibrating
+    const guide = calibrating ? 'calibration.md' : 'trail.md'
+    document.querySelector('footer a').href = 'https://github.com/263311487-ux/curious-loop/blob/main/docs/' +
+      guide + t('', '#中文说明')
+    if (calibrating) {
+      document.querySelector('h1 span').textContent = t('One fast build. ', '只快了一次，')
+      document.querySelector('h1 em').textContent = t('Ask again?', '值得追问吗？')
+      $('sub').textContent = t('Keep the latest result fixed. Change how often past builds agreed to see when the agent follows up.',
+        '这次的结果不变。调整过去的记录，看看 AI 什么时候会接着问。')
+      calibrate()
+    } else {
+      draw()
+    }
+    document.title = 'Curious Loop · ' + document.querySelector('h1').textContent
   }
 
   function visit(step) {
@@ -162,6 +210,8 @@
     }
   }
   $('language').onclick = () => { zh = !zh; localize() }
+  $('mode').onclick = () => { calibrating = !calibrating; localize() }
+  $('matches').oninput = calibrate
   localize()
-  $('desk').hidden = false
+  $('mode').hidden = false
 }

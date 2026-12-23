@@ -2,7 +2,7 @@
 
 import json
 
-from . import drive, gap
+from . import calibration, drive, gap
 from .inquiry import _unique
 
 LIMIT = 2 * 1024 * 1024
@@ -14,10 +14,21 @@ def _normalize(turns):
     if not isinstance(turns, list) or len(turns) > MAX_TURNS:
         raise ValueError("Supply up to 64 turns")
     history, seen, dismissed = [], {}, set()
-    total = 0
+    total, past = 0, {}
     for turn in turns:
+        if not history and isinstance(turn, dict) and set(turn) == {"calibration"}:
+            pairs = turn["calibration"]
+            gap._validate(pairs)
+            if not pairs or len(pairs) % 2:
+                raise ValueError("Supply a nonempty calibration cohort in adjacent pairs")
+            if any(a["conditions"] != b["conditions"] for a, b in zip(pairs[::2], pairs[1::2])):
+                raise ValueError("Keep conditions identical within each historical pair")
+            past = {row["id"]: row for row in pairs}
+            total = len(pairs)
+            history.append(turn)
+            continue
         if not isinstance(turn, dict) or set(turn) not in ({"records"}, {"dismiss"}):
-            raise ValueError("Each turn needs exactly records or dismiss")
+            raise ValueError("Use records or dismiss after an optional first calibration turn")
         if "dismiss" in turn:
             target = drive._name(turn["dismiss"])
             if not seen or target not in next(iter(seen.values()))["results"]:
@@ -33,6 +44,8 @@ def _normalize(turns):
         for row in records:
             gap._validate([row])
             key = row["id"]
+            if key in past:
+                raise ValueError("Do not reuse calibration IDs in current records")
             if key in seen:
                 if row != seen[key]:
                     raise ValueError("An observation changed under the same ID")
@@ -40,11 +53,11 @@ def _normalize(turns):
             fresh.append(row)
             seen[key] = row
         history.append(dict(records=fresh))
-    gap._validate(list(seen.values()))
+    gap._validate([*past.values(), *seen.values()])
     return history
 
 
-def _review(rules, counts):
+def _review(rules, counts, *, calibrated=False):
     # By construction the signed rules predict (1,0) on the first setting
     # and (0,1) on the reverse. Only new exact matches vote in this review.
     a, b = rules
@@ -52,23 +65,27 @@ def _review(rules, counts):
     hits = [left[1] + right[0], left[0] + right[1],
             left[0] + right[0], left[1] + right[1]]
     best = max(hits)
-    odds = (1 - drive.ERROR) / drive.ERROR
-    peak = 1 / sum(odds ** (n - best) for n in hits)
     if hits.count(best) > 1:
         return dict(leader=None, model=None, weight=None)
     index = hits.index(best)
+    peak = None
+    if not calibrated:
+        odds = (1 - drive.ERROR) / drive.ERROR
+        peak = round(1 / sum(odds ** (n - best) for n in hits), 8)
     return dict(leader=[a, b, "both", "either"][index],
-                model=["first", "second", "and", "or"][index], weight=round(peak, 8))
+                model=["first", "second", "and", "or"][index], weight=peak)
 
 
 class _Comparison:
-    def __init__(self, proposal, at):
+    def __init__(self, proposal, at, past):
         self.opened = at
         self.target = proposal["target"]
         self.gain = proposal["gain_bits"]
         self.rules = [r["rule"] for r in proposal["contrast"]]
         x = proposal["conditions"]
         self.settings = [x, gap._reverse(x, proposal["contrast"])]
+        self.evidence = calibration.assess(past, self.target, self.settings) if past else []
+        self.supported = all(e["reason"] == "supported" for e in self.evidence)
         self.counts = [[0, 0], [0, 0]]
         self.stage = "ask"
 
@@ -87,8 +104,15 @@ class _Comparison:
         state = dict(target=self.target, opened=self.opened, rules=self.rules,
                      comparisons=[dict(conditions=x, false=c[0], true=c[1])
                                   for x, c in zip(self.settings, self.counts)])
+        if self.evidence:
+            state["supported"] = self.supported
+            for row, count, evidence in zip(state["comparisons"], self.counts, self.evidence):
+                row.update(calibration=evidence, p_true=calibration.forecast(evidence, count))
+            if not self.supported:
+                return state
         if self.stage == "review":
-            return state | _review(self.rules, self.counts)
+            # Repeat probabilities give no posterior over the four explanations.
+            return state | _review(self.rules, self.counts, calibrated=bool(self.evidence))
         x = self.settings[int(any(self.counts[0]))]
         settings = ", ".join(f"{k}={str(v).lower()}" for k, v in x.items())
         return state | dict(conditions=x, question=f"Will {self.target} be true when {settings}?")
@@ -96,9 +120,13 @@ class _Comparison:
 
 def _replay(history):
     seen, comparisons, dismissed = [], {}, set()
+    past = []
     update = dict(action="quiet", at=0)
     for at, turn in enumerate(history, 1):
         update = dict(action="quiet", at=at)
+        if "calibration" in turn:
+            past = turn["calibration"]
+            continue
         if "dismiss" in turn:
             target = turn["dismiss"]
             dismissed.add(target)
@@ -114,14 +142,17 @@ def _replay(history):
         if remaining:
             choices, _ = gap._choices(seen, remaining, paired=True)
             for _, proposal in choices:
-                item = _Comparison(proposal, at)
+                item = _Comparison(proposal, at, past)
                 comparisons[item.target] = item
                 progressed.append(item)
+        progressed = [c for c in progressed if c.supported]
         if progressed:
             # Summarize simultaneous changes in the map, but interrupt at most once.
             priority = {"review": 0, "follow": 1, "ask": 2}
             chosen = min(progressed, key=lambda c: (priority[c.stage], c.opened, -c.gain, c.target))
             update.update(action=chosen.stage, **chosen.status())
+    if past:
+        update["calibration_records"] = len(past)
     return update | dict(map=[dict(stage=c.stage, **c.status()) for c in comparisons.values()],
                          dismissed=sorted(dismissed), records=len(seen))
 

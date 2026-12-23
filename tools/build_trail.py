@@ -4,6 +4,7 @@ import argparse
 import json
 from pathlib import Path
 
+from curious import calibration
 from curious.lab_export import bundle
 from curious.trail import demo
 
@@ -13,9 +14,11 @@ ROOT = Path(__file__).resolve().parents[1]
 def build():
     template = (ROOT / "trail.html").read_text(encoding="utf8")
     source = (ROOT / "trail.js").read_text(encoding="utf8")
-    if source.count("{{REPLAY}}") != 1:
-        raise ValueError("Expected one replay slot")
-    return bundle(template, {"trail.js": source.replace("{{REPLAY}}", json.dumps(demo()))})
+    for slot, data in (("{{REPLAY}}", demo()), ("{{FEEDBACK}}", calibration.demo())):
+        if source.count(slot) != 1:
+            raise ValueError(f"Expected one {slot} slot")
+        source = source.replace(slot, json.dumps(data))
+    return bundle(template, {"trail.js": source})
 
 
 if __name__ == "__main__":
