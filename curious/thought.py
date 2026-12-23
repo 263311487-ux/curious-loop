@@ -9,6 +9,7 @@ import sys
 from uuid import uuid4
 
 from . import scope
+from .enable import HOSTS
 from .inquiry import _text, _unique
 
 
@@ -46,7 +47,7 @@ def register(project, host):
 def _active(project):
     from .enable import _read, _target, installed
     store = location(project)
-    for host in ("codex", "claude"):
+    for host in HOSTS:
         marker = store / host
         if not os.path.lexists(marker):
             continue
@@ -56,7 +57,7 @@ def _active(project):
         path = _target(project, host)
         if os.path.lexists(path):
             raw, _ = _read(path)
-            if installed(raw.decode("utf-8-sig").replace("\r\n", "\n")) == "remember":
+            if "remember" in installed(raw.decode("utf-8-sig").replace("\r\n", "\n")):
                 return store
     raise ValueError("No active notebook here. Run from a locally enabled project root.")
 
@@ -73,7 +74,7 @@ def _latest(store):
     # same head must create the same next file and only one can succeed.
     size = last = 0
     for path in store.iterdir():
-        if path.name in ("codex", "claude") or re.fullmatch(r"\.[a-f0-9]{32}\.pending", path.name):
+        if path.name in HOSTS or re.fullmatch(r"\.[a-f0-9]{32}\.pending", path.name):
             continue
         if (not re.fullmatch(r"[0-9]{6}\.json", path.name) or path.stem == "000000"
                 or not scope._plain(path.lstat())):

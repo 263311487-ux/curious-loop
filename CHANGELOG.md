@@ -1,5 +1,11 @@
 # Curious Loop releases
 
+## 0.20.0
+
+- [Choose the next observation](docs/drive.md) from binary outcomes with `curious-loop drive --demo`. The selector weighs expected information gain against cost and can stop early.
+- [Connect a host](docs/hosts.md) through Python, JSON stdin or the optional local MCP tool `curiosity_next`. Preview the new instructions with `curious-loop enable . --drive --preview`. Added a Gemini CLI target alongside Codex and Claude Code.
+- [Reproduce the comparison](tools/evaluate_drive.py) on synthetic data and 500 public task pairs. The mixed simulation improved. Mean error on the public replay was slightly higher than with no lookup.
+
 ## 0.19.0
 
 - [Keep one question across chats](docs/remember.md) with `curious-loop enable . --remember`. Preview first. The optional local notebook retains closed records and is shared across enabled hosts for that project.

@@ -13,12 +13,16 @@ def parser():
     cli = argparse.ArgumentParser(prog="curious-loop", description="Give your AI a mind that wonders.")
     cli.add_argument("--version", action="version", version=__version__)
     sub = cli.add_subparsers(required=True, dest="command")
+    drive = sub.add_parser("drive", help="Select a useful binary check from a JSON request on stdin")
+    drive.add_argument("--demo", action="store_true", help="Replay the three-room example offline")
+    sub.add_parser("mcp", help="Serve curiosity_next over stdio with the optional MCP SDK")
     enable = sub.add_parser("enable", help="Add curiosity to a project's normal AI conversations",
                             description="Create project instructions or append a reviewed block with a backup.")
     enable.add_argument("project", type=Path, help="Existing project directory")
-    enable.add_argument("--host", choices=("codex", "claude"), default="codex",
-                        help="Codex uses AGENTS.md (default). Claude Code uses CLAUDE.md.")
+    enable.add_argument("--host", choices=("codex", "claude", "gemini"), default="codex",
+                        help="Choose AGENTS.md (default), CLAUDE.md or GEMINI.md.")
     enable.add_argument("--preview", action="store_true", help="Show what would be added without writing")
+    enable.add_argument("--drive", action="store_true", help="Add the optional evidence selection routine")
     enable.add_argument("--remember", action="store_true",
                         help="Opt into one open question across chats. Local history retains closed entries.")
     enable.add_argument("--backup-dir", type=Path,
@@ -261,10 +265,19 @@ def main():
             stream.reconfigure(errors="backslashreplace")
     args = parser().parse_args()
     try:
+        if args.command == "drive":
+            from . import drive
+            result = drive.demo() if args.demo else drive.request(sys.stdin)
+            print(json.dumps(result, ensure_ascii=True, indent=2))
+            return 0
+        if args.command == "mcp":
+            from . import mcp_server
+            mcp_server.serve()
+            return 0
         if args.command == "enable":
             from .enable import enable
             print(enable(args.project, args.host, preview=args.preview, backup_dir=args.backup_dir,
-                         remember=args.remember))
+                         remember=args.remember, drive=args.drive))
             return 0
         if args.command == "thought":
             from . import thought

@@ -10,6 +10,9 @@ from . import scope
 START = "<!-- curious-loop:start -->"
 END = "<!-- curious-loop:end -->"
 LIMIT = 32 * 1024
+HOSTS = ("codex", "claude", "gemini")
+DRIVE_START = "<!-- curious-loop:drive:start -->"
+DRIVE_END = "<!-- curious-loop:drive:end -->"
 MEMORY_START = "<!-- curious-loop:remember:start -->"
 MEMORY_END = "<!-- curious-loop:remember:end -->"
 MEMORY = f"""{MEMORY_START}
@@ -40,9 +43,9 @@ background work is authorized. Respect user and host restrictions at all times.
 """
 
 
-def block():
-    body = files("curious").joinpath("data").joinpath("wonder.md").read_text(encoding="utf8")
-    return f"{START}\n{body.strip()}\n{END}\n"
+def block(name="wonder.md", start=START, end=END):
+    body = files("curious").joinpath("data").joinpath(name).read_text(encoding="utf8")
+    return f"{start}\n{body.strip()}\n{end}\n"
 
 
 def _target(project, host):
@@ -51,8 +54,10 @@ def _target(project, host):
         if os.path.lexists(project / "AGENTS.override.md"):
             raise ValueError("AGENTS.override.md takes precedence here. Review the routine manually.")
         return project / "AGENTS.md"
+    if host == "gemini":
+        return project / "GEMINI.md"
     if host != "claude":
-        raise ValueError("Choose codex or claude")
+        raise ValueError("Choose codex, claude or gemini")
     path = project / "CLAUDE.md"
     if not os.path.lexists(path) and os.path.lexists(project / "AGENTS.md"):
         raise ValueError("Creating CLAUDE.md could hide AGENTS.md. Review the existing instructions first.")
@@ -91,18 +96,19 @@ def _backup(project, directory, name, data):
 
 
 def installed(text):
-    state = None
+    state = set()
     for start, end, body, name in ((START, END, block(), "basic"),
-                                   (MEMORY_START, MEMORY_END, MEMORY, "remember")):
+                                   (MEMORY_START, MEMORY_END, MEMORY, "remember"),
+                                   (DRIVE_START, DRIVE_END, block("drive.md", DRIVE_START, DRIVE_END), "drive")):
         if start in text or end in text:
             if (text.count(start) != 1 or text.count(end) != 1 or f"\n{body}" not in f"\n{text}\n"
-                    or (name == "remember" and state != "basic")):
+                    or (name != "basic" and "basic" not in state)):
                 raise ValueError("Found an edited, partial or duplicate Curious Loop block. Review it manually.")
-            state = name
+            state.add(name)
     return state
 
 
-def enable(project: Path, host="codex", *, preview=False, backup_dir=None, remember=False):
+def enable(project: Path, host="codex", *, preview=False, backup_dir=None, remember=False, drive=False):
     from . import thought
     path = _target(project, host)
     existed = os.path.lexists(path)
@@ -113,16 +119,19 @@ def enable(project: Path, host="codex", *, preview=False, backup_dir=None, remem
         store = thought.location(project)
         notice = (f"Local notebook at {store}. One pending question shared across hosts. Closed entries remain on disk. "
                   "A host may send the open question to its model.")
-    if state and (state == "remember" or not remember):
+    parts = [] if state else [block()]
+    if remember and "remember" not in state:
+        parts.append(MEMORY)
+    if drive and "drive" not in state:
+        parts.append(block("drive.md", DRIVE_START, DRIVE_END))
+    if not parts:
         if remember:
             if preview:
                 return f"Instructions already present. Preview only. Would register this project locally.\n{notice}"
             thought.register(project, host)
             return f"Enabled for {path}. {notice}"
         return f"Already enabled in {path}. Start a new project chat."
-    content = block() if not state else ""
-    if remember:
-        content += ("\n" if content else "") + MEMORY
+    content = "\n".join(parts)
     addition = ("\n\n" if text else "") + content
     if b"\r\n" in before:
         addition = addition.replace("\n", "\r\n")

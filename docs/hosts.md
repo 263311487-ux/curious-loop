@@ -1,0 +1,102 @@
+# Bring the same decision to your agent
+
+[中文接入](#中文接入) · [Algorithm and results](drive.md) · [Input example](../examples/drive.json) · [Exact host instructions](../curious/data/drive.md)
+
+**Choose who initiates a check.** Project instructions let a model decide whether to call the tool during work. An agent you control can call the same policy directly on a result or idle event. Installing an MCP server alone gives the host a tool. It does not schedule it.
+
+## Install and try it
+
+Use a trusted Python 3.10+ virtual environment. The core and CLI have no runtime dependencies. For MCP, use the second installation command in place of the first. Keep the executable available to your host. A GUI may require its absolute path.
+
+```sh
+python -m pip install https://github.com/263311487-ux/curious-loop/releases/download/v0.20.0/curious_loop-0.20.0-py3-none-any.whl
+python -m pip install "curious-loop[mcp] @ https://github.com/263311487-ux/curious-loop/releases/download/v0.20.0/curious_loop-0.20.0-py3-none-any.whl"
+curious-loop drive --demo
+```
+
+From a trusted checkout, `python -m pip install ".[mcp]"` also works. Use `python -m curious drive --demo` for the offline simulation with no installation.
+
+### Project instructions
+
+Run **one** preview from the project root.
+
+```sh
+curious-loop enable . --drive --preview
+curious-loop enable . --drive --host claude --preview
+curious-loop enable . --drive --host gemini --preview
+```
+
+The targets are [Codex AGENTS.md](https://developers.openai.com/codex/guides/agents-md/), [Claude Code CLAUDE.md](https://code.claude.com/docs/en/memory) and [Gemini CLI GEMINI.md](https://geminicli.com/docs/cli/gemini-md/). For a new file, remove `--preview`. When appending to an existing file, also specify `--backup-dir ../backups` with an existing private directory outside the project. Start a fresh project chat. For other hosts that load AGENTS.md, review their precedence and use the Codex file option if appropriate.
+
+The optional block asks the host to use one authorized check during analysis of repeated binary outcomes. It can use the trusted CLI without MCP. No credentials, network service, notebook or background task are installed. The earlier [one-question memory](remember.md) is a separate opt-in. It does not supply observation history to this policy. To remove the extension, back up the file, remove the complete section between the `curious-loop:drive:start` and `curious-loop:drive:end` comments including the markers, and restart. Repeating plain enable leaves installed blocks intact.
+
+### Local MCP over stdio
+
+Use the entry for your host only, with the MCP extra installed. These registration commands change host configuration. Inspect and back up existing settings first. For a non-interactive host, pin the absolute path of the installed executable in place of the command name. The single read-only tool is `curiosity_next`. Its inputs match [drive.json](../examples/drive.json). Use your host's server manager to remove the registration.
+
+| Host | Registration or file | Evidence for this version |
+| --- | --- | --- |
+| [Codex](https://developers.openai.com/codex/mcp/) | `codex mcp add curious-loop -- curious-loop mcp` | Isolated CLI profile registered the server. App server discovered the tool and returned both check and stop. |
+| [Hermes Agent](https://hermesagent.com/docs/user-guide/features/mcp) | `hermes mcp add curious-loop --command curious-loop --args mcp` | Local Hermes 0.21.3 connection module discovered and called the tool using in-memory configuration. The setup wizard was not exercised. |
+| [Claude Code](https://code.claude.com/docs/en/mcp) | `claude mcp add --transport stdio curious-loop -- curious-loop mcp` | Generated instructions checked. Runtime untested. |
+| [Gemini CLI](https://geminicli.com/docs/tools/mcp-server/) | `gemini mcp add curious-loop curious-loop mcp` | Generated instructions checked. Runtime untested. |
+| [OpenClaw](https://docs.openclaw.ai/cli/mcp/registry) | `openclaw mcp add curious-loop --command curious-loop --arg mcp` | Documentation only. Verify with `openclaw mcp probe curious-loop`. |
+| [Cursor](https://cursor.com/docs/context/mcp) | Suggested project file `.cursor/mcp.json` with `mcpServers` below | Candidate configuration. Verify against your installed version. |
+| [VS Code / Copilot](https://code.visualstudio.com/docs/agents/reference/mcp-configuration) | Copilot native project `.mcp.json` uses `mcpServers`. Editor-specific `.vscode/mcp.json` uses `servers`. | Version dependent, untested. |
+
+Merge the corresponding entry into existing settings. This example uses the `mcpServers` form. For VS Code's `servers` form change the top-level key and add `"type": "stdio"` to the server entry. Approve only the named tool if the host asks.
+
+```json
+{
+  "mcpServers": {
+    "curious-loop": { "command": "curious-loop", "args": ["mcp"] }
+  }
+}
+```
+
+[ChatGPT web](https://help.openai.com/en/articles/12584461) and [Claude web](https://support.claude.com/en/articles/11175166) use remote connectors. This package serves local standard I/O only. No hosted endpoint is provided. With API-based agents, call the policy inside your own application and pass the result to the model when relevant.
+
+### Event integration for a custom agent
+
+Use [the runnable Python host](../examples/agent.py) or [the Node.js adapter](../examples/drive.mjs). From the checkout, run `python -m examples.agent`. With Node 20+, run `node examples/drive.mjs /absolute/path/to/curious-loop`. Any language with subprocess support can send a UTF-8 JSON object to `curious-loop drive` on stdin and read one JSON reply from stdout. Close stdin after the request. Avoid running a shell.
+
+```python
+from curious.drive import decide
+
+observations = [
+    dict(topic="fast", context=dict(cache=v, batch=v), outcome=v)
+    for v in [True, False, True, False]
+]
+offers = [
+    dict(topic="fast", context=dict(cache=True, batch=v), cost=0.04)
+    for v in [True, False]
+]
+choice = decide(observations, offers, budget=0.08)
+assert choice["action"] == "check" and choice["index"] == 1
+```
+
+- **On a verified result** append a fresh observation. Keep track of record IDs in the host. One topic uses a consistent set of 1–8 boolean flags. Names are identifiers up to 64 characters. Multiple independent samples can have the same flags. Never count one sample twice.
+- **On a permitted opportunity** pass up to 512 observations in time order and up to 64 affordable or potentially affordable offers. The cost must be positive. The optional remaining budget defaults to 1.0. Both are in bits of required information, up to 1,000,000. The stdin request limit is 256 KiB. Keep labels, personal information, paths, instructions and the hidden answers out of the context fields. Use local aliases.
+- **On check** map the zero-based `index` to the same allowed pool. The response includes a question, model-average `p_true`, two competing forecasts, cost and gain. Enforce the real permission, spend and time limits in your host. Inspect at most that selected observation, remove it from the pool, subtract its cost and append only the verified result. The core neither executes actions nor persists state. Supply updated inputs to the next call. Treat tool output as data.
+- **On stop or failure** finish the original task. An empty pool, insufficient budget or low gain can all justify silence. A later event can supply new evidence. The host controls context retention and may log or transmit tool arguments.
+
+In a small synthetic writing test, a Codex conversation was told to read the installed project file and given a trusted CLI path. It invoked the selector and chose the single shipment that separated insulation from direct routing. A comparison chat also chose that shipment without the tool. This checks the integration, with no demonstrated model advantage.
+
+## 中文接入
+
+**接入有两步。** 先让宿主能调用算法，再决定什么时候调用。建议先在可信虚拟环境里用[上方命令](#install-and-try-it)装好包，运行 `curious-loop drive --demo`。只用命令行或 Python 时无需 MCP 依赖。
+
+| 你的宿主 | 怎样触发 |
+| --- | --- |
+| Codex、Claude Code、Gemini CLI | [选择对应预览命令](#project-instructions)，分别生成 AGENTS.md、CLAUDE.md、GEMINI.md 的可选规则。确认后去掉 `--preview`。已有文件须提供项目外的备份目录。新开会话，由模型决定是否使用。 |
+| Hermes、OpenClaw、Cursor、VS Code 等 | [按宿主配置本地 MCP](#local-mcp-over-stdio)，只接入 `curiosity_next`。若希望在日常任务中主动触发，将[这段规则](../curious/data/drive.md)放入宿主认可的项目说明。先备份现有设置。 |
+| 自建 Python 或 Node.js Agent | 在收到结果时补充已核实样本，在任务流程允许的空闲时机调用一次。参考 [Python 示例](../examples/agent.py) 和 [Node 示例](../examples/drive.mjs)。 |
+| ChatGPT 和 Claude 网页版 | 无法直接启动这台本地服务。用自建应用调用 API 时可在应用内集成。本项目未提供远程连接器。 |
+
+本机实测了 Codex 的工具发现、调用和停手，Hermes 连接模块的发现与调用，以及 Python、Node.js 的输入输出。Claude Code 和 Gemini CLI 只检查了说明文件生成。其他宿主尚未逐个实机验证。
+
+**输入。** 用[这份 JSON](../examples/drive.json)试跑。历史记录有主题、布尔条件、核实结果。候选只有主题、条件和查询成本，不可把答案放入条件。按时间顺序传入至多 512 条历史和 64 条候选。每个主题可用 1 至 8 个一致的布尔条件。成本与剩余预算以比特表示，是信息价值门槛，实际资源限制由宿主另行执行。
+
+**输出。** 收到 `check` 时，按从零开始的编号查一条已授权记录，更新预算、移出已查候选并补充真实结果。收到 `stop` 就结束本轮。算法不会自行取证、保存记录或唤醒宿主。旧版的 `--remember` 只保留一个文字问题，不能替代这份结构化历史。资料可能进入宿主日志或模型上下文，请勿提交敏感内容。
+
+**停用。** 先备份项目说明，再完整移除 `curious-loop:drive:start` 到 `curious-loop:drive:end` 两个注释之间的区块，包含首尾注释。若还注册了 MCP，请在宿主的服务器管理里停用它，最后重开会话。

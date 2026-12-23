@@ -1,0 +1,13 @@
+{
+  "observations": [
+    {"topic":"fast","context":{"cache":true,"batch":true},"outcome":true},
+    {"topic":"fast","context":{"cache":false,"batch":false},"outcome":false},
+    {"topic":"fast","context":{"cache":true,"batch":true},"outcome":true},
+    {"topic":"fast","context":{"cache":false,"batch":false},"outcome":false}
+  ],
+  "candidates": [
+    {"topic":"fast","context":{"cache":true,"batch":true},"cost":0.04},
+    {"topic":"fast","context":{"cache":true,"batch":false},"cost":0.04}
+  ],
+  "budget": 0.08
+}

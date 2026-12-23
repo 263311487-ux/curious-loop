@@ -4,7 +4,7 @@
 
 Enable it once in a project. As you work, your AI can notice a gap, choose its own question and test a hunch against the evidence it already has. When the facts change, it can revisit the answer without waiting for you to ask.
 
-[**Try the two-turn replay →**](https://263311487-ux.github.io/curious-loop/wonder.html) · [Enable for Codex or Claude Code](#install-for-codex) · [Read the instructions](curious/data/wonder.md) · [简体中文](README.zh-CN.md)
+[**Try the two-turn replay →**](https://263311487-ux.github.io/curious-loop/wonder.html) · [Connect your agent](docs/hosts.md) · [How it chooses](docs/drive.md) · [Read the instructions](curious/data/wonder.md) · [简体中文](README.zh-CN.md)
 
 [![Asked to write a weekly update, an AI checks why 200 more payments came with a drop from 80% to 70% conversion.](docs/wonder.en.png)](https://263311487-ux.github.io/curious-loop/wonder.html)
 
@@ -17,13 +17,24 @@ The numbers are simulated. A comparison chat without the instructions also caugh
 From your project, use Python 3.10+ in a virtual environment. Install the package and preview the project instructions.
 
 ```sh
-python -m pip install https://github.com/263311487-ux/curious-loop/releases/download/v0.19.0/curious_loop-0.19.0-py3-none-any.whl
+python -m pip install https://github.com/263311487-ux/curious-loop/releases/download/v0.20.0/curious_loop-0.20.0-py3-none-any.whl
 python -m curious enable . --preview
 ```
 
 Run `python -m curious enable .` to create `AGENTS.md`. For Claude Code, add `--host claude` to the preview and enable commands to use `CLAUDE.md`. If the file exists, supply `--backup-dir` with a private directory outside the project. [Setup and removal](docs/wonder.md#enable-in-one-project)
 
 Start a new chat in that project and ask for your usual work. There's no special command to remember. Your host decides what it loads and how it responds. This adds project instructions, with no background jobs, extra permissions or changes to model weights.
+
+### What should the agent check next?
+
+Cache and batching have always been switched on together. Which made the runs faster? In an offline simulation, Curious Loop picks a case where the explanations disagree. It checks the opposite combination, then stops with one lookup left.
+
+```sh
+curious-loop drive --demo
+curious-loop enable . --drive --preview
+```
+
+The optional `--drive` instructions let the host use the selector for binary outcomes. The host supplies allowed cases and controls execution. [Python, Node.js and MCP setup](docs/hosts.md) · [Held-out tests](docs/drive.md#held-out-results) found lower error in a simulation and slightly higher error than no lookup in a public data replay.
 
 ### What if the answer comes in another chat?
 
@@ -66,7 +77,7 @@ python -m curious trace ../my-project --depth 20
 
 It follows one missing name through committed history and stops at the nearest change or a gap. Here, `check` disappeared and `lint` appeared. Do they check the same files? [See the evidence and limits](docs/field-notes.md#trace-a-local-repository)
 
-[Ten offline demos from main](https://263311487-ux.github.io/curious-loop/downloads.html) · [Fixed v0.19.0 downloads](https://github.com/263311487-ux/curious-loop/releases/tag/v0.19.0)
+[Ten offline demos from main](https://263311487-ux.github.io/curious-loop/downloads.html) · [Fixed v0.20.0 downloads](https://github.com/263311487-ux/curious-loop/releases/tag/v0.20.0)
 
 [Give feedback](https://github.com/263311487-ux/curious-loop/issues/new?template=feedback.yml) · Issues are public. Use invented examples only.
 
