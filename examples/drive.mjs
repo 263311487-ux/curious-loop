@@ -37,6 +37,15 @@ export function curiosityGap(input, executable) {
   throw new Error('Unexpected curious-loop gap response')
 }
 
+// Replay a complete project history. Report each turn number at most once.
+export function curiosityTrail(input, executable) {
+  const result = invoke('trail', input, executable, 2 * 1024 * 1024)
+  if (Array.isArray(input?.turns) && result?.at === input.turns.length
+      && Array.isArray(result.map) && Array.isArray(result.dismissed)
+      && ['ask', 'follow', 'quiet', 'review', 'dismissed'].includes(result.action)) return result
+  throw new Error('Unexpected curious-loop trail response')
+}
+
 export function curiosityWatch(input, executable) {
   const result = invoke('watch', input, executable, 1024 * 1024)
   if (Number.isInteger(result?.seen) && Array.isArray(result.updates)

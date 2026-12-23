@@ -1,5 +1,11 @@
 # Curious Loop releases
 
+## 0.25.0
+
+- [Resume an open comparison](docs/trail.md) across turns. Try `curious-loop trail --demo` or [choose both outcomes](https://263311487-ux.github.io/curious-loop/trail.html). Dismiss a question to silence it for that history.
+- Replay authorized observations with [Python, Node.js, JSON or local MCP](docs/hosts.md) and `curiosity_trail`. Preview project instructions with `curious-loop enable . --trail --preview`. The CLI also offers explicit private storage with `--memory`.
+- [Run two checks against a CSV writer](examples/trail.py) and [measure the value of another observation](tools/evaluate_trail.py). Forecast error fell in the low-noise simulation and rose under heavier noise.
+
 ## 0.24.0
 
 - [Design one missing comparison](docs/gap.md) from past conditions and results alone. Try `curious-loop gap --demo` or [choose the outcome of build 17](https://263311487-ux.github.io/curious-loop/gap.html).

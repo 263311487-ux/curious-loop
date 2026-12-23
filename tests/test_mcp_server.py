@@ -48,7 +48,7 @@ class TestMCPServer(TestCase):
                 await client.initialize()
                 tools = {t.name: t for t in (await client.list_tools()).tools}
                 self.assertEqual(set(tools), {"curiosity_next", "curiosity_notice", "curiosity_watch",
-                                              "curiosity_gap"})
+                                              "curiosity_gap", "curiosity_trail"})
                 tool = tools["curiosity_next"]
                 self.assertEqual(tool.name, "curiosity_next")
                 self.assertTrue(tool.annotations.read_only_hint)
@@ -155,3 +155,41 @@ class TestMCPServer(TestCase):
                              dict(records=[row | dict(results=dict(cache=True))])):
                     with self.subTest(args=args):
                         self.assertTrue((await client.call_tool(tool.name, args)).is_error)
+
+                await self.check_trail(client, tools["curiosity_trail"], history)
+
+    async def check_trail(self, client, tool, history):
+        from curious.trail import trail
+
+        self.assertTrue(tool.annotations.read_only_hint)
+        self.assertTrue(tool.annotations.idempotent_hint)
+        self.assertFalse(tool.annotations.open_world_hint)
+        self.assertEqual(set(tool.input_schema["properties"]), {"turns"})
+        first = dict(records=history)
+        solo = dict(id="solo", conditions=dict(cache=True, batch=False), results=dict(fast=True))
+        other = dict(id="other", conditions=dict(cache=False, batch=True), results=dict(fast=False))
+        turns = [first, first, dict(records=[solo]), dict(records=[other])]
+        dismissed = [first, dict(dismiss="fast")]
+        for prefix, action in (([], "quiet"), (turns[:1], "ask"), (turns[:2], "quiet"),
+                               (turns[:3], "follow"), (turns, "review"), (dismissed, "dismissed"),
+                               (dismissed + turns[2:3], "quiet"), (turns[:1], "ask")):
+            with self.subTest(action=action, length=len(prefix)):
+                reply = await client.call_tool(tool.name, dict(turns=prefix))
+                self.assertFalse(reply.is_error, reply)
+                self.assertEqual(reply.structured_content, trail(prefix))
+                self.assertEqual(reply.structured_content["action"], action)
+                self.assertEqual(reply.structured_content["at"], len(prefix))
+                if action == "review":
+                    self.assertEqual(reply.structured_content["leader"], "cache")
+
+        for args in (dict(turns="[]"), dict(turns=[], target="fast"), dict(turns=[{}]),
+                     dict(turns=[first] * 65), dict(turns=[first] * 33),
+                     dict(turns=[first, dict(first, dismiss="fast")]),
+                     dict(turns=[first, dict(dismiss="fast", extra=True)]),
+                     dict(turns=[first, dict(dismiss=False)]),
+                     dict(turns=[dict(records=[dict(solo, extra=True)])]),
+                     dict(turns=[dict(records=[dict(solo, conditions=dict(cache=1))])]),
+                     dict(turns=[dict(records=[dict(solo, results=dict(fast="false"))])]),
+                     dict(turns=[first, dict(records=[dict(solo, id=history[0]["id"])])])):
+            with self.subTest(args=args):
+                self.assertTrue((await client.call_tool(tool.name, args)).is_error)

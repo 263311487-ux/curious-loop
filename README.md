@@ -4,22 +4,24 @@
 
 Enable it once in a project. As you work, your AI can notice a gap, choose its own question and test a hunch against the evidence it already has. When the facts change, it can revisit the answer without waiting for you to ask.
 
-[**Choose the outcome →**](https://263311487-ux.github.io/curious-loop/gap.html) · [Connect your agent](docs/hosts.md) · [How it designs a test](docs/gap.md) · [Read the instructions](curious/data/wonder.md) · [简体中文](README.zh-CN.md)
+[**Try four chats →**](https://263311487-ux.github.io/curious-loop/trail.html) · [Connect your agent](docs/hosts.md) · [How it remembers](docs/trail.md) · [Read the instructions](curious/data/wonder.md) · [简体中文](README.zh-CN.md)
 
-### What would your agent try if nobody gave it a list?
+### A new chat. What did your AI still want to know?
 
-Sixteen builds, sixteen correct predictions, **two explanations**. Caching and batching always switched together. Can we safely turn one off?
+Your team wants to speed up builds. Caching and batching always switched together. Both explanations fit all 16 builds. Your AI asks **“Would caching alone be fast?”**
 
-[![Curious Loop proposes turning on caching alone. The two rules predict 95% and 5% chances of a fast build.](docs/gap.en.png)](https://263311487-ux.github.io/curious-loop/gap.html)
+Another build runs with both on. No interruption. Days later a build with just caching finishes quickly. Your agent picks up the thread.
 
-[**Choose the result of build 17.**](https://263311487-ux.github.io/curious-loop/gap.html) See what changes when either switch could be enough, or both might be required. One simulated result leaves a real question open.
+[![A build with caching alone was fast. The agent asks what happens with only batching on.](docs/trail.en.png)](https://263311487-ux.github.io/curious-loop/trail.html)
+
+[**Choose the next result.**](https://263311487-ux.github.io/curious-loop/trail.html) A fast build would suggest either setting might suffice. A slow one would favor caching. Or go back to chat two and drop the question. Even a relevant result won’t bring it back.
 
 ```sh
-curious-loop gap --demo
-curious-loop enable . --gap --preview
+curious-loop trail --demo
+curious-loop enable . --trail --preview
 ```
 
-The host provides verified conditions and results. Curious Loop picks a result to investigate and proposes an untried setting. Your host decides if it can be checked. [Run a real CSV check in memory](examples/gap.py) · [See where the simpler forecast failed](docs/gap.md#what-we-measured)
+The demo uses simulated records. Across chats your host must replay verified observations or explicitly use [private local history](docs/trail.md#optional-local-memory). No background work. [Try two real CSV checks](examples/trail.py) · [See when a second check hurt accuracy](docs/trail.md#what-we-measured) · [How it finds the first question](https://263311487-ux.github.io/curious-loop/gap.html)
 
 ### When should an agent interrupt?
 
@@ -51,11 +53,11 @@ The optional policy rewards checks that improved predictions on **new cases**. W
 From your project, use Python 3.10+ in a virtual environment. Install the package and preview the project instructions.
 
 ```sh
-python -m pip install https://github.com/263311487-ux/curious-loop/releases/download/v0.24.0/curious_loop-0.24.0-py3-none-any.whl
+python -m pip install https://github.com/263311487-ux/curious-loop/releases/download/v0.25.0/curious_loop-0.25.0-py3-none-any.whl
 python -m curious enable . --preview
 ```
 
-Run `python -m curious enable .` to create `AGENTS.md`. Add `--gap` to both commands for [missing comparisons](curious/data/gap.md) or `--watch` for [event rules](curious/data/watch.md). For Claude Code, add `--host claude` to the preview and enable commands to use `CLAUDE.md`. If the file exists, supply `--backup-dir` with a private directory outside the project. [Setup and removal](docs/wonder.md#enable-in-one-project)
+Run `python -m curious enable .` to create `AGENTS.md`. Add `--trail` to both commands for [follow-ups](curious/data/trail.md), `--gap` for [missing comparisons](curious/data/gap.md) or `--watch` for [event rules](curious/data/watch.md). For Claude Code, add `--host claude` to the preview and enable commands to use `CLAUDE.md`. If the file exists, supply `--backup-dir` with a private directory outside the project. [Setup and removal](docs/wonder.md#enable-in-one-project)
 
 Start a new chat in that project and ask for your usual work. There's no special command to remember. Your host decides what it loads and how it responds. This adds project instructions, with no background jobs, extra permissions or changes to model weights.
 
@@ -130,7 +132,7 @@ python -m curious trace ../my-project --depth 20
 
 It follows one missing name through committed history and stops at the nearest change or a gap. Here, `check` disappeared and `lint` appeared. Do they check the same files? [See the evidence and limits](docs/field-notes.md#trace-a-local-repository)
 
-[Thirteen offline demos from main](https://263311487-ux.github.io/curious-loop/downloads.html) · [Fixed v0.24.0 downloads](https://github.com/263311487-ux/curious-loop/releases/tag/v0.24.0)
+[Fourteen offline demos from main](https://263311487-ux.github.io/curious-loop/downloads.html) · [Fixed v0.25.0 downloads](https://github.com/263311487-ux/curious-loop/releases/tag/v0.25.0)
 
 [Give feedback](https://github.com/263311487-ux/curious-loop/issues/new?template=feedback.yml) · Issues are public. Use invented examples only.
 

@@ -5,7 +5,7 @@ from pathlib import Path
 import unittest
 
 from curious.lab_export import render
-from tools import build_explore, build_gap, build_home, build_learning, build_scripts, build_watch, build_wonder
+from tools import build_explore, build_gap, build_home, build_learning, build_scripts, build_trail, build_watch, build_wonder
 
 
 class Catalog(HTMLParser):
@@ -30,7 +30,7 @@ class DownloadsPage(unittest.TestCase):
         self.catalog.close()
 
     def test_same_origin_links_match_public_filenames_and_anchors(self):
-        expected = ["gap", "watch", "learning", "wonder", "explore", "scripts", "note", "paired", "pulse",
+        expected = ["trail", "gap", "watch", "learning", "wonder", "explore", "scripts", "note", "paired", "pulse",
                     "lab", "connect", "bridge", "seek"]
         self.assertEqual(self.catalog.links, [
             (name, "index.html" if name == "note" else f"{name}.html", f"curious-loop-{name}.html")
@@ -41,6 +41,7 @@ class DownloadsPage(unittest.TestCase):
 
     def test_linked_demos_embed_their_scripts(self):
         pages = {
+            "trail.html": build_trail.build(),
             "gap.html": build_gap.build(),
             "watch.html": build_watch.build(),
             "learning.html": build_learning.build(),

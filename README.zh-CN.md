@@ -4,22 +4,24 @@
 
 在项目里启用一次，之后照常交代工作。AI 会尝试从手头的资料里发现疑点，自己选一个值得追问的问题，找证据检验猜想。新证据出现时，它可以主动回头修正判断。
 
-[**试试第 17 次构建 →**](https://263311487-ux.github.io/curious-loop/gap.html?lang=zh) · [接入你的 Agent](docs/hosts.md#中文接入) · [怎样设计实验](docs/gap.md#中文说明) · [查看启动说明](curious/data/wonder.md) · [English](README.md)
+[**体验四次对话 →**](https://263311487-ux.github.io/curious-loop/trail.html?lang=zh) · [接入你的 Agent](docs/hosts.md#中文接入) · [它怎样记住问题](docs/trail.md#中文说明) · [查看启动说明](curious/data/wonder.md) · [English](README.md)
 
-### 不给候选清单，AI 会自己设计什么实验？
+### 换了对话，AI 还想弄清什么？
 
-缓存和批处理一起开，8 次构建都快。一起关，8 次都慢。**两种解释都猜对了 16 次。** 如果想关掉其中一个，先试什么？
+团队想加快构建。过去 16 次，缓存和批处理总是一起开关，两种解释每次都猜对。AI 自己提出一个问题，**「只开缓存，还会快吗？」**
 
-[![AI 主动提出只开缓存。两种解释对快速完成的预测分别是 95% 和 5%。](docs/gap.zh.png)](https://263311487-ux.github.io/curious-loop/gap.html?lang=zh)
+下一次两项又都开，AI 没有重复问。几天后，项目里出现一条只开缓存的记录，构建很快。它接着问了下去。
 
-[**给第 17 次构建选一个结果。**](https://263311487-ux.github.io/curious-loop/gap.html?lang=zh) 再想想，如果任一开关就够，或两个都得开，刚才的判断还站得住吗？
+[![只开缓存也快。AI 接着追问，那只开批处理呢？](docs/trail.zh.png)](https://263311487-ux.github.io/curious-loop/trail.html?lang=zh)
+
+[**选一下这次的构建结果。**](https://263311487-ux.github.io/curious-loop/trail.html?lang=zh) 如果也快，也许任意一项就够。如果慢，证据更支持缓存。也可以回到第二次对话，告诉它放下这个问题。即使新线索来了，它也不会重提。
 
 ```sh
-curious-loop gap --demo
-curious-loop enable . --gap --preview
+curious-loop trail --demo
+curious-loop enable . --trail --preview
 ```
 
-宿主提供已核实的条件与结果，算法自己选出值得追问的结果，提出一个尚未试过的组合。宿主决定能否验证。上面是模拟，[这个例子会在内存中实际调用 CSV 写入器](examples/gap.py)。[查看算法、实验和失败案例](docs/gap.md#中文说明)
+演示使用模拟记录。跨对话接续需要宿主重放已核实的记录，或显式使用[本机私有目录](docs/trail.md#中文说明)。没有后台任务。[用真实 CSV 写入器验证两次](examples/trail.py) · [为什么多查一次也可能猜得更差](docs/trail.md#中文说明) · [它怎样提出第一个问题](https://263311487-ux.github.io/curious-loop/gap.html?lang=zh)
 
 ### 什么时候值得主动问一句？
 
@@ -53,11 +55,11 @@ curious-loop drive --learn-demo
 在自己的项目目录里，使用 Python 3.10 或更高版本的虚拟环境，安装工具并预览将要写入的内容。
 
 ```sh
-python -m pip install https://github.com/263311487-ux/curious-loop/releases/download/v0.24.0/curious_loop-0.24.0-py3-none-any.whl
+python -m pip install https://github.com/263311487-ux/curious-loop/releases/download/v0.25.0/curious_loop-0.25.0-py3-none-any.whl
 python -m curious enable . --preview
 ```
 
-运行 `python -m curious enable .` 新建 `AGENTS.md`。需要[设计缺失的对照](curious/data/gap.md)时，预览和启用都加 `--gap`。需要[按事件追问](curious/data/watch.md)时，两次都加 `--watch`。使用 Claude Code 时，在预览和启用命令上都加 `--host claude`，目标文件为 `CLAUDE.md`。如果文件已存在，需加 `--backup-dir` 并指定项目外已有的私有目录，核验备份后才会追加。[启用、备份和移除方法](docs/wonder.md#中文上手)
+运行 `python -m curious enable .` 新建 `AGENTS.md`。需要[跨轮追问](curious/data/trail.md)时，预览和启用都加 `--trail`。需要[设计缺失的对照](curious/data/gap.md)时，预览和启用都加 `--gap`。需要[按事件追问](curious/data/watch.md)时，两次都加 `--watch`。使用 Claude Code 时，在预览和启用命令上都加 `--host claude`，目标文件为 `CLAUDE.md`。如果文件已存在，需加 `--backup-dir` 并指定项目外已有的私有目录，核验备份后才会追加。[启用、备份和移除方法](docs/wonder.md#中文上手)
 
 在项目里新开对话，照常布置任务，不用每次点名调用。实际效果取决于宿主加载了哪些说明、模型如何响应。它不会改动模型权重、增加权限或启动后台任务。
 
@@ -132,7 +134,7 @@ python -m curious trace ../my-project --depth 20
 
 工具沿着一个缺失的脚本名回查已提交的历史，找到最近一次变化或遇到证据缺口就停。这里 `check` 消失，`lint` 出现了。它们检查的是同一批文件吗？[查看追查依据与限制](docs/field-notes.md#追查本地仓库)
 
-[十三个离线演示，随主分支更新](https://263311487-ux.github.io/curious-loop/downloads.html) · [下载固定版本 v0.24.0](https://github.com/263311487-ux/curious-loop/releases/tag/v0.24.0)
+[十四个离线演示，随主分支更新](https://263311487-ux.github.io/curious-loop/downloads.html) · [下载固定版本 v0.25.0](https://github.com/263311487-ux/curious-loop/releases/tag/v0.25.0)
 
 [反馈问题](https://github.com/263311487-ux/curious-loop/issues/new?template=feedback-zh.yml) · 提交内容会公开，请只用虚构示例。
 

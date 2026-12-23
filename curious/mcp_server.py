@@ -1,5 +1,7 @@
 """Expose the stateless curiosity tools over the optional MCP SDK's stdio transport."""
 
+import json
+
 
 def serve() -> None:
     """Run one local server. Keep SDK imports out of the standard-library CLI."""
@@ -56,6 +58,14 @@ def serve() -> None:
         id: str
         conditions: dict[str, bool]
         results: dict[str, bool]
+
+    @strict
+    class RecordsTurn(TypedDict):
+        records: list[Record]
+
+    @strict
+    class DismissTurn(TypedDict):
+        dismiss: str
 
     server = MCPServer("Curious Loop", log_level="WARNING")
 
@@ -162,6 +172,33 @@ def serve() -> None:
             raise ToolError("Supply records as an array and optional experience.")
         try:
             return gap(records, experience=experience)
+        except ValueError as exc:
+            raise ToolError(str(exc)) from exc
+
+    @server.tool(annotations=types.ToolAnnotations(
+        readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=False,
+    ))
+    def curiosity_trail(ctx: Context, turns: list[RecordsTurn | DismissTurn]) -> dict[str, object]:
+        """Revisit a pending question when verified evidence arrives in the same project.
+
+        Replay the complete authorized history, up to 64 turns, 512 records total and
+        2 MiB of JSON. Each turn contains only records or an explicitly dismissed
+        result name. Use stable local IDs and the same 1–8 prior boolean conditions
+        and 1–8 verified boolean results, with disjoint names. Never include personal
+        or sensitive data. Keep dismissals in the history. Report only the last action,
+        at most once per trail and turn number (at). Stay silent on quiet or dismissed,
+        even if the map lists open questions. This tool stores no history and runs
+        no experiments.
+        """
+        from .trail import LIMIT, trail
+
+        raw = ctx.request_context.params["arguments"]
+        if raw != {"turns": turns}:
+            raise ToolError("Supply only turns as an array.")
+        try:
+            if len(json.dumps(raw, ensure_ascii=False, separators=(",", ":")).encode("utf8")) > LIMIT:
+                raise ValueError("Limit the input to 2 MiB")
+            return trail(turns)
         except ValueError as exc:
             raise ToolError(str(exc)) from exc
 

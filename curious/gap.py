@@ -77,7 +77,7 @@ def _supported(models, rows, varied, comparisons):
     return rules
 
 
-def _best(records, names, varied, changes, target):
+def _best(records, names, varied, changes, target, *, paired=False):
     rows = _observations(records, target)
     models = drive._fit(rows, names)
     rules = _supported(models, rows, varied, len(names) * len(records[0]["results"]))
@@ -95,6 +95,10 @@ def _best(records, names, varied, changes, target):
             continue
         contrast = [f | rules[f["rule"]] for f in drive._contrast(eligible)]
         fields = {r["field"] for r in contrast}
+        if paired:
+            other = _reverse(x, contrast)
+            if any(r["conditions"] == other for r in records):
+                continue
         anchor = next(((k, old) for k, old in changes[bits] if k in fields), None)
         if anchor is None:
             continue
@@ -151,13 +155,18 @@ def pair_predictor(records, proposal):
     return _pair(records, proposal["target"], proposal.get("contrast"))
 
 
-def _sensitivity(records, proposal):
-    # Reverse both competing conditions. The proposed case stays hypothetical.
-    target, contrast = proposal["target"], proposal["contrast"]
-    other = proposal["conditions"].copy()
+def _reverse(conditions, contrast):
+    other = conditions.copy()
     for rule in contrast:
         k = rule["field"]
         other[k] = not other[k]
+    return other
+
+
+def _sensitivity(records, proposal):
+    # Reverse both competing conditions. The proposed case stays hypothetical.
+    target, contrast = proposal["target"], proposal["contrast"]
+    other = _reverse(proposal["conditions"], contrast)
     # Reserve the same slot even in the control. Evicting one old record
     # in only the two branches could look like learning from the new result.
     base = records[-(drive.WINDOW - 1):]
@@ -169,31 +178,37 @@ def _sensitivity(records, proposal):
     return result
 
 
-def gap(records, *, experience=None):
-    """Choose one hypothetical setting and one result to check, without executing it."""
-    _validate(records)
-    targets = sorted(records[0]["results"]) if records else []
-    profile = learning.profile(experience, targets) if experience is not None else None
+def _choices(records, targets, *, paired=False):
+    """Score requested targets while correcting for the entire original schema."""
     if len(records) < MIN_ROWS:
-        return dict(action="stop", reason="short_history")
+        return [], "short_history"
     recent = records[-drive.WINDOW:]
     names = sorted(records[0]["conditions"])
     varied = {k for k in names if MIN_SIDE <= sum(r["conditions"][k] for r in recent)
               <= len(recent) - MIN_SIDE}
     if len(varied) < 2:
-        return dict(action="stop", reason="too_few_conditions")
+        return [], "too_few_conditions"
     changes = _neighbors(records, names, varied)
     if not changes:
-        return dict(action="stop", reason="covered")
-    offers, scores = [], []
+        return [], "covered"
+    choices = []
     for target in targets:
-        choice = _best(records, names, varied, changes, target)
+        choice = _best(records, names, varied, changes, target, paired=paired)
         if choice:
-            gain, proposal = choice
-            scores.append((gain, len(offers)))
-            offers.append(proposal)
-    if not scores:
-        return dict(action="stop", reason="no_contrast")
+            choices.append(choice)
+    return choices, "no_contrast" if not choices else None
+
+
+def gap(records, *, experience=None):
+    """Choose one hypothetical setting and one result to check, without executing it."""
+    _validate(records)
+    targets = sorted(records[0]["results"]) if records else []
+    profile = learning.profile(experience, targets) if experience is not None else None
+    choices, reason = _choices(records, targets)
+    if reason:
+        return dict(action="stop", reason=reason)
+    scores = [(gain, i) for i, (gain, _) in enumerate(choices)]
+    offers = [proposal for _, proposal in choices]
     if profile is None:
         _, index = max(scores, key=lambda item: item[0])
         result = offers[index]

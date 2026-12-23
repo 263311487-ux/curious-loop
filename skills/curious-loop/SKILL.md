@@ -15,9 +15,15 @@ Keep the question, prediction and deciding observation in this conversation. Rev
 
 This routine grants no extra permissions. Never expand the search, execute project code, write a notebook, contact a service or schedule work on the strength of curiosity alone. The modes below apply only when the task includes those inputs and actions. For hosts with project instructions, `curious-loop enable PROJECT` makes the short routine available on startup when the user chooses to install it. Never install it implicitly.
 
+## Resume a missing comparison
+
+Choose at most one of trail, gap, watch, notice and drive per task. When fresh evidence for the same project is already in scope, use the trusted local `curiosity_trail` MCP tool or installed `curious-loop trail` with UTF-8 JSON on stdin. Supply `turns` in order, up to 64 turns and 512 records in total. Each turn contains only `records` as defined below or only `dismiss` with the result name the user explicitly dismissed. Preserve all dismissals and stable IDs. Skip if the complete authorized history or tool is unavailable.
+
+Report a meaningful update at most once per history and turn number `at`. On `ask` or `follow`, mention the missing comparison only when it matters. On `review`, revise the answer if warranted. Never infer a cause or present model weights as measured reliability. Stay silent on `quiet` and `dismissed`. Do not enable storage, run experiments or seek more data for this routine.
+
 ## Find a missing comparison
 
-Choose at most one of gap, watch, notice and drive per task. When a missing comparison could change the work, use the trusted local `curiosity_gap` MCP tool or send UTF-8 JSON to the installed `curious-loop gap` on stdin. Supply `records` with up to 512 authorized, independent, verified examples ordered by time. Each record has a unique `id`, 1–8 boolean `conditions` known in advance and 1–8 verified boolean `results`. Keep names consistent, disjoint and non-sensitive. Use short identifiers. Never supply a target or list of candidates. Skip unavailable tools.
+When a missing comparison could change the work, use the trusted local `curiosity_gap` MCP tool or send UTF-8 JSON to the installed `curious-loop gap` on stdin. Supply `records` with up to 512 authorized, independent, verified examples ordered by time. Each record has a unique `id`, 1–8 boolean `conditions` known in advance and 1–8 verified boolean `results`. Keep names consistent, disjoint and non-sensitive. Use short identifiers. Never supply a target or list of candidates. Skip unavailable tools.
 
 On `propose`, describe the untried setting and the predictions that disagree. The `sensitivity` forecast concerns the opposite setting and considers both and either as additional explanations. A single observation can leave that case open. Only check a feasible case within existing authorization. Never execute a proposal as code or claim an observation without evidence. On `stop`, finish the original task.
 
