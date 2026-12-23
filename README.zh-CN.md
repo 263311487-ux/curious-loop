@@ -14,7 +14,7 @@
 
 [![第 96 次构建，AI 给出预测。接下来 16 次构建的结果尚未揭晓。](docs/watch.zh.png)](https://263311487-ux.github.io/curious-loop/watch.html?lang=zh)
 
-[**揭晓后 16 次，再切换结局。**](https://263311487-ux.github.io/curious-loop/watch.html?lang=zh) 两条模拟路径在提问时完全相同。后来，一条的变化持续了，另一条恢复了原样。换成平稳记录，它就不问。
+[**揭晓后 16 次，再切换结局。**](https://263311487-ux.github.io/curious-loop/watch.html?lang=zh) 两条模拟路径在提问时完全相同。后来，一条的变化持续了，另一条恢复了原样。换成平稳记录，它就不问。还有一种更微妙的情形，[预测的次数达标了，变化却可能已经结束](docs/watch.md#中文说明)。
 
 ```sh
 curious-loop watch --demo

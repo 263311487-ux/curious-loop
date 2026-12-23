@@ -56,7 +56,7 @@ Use a single in-memory `Watch()` per episode. In your existing handler for verif
 1. **Learn.** Use events 1–32 to identify a usual value of one field or agreement or disagreement of two fields. A pair is eligible only if each field has at least six true and six false values. Freeze rules that match at least 29 of 32. With no rules, stop.
 2. **Set a reference.** Use events 33–64 only as the comparison batch. Continue with rules matching at least 24 of 32. With no survivors, stop.
 3. **Decide whether to ask.** Inspect non-overlapping blocks of 16 ending at 80, 96, …, 496. Require at most 8 matches. Compare each rule's reference and recent match counts with [Fisher's exact test](../curious/notice.py) using twice the smaller inclusive tail, capped at one. Require `p × rules × 27 ≤ 0.05`, counting every rule frozen in step 1. At the first qualifying block take the smallest p. Ties follow single fields then pairs, in sorted field order. Ask whether the next block will contain at least 8 exceptions. With no question after 27 looks, stop.
-4. **Review once.** Use only the next 16 distinct events. `observed` counts matches to the old rule. For 0–8 matches return `persisted`, for 9–11 return `insufficient`, for 12–16 return `not_repeated`. Only the first range meets the prediction. The review is a descriptive threshold. There is no retry, switch of topic or second significance test.
+4. **Review once.** Use only the next 16 distinct events. `observed` counts matches to the old rule across all 16, and `last_eight` counts them in the final 8. At most 8 matches overall meets the count prediction (`prediction_met`). Call the change `persisted` only if the prediction holds **and** there are at most 4 matches in the final 8. With 12–16 matches overall return `not_repeated`. Otherwise return `insufficient`. The review is a descriptive threshold. There is no retry, switch of topic or second significance test.
 
 This is a narrow choice among patterns with a fixed question template. The multiple-comparison bound concerns false questions within one episode under independent, identically distributed events and a fixed input design. Repeated restarts, correlated records, post hoc feature selection and seasonal trends can invalidate that interpretation. Silence can mean too little history, no qualifying rule, a missed change or a change after the final look.
 
@@ -71,10 +71,16 @@ Run `python -m tools.evaluate_watch` from a checkout. [The generator](../tools/e
 | Force a mismatch at 193 | 0 | 0 | 0 | 0 |
 | 5% for 16 events | 188 | 0 | 188 | 0 |
 | 5% thereafter | 189 | 189 | 0 | 0 |
-| 50% thereafter | 188 | 113 | 7 | 68 |
+| 50% thereafter | 188 | 98 | 7 | 83 |
 | 75% thereafter | 57 | 2 | 34 | 21 |
 
 A baseline that learns the strongest pair at ≥90% agreement in the first 32 and asks at the first mismatch after 64 interrupted 189 of the 200 stable streams. For the sustained reversal, watch found the correct pair after a median of 16 new events among the 189 hits. At 75% agreement the corresponding median was 128. The prediction demands a large change. A missed prediction can coexist with a real, smaller change. These counts describe this generator and alignment only.
+
+### What if the change crosses a batch boundary?
+
+Run `python -m tools.evaluate_watch --offset 8` to start the same interventions at event 201. The short reversal spans events 201–216. A question at 208 leaves eight changed events in the review. Even if all eight subsequent events return to normal, the prediction can still be right.
+
+With this offset the short reversal triggered 137 questions in 200 trials. **71 met the count prediction, yet none passed the persistence check.** Of the 137 reviews, 106 were uncertain and 31 did not repeat. The sustained reversal still passed both checks 189 times. We added the final-eight rule after observing this failure, so this is a development check on the same seeds. There is a cost. In the original 50% condition, 113 predictions were met but only 98 changes were classified as persistent. Even a passing review says nothing about permanence beyond those 16 events.
 
 ## Daily bike rentals
 
@@ -100,8 +106,10 @@ This exploratory replay uses fields and cutoffs chosen after inspecting the data
 
 **判断过程。** 前 32 条选出至少符合 29 次的规律，包括单列通常为真或假、两列通常相同或相反。配对时每列的真、假各至少 6 次。第 33–64 条单独作参照，至少符合 24 次才继续。从第 65 条起，每 16 条检验一次，最多 27 次。原规律符合次数降到 8 次或更少，且 Fisher 精确检验的双侧结果乘以最初选出的规律数和 27 后不超过 0.05，才在当批选出最显著的一条发问。每轮最多一问。
 
-提问后只用随后 16 条复核。符合旧规律 0–8 次表示变化持续，9–11 次表示证据不足，12–16 次表示变化未以该幅度重现。只有第一种达到预测。复核是描述性判断。收到 `quiet` 或 `reviewed` 就停止。只有固定输入设计、记录独立同分布等假设成立时，才可解释单轮误报上限。
+提问后只用随后 16 条复核。符合旧规律不超过 8 次，代表整批预测达标。还需要最后 8 条中符合旧规律的次数不超过 4 次，才判定变化持续。整批符合旧规律 12–16 次表示变化未以该幅度重现。其他情况均为证据不足。复核是描述性判断。收到 `quiet` 或 `reviewed` 就停止。只有固定输入设计、记录独立同分布等假设成立时，才可解释单轮误报上限。
 
 **实验。** [上表](#seven-simulations)每组 200 次，均为 512 条、8 个真假字段。变化从第 193 条开始，恰好对齐批次。持续反转时，189 次问对了字段且下一批达到预测。短暂反转时，188 次提问都在下一批得到“未重现”。一致概率从 95% 降到 75% 时，只有 57 次提问、2 次达到预测。未达到预测仍可能存在小幅变化。
+
+**预测达标，变化也可能已经结束。** 运行 `python -m tools.evaluate_watch --offset 8` 把变化推迟 8 条。短暂反转跨过提问时刻，随后 16 条的前半段仍在反转，后半段可能已经恢复。200 组中有 137 组提问，71 组达到整批预测，加入后半段检查后没有一组判为持续。106 组证据不足，31 组未重现。持续反转仍有 189 组通过。后半段规则是看到这个问题后增加的，使用了同一组随机种子，不能当作独立验证。代价是原本一致概率降到 50% 的那组实验中，113 次达到预测，只有 98 次被判为持续。
 
 **公开数据。** [共享单车回放](#daily-bike-rentals)按日期输入工作日、租借量、温度和临时用户占比四项条件。2011 年 4 月 22 日，引擎问接下来 16 天里，能否有至少 8 天租借量达到 2,000 次。4 月 23 日至 5 月 8 日，16 天全达标。旧规律是低于 2,000 次，所以符合旧规律的天数为零。字段和阈值是在看过数据后选定的，冬季起点、季节变化和日期间的相关性都可能影响结果。这次回放只能展示行为，不能据此推断原因或泛化能力。

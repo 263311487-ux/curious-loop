@@ -15,20 +15,28 @@ AFTER = {"single": 0.0, "burst": 0.05, "reversal": 0.05, "randomized": 0.5, "wea
 SCENARIOS = ("independent", "stable", *AFTER)
 
 
-def sample(seed, scenario):
-    """Only the generator and scorer know which two fields to track."""
+def _window(scenario, offset):
+    """Return the length of the common prefix and the last affected event (one-based)."""
     if scenario not in SCENARIOS:
         raise ValueError(scenario)
+    if type(offset) is not int or not 0 <= offset < BLOCK:
+        raise ValueError("Use an integer offset from 0 through 15")
+    prefix = HISTORY + offset
+    return prefix, {"single": prefix + 1, "burst": prefix + BLOCK}.get(scenario, EVENTS)
+
+
+def sample(seed, scenario, offset=0):
+    """Only the generator and scorer know which two fields to track."""
+    prefix, last = _window(scenario, offset)
     rng = Random(seed)
     left, right = rng.sample(FIELDS, 2)
-    duration = {"single": 1, "burst": BLOCK}.get(scenario, EVENTS - HISTORY)
     events = []
     for at in range(1, EVENTS + 1):
         # Consume the same random draws even when no relation is planted.
         facts = {key: rng.random() < 0.5 for key in FIELDS}
         draw = rng.random()
         if scenario != "independent":
-            changed = HISTORY < at <= HISTORY + duration
+            changed = prefix < at <= last
             p = AFTER.get(scenario, AGREEMENT) if changed else AGREEMENT
             facts[right] = facts[left] if draw < p else not facts[left]
         events.append(dict(id=f"e{at}", facts=facts))
@@ -51,13 +59,14 @@ def first_exception(events):
     return []
 
 
-def summarize(trials, scenario, *, review):
+def summarize(trials, scenario, *, review, offset=0):
     """Count streams, never individual tests. Measure latency on timely pair hits only."""
+    prefix, last = _window(scenario, offset)
+    end = ((last + BLOCK - 1) // BLOCK) * BLOCK
     counts = dict(asked=0, before_change=0, on_pair=0, picked_pair=0)
     if review:
-        counts.update(persisted_pair=0, pending=0,
+        counts.update(predictions_met=0, persisted_pair=0, pending=0,
                       verdicts=dict(persisted=0, not_repeated=0, insufficient=0))
-    end = HISTORY + BLOCK if scenario in ("single", "burst") else EVENTS
     delays = []
     for pair, updates in trials:
         if not updates:
@@ -67,55 +76,62 @@ def summarize(trials, scenario, *, review):
         ask = updates[0]
         at = ask["at"]
         matched = pair is not None and sorted(ask["fields"]) == sorted(pair)
-        hit = matched and scenario in AFTER and HISTORY < at <= end
+        hit = matched and scenario in AFTER and prefix < at <= end
         counts["asked"] += 1
-        counts["before_change"] += int(at <= HISTORY)
+        counts["before_change"] += int(at <= prefix)
         counts["on_pair"] += int(matched)
         if hit:
             counts["picked_pair"] += 1
-            delays.append(at - HISTORY)
+            delays.append(at - prefix)
         if review:
             if len(updates) == 1:
                 counts["pending"] += 1
                 continue
             verdict = updates[1]["verdict"]
+            counts["predictions_met"] += int(updates[1]["prediction_met"])
             counts["verdicts"][verdict] += 1
             counts["persisted_pair"] += int(hit and verdict == "persisted")
     counts["median_delay_events"] = median(delays) if delays else None
     return counts
 
 
-def evaluate(seeds=SEEDS):
+def evaluate(seeds=SEEDS, offset=0):
     from curious.watch import watch
 
     if seeds < 1:
         raise ValueError("Use at least one seed")
-    report = dict(seeds=seeds, events=EVENTS, columns=len(FIELDS), change_at=HISTORY + 1,
+    prefix, _ = _window("burst", offset)
+    report = dict(seeds=seeds, events=EVENTS, columns=len(FIELDS), offset=offset, change_at=prefix + 1,
                   historical_agreement=AGREEMENT, changed_agreement=AFTER,
                   burst_events=BLOCK, single_events=1,
-                  scoring="before_change counts asks through event 192 in every scenario. "
+                  scoring=f"before_change counts asks through event {prefix} in every scenario. "
                           "on_pair includes early asks. picked_pair requires a change and the "
-                          "correct pair from event 193 through 208 for single and burst, or "
-                          "through 512 for lasting changes. persisted_pair and median delay "
-                          "(events consumed since 192) refer only to picked_pair.",
+                          f"correct pair from event {prefix + 1} through the end of the last "
+                          "affected 16-event block, inclusive. For lasting changes the cutoff "
+                          "is event 512. persisted_pair and median delay "
+                          f"(events consumed since {prefix}) refer only to picked_pair. "
+                          "predictions_met counts all reviews meeting the numerical prediction, "
+                          "including those with an insufficient verdict.",
                   baseline="At least 90% agreement in the first 32 events. Ask once at the "
                            "first mismatch of the strongest pair after 64 events. No review.")
     for scenario in SCENARIOS:
         observed, baseline = [], []
         for seed in range(seeds):
-            events, pair = sample(seed, scenario)
+            events, pair = sample(seed, scenario, offset)
             baseline.append((pair, first_exception(events)))
             observed.append((pair, watch(events)["updates"]))
-        report[scenario] = dict(watch=summarize(observed, scenario, review=True),
-                                first_exception=summarize(baseline, scenario, review=False))
+        report[scenario] = dict(watch=summarize(observed, scenario, review=True, offset=offset),
+                                first_exception=summarize(baseline, scenario, review=False, offset=offset))
     return report
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--seeds", type=int, default=SEEDS)
+    parser.add_argument("--offset", type=int, default=0, choices=range(BLOCK),
+                        help="Start the change this many events after event 193 (default 0)")
     args = parser.parse_args()
-    print(json.dumps(evaluate(args.seeds), indent=2))
+    print(json.dumps(evaluate(args.seeds, args.offset), indent=2))
 
 
 if __name__ == "__main__":

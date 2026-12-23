@@ -132,11 +132,19 @@ class Watch:
 
     def _review(self, rows):
         hits = self._pending.count(rows)
-        verdict = "persisted" if hits <= 8 else "not_repeated" if hits >= 12 else "insufficient"
+        # A short burst straddling the question can meet the count prediction
+        # even if the old pattern has already returned in the last eight events.
+        tail = self._pending.count(rows[-8:])
+        if hits <= 8 and tail <= 4:
+            verdict = "persisted"
+        elif hits >= 12:
+            verdict = "not_repeated"
+        else:
+            verdict = "insufficient"
         self.status = "reviewed"
         return dict(action="review", at=self.seen, asked_at=self.seen - BLOCK,
                     expectation=self._pending.label(), observed=[hits, BLOCK],
-                    prediction_met=hits <= 8, verdict=verdict)
+                    last_eight=[tail, 8], prediction_met=hits <= 8, verdict=verdict)
 
 
 def watch(events):

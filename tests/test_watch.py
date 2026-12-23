@@ -57,6 +57,18 @@ class WatchTests(TestCase):
             self.assertEqual(review["verdict"], "persisted" if matches <= 8
                              else "not_repeated" if matches >= 12 else "insufficient")
 
+    def test_a_burst_straddling_the_question_can_meet_the_count_and_then_subside(self):
+        prefix = [False] * 72 + [True] * 8
+        for tail_hits in (0, 4, 5, 8):
+            # Always eight exceptions overall. Change only their order.
+            fresh = [False] * (8 - tail_hits) + [True] * 8 + [False] * tail_hits
+            ask, review = watch(flag_events(prefix + fresh))["updates"]
+            self.assertEqual(ask["at"], 80)
+            self.assertEqual(review["observed"], [8, 16])
+            self.assertEqual(review["last_eight"], [tail_hits, 8])
+            self.assertTrue(review["prediction_met"])
+            self.assertEqual(review["verdict"], "persisted" if tail_hits <= 4 else "insufficient")
+
     def test_one_episode_never_switches_or_retries_and_reserves_the_last_block(self):
         for start in (64, 480, 496):
             events = flag_events([True] * start + [False] * (512 - start))

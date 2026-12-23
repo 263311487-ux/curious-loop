@@ -12,7 +12,7 @@ Nobody told it to check the cache. It learned that a cache hit and a fast build 
 
 [![At build 96 the agent commits to a prediction. The next 16 builds are still hidden.](docs/watch.en.png)](https://263311487-ux.github.io/curious-loop/watch.html)
 
-[**Reveal the next 16 builds.**](https://263311487-ux.github.io/curious-loop/watch.html) Then switch endings. Both simulated histories are identical up to the question. One change lasts, the other disappears. With a stable history the agent stays quiet.
+[**Reveal the next 16 builds.**](https://263311487-ux.github.io/curious-loop/watch.html) Then switch endings. Both simulated histories are identical up to the question. One change lasts, the other disappears. With a stable history the agent stays quiet. [What if the count prediction is right but the change has already ended?](docs/watch.md#what-if-the-change-crosses-a-batch-boundary)
 
 ```sh
 curious-loop watch --demo
