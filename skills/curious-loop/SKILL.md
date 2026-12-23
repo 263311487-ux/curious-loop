@@ -21,6 +21,8 @@ Choose at most one of goals, trail, gap, watch, notice and drive per task.
 
 When a next-event prediction could change the answer, use the event format below for watch with the trusted local `curiosity_goals` tool or installed `curious-loop goals`. Only use authorized, non-sensitive, ordered facts already in scope, with independent pairs of adjacent events. Supply the complete prefix and no target. Never request more observations for this routine.
 
+When the host has enabled learning progress for a new episode, add `"progress":true` to that request. Keep the same mode and optional host-set `cost` throughout. The first possible question then needs 192 events. The `profile` explains selection. Report only material new actions.
+
 Each 64 new events can review an earlier prediction and ask a different question. Report each material (action, at) once per episode, combine related updates and distinguish support, rejection and insufficient evidence. Stay quiet without a new finding. Stop on dismissal or `complete`. A predictive pattern cannot establish a cause.
 
 ## Resume a missing comparison

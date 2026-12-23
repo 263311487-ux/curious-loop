@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Curious Loop · Where is your AI still learning?</title>
+<meta name="description" content="Compare an older and a newer forecast on the same simulated jobs. Set the minimum improvement and see which question your agent asks next.">
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+:root{--ink:#211d41;--accent:#5038c8;--paper:#f2f3fc;--mint:#8debd3;--night:#26214f;--muted:#57546e;--line:#d6d6ed}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 "Segoe UI","Microsoft YaHei",Arial,sans-serif}
+main{width:min(1100px,92%);margin:auto}
+p,h1,h2,h3,figure{margin:0}
+p{text-wrap:pretty}
+header,nav,footer,.brand,.line,.group,button,.selector,.legend,.key{display:flex;align-items:center}
+header,footer,.line{justify-content:space-between;gap:12px}
+header{padding:20px 0 26px}
+nav{gap:20px}
+nav,footer{font-size:14px}
+a,button,summary{font:inherit;color:var(--accent);text-underline-offset:4px;font-weight:600;cursor:pointer}
+button{justify-content:center;background:transparent;border:0;padding:8px 16px;border-radius:24px;gap:8px}
+#language{border:1px solid #babedc}
+#language:hover{border-color:currentColor}
+.brand{gap:10px;color:var(--ink);font-size:22px;text-decoration:none;letter-spacing:-.7px;font-weight:720}
+.brand svg{width:38px}
+:focus-visible{outline:3px solid #d65020;outline-offset:3px}
+h1{font:700 clamp(36px,5.3vw,70px)/1.14 "Trebuchet MS",Arial,sans-serif;letter-spacing:-.058em;text-wrap:balance}
+h1 em{color:var(--accent);font-family:Georgia,serif}
+html[lang=zh] h1{line-height:1.24;letter-spacing:-.045em}
+html[lang=zh] h1 em{font:inherit;white-space:nowrap}
+#sub{margin:12px 0 24px;color:var(--muted);font-size:18px}
+#desk{background:white;border:1px solid var(--line);border-radius:24px;overflow:hidden;box-shadow:0 16px 48px #3023670b;font-variant-numeric:tabular-nums}
+#controls{padding:14px 28px;border-bottom:1px solid var(--line)}
+.group{gap:14px}
+.group>span{font-size:15px;font-weight:650}
+.selector{padding:3px;border-radius:24px;background:var(--paper)}
+.selector button{color:var(--muted);font-size:15px;padding:6px 16px}
+.selector button[aria-pressed=true],.selector button[aria-current]{color:white;background:var(--accent)}
+.selector button:hover{text-decoration:underline}
+#panels{display:grid;grid-template-columns:minmax(0,52%) minmax(0,48%)}
+#probe,#decision{padding:24px 32px 28px;display:flex;flex-direction:column;justify-content:space-between;gap:18px}
+figcaption{font-size:15px;font-weight:600;color:var(--muted)}
+.legend{gap:14px;font-weight:500}
+.key{gap:6px}
+.key::before,.dot{content:"";width:12px;height:12px;flex:none;border-radius:50%;border:2px solid currentColor;background:white}
+.key:last-child::before,.dot.new{background:currentColor}
+#chart{margin:4px 0 0;display:grid;gap:6px}
+.row{padding:11px 14px 13px;margin:0 -14px;border-radius:12px;--rail:#8b88ab}
+.row[data-selected]{background:#f0eeff;--rail:var(--accent);color:var(--accent)}
+.row h3{font-size:17px;line-height:1.35;font-weight:650}
+.values{font:600 16px/1.4 Consolas,monospace;letter-spacing:-.04em;white-space:nowrap}
+.values span{margin:0 6px;color:var(--muted)}
+.track{position:relative;height:18px;margin:9px 6px 0;color:var(--rail)}
+.track::before,.link,.dot{position:absolute;top:50%;transform:translateY(-50%)}
+.track::before{content:"";inset-inline:0;background:var(--line);height:2px}
+.link{height:4px;background:currentColor}
+.dot{margin-left:-7px;width:14px;height:14px}
+.dot.new{width:10px;height:10px;margin-left:-5px;outline:1px solid white}
+.scale{color:var(--muted);font-size:13px}
+#tune{border-top:1px solid var(--line);padding-top:14px}
+#tune label{font-weight:650}
+#minimum{font:700 24px/1.2 Consolas,monospace;color:var(--accent)}
+#cost{display:block;appearance:none;cursor:pointer;width:100%;height:34px;margin:3px 0;background:transparent;accent-color:var(--accent);--bar:linear-gradient(to right,var(--accent) var(--pos),var(--line) var(--pos))}
+#cost::-webkit-slider-runnable-track{background:var(--bar);height:6px;border-radius:9px}
+#cost::-moz-range-track{background:var(--bar);height:6px;border-radius:9px}
+#cost::-webkit-slider-thumb{appearance:none;width:22px;height:22px;border:5px solid var(--accent);margin-top:-8px;border-radius:50%;background:white;box-shadow:0 0 0 4px #5038c821}
+#cost::-moz-range-thumb{width:12px;height:12px;border:5px solid var(--accent);border-radius:50%;background:white;box-shadow:0 0 0 4px #5038c821}
+#decision{background:var(--night);color:white}
+#stage{font:600 14px/1.5 Consolas,"Microsoft YaHei",monospace;letter-spacing:.05em;color:var(--mint)}
+#question{margin:8px 0 10px;font-size:clamp(26px,2.65vw,34px);line-height:1.22;letter-spacing:-.03em;text-wrap:balance}
+html[lang=zh] #question{line-height:1.4;letter-spacing:0}
+#question span{display:inline-block}
+#decision p{color:#e0def9}
+#window{margin-top:9px;font-size:14px;color:var(--muted)}
+#window span{white-space:nowrap}
+#evidence,#review{border-top:1px solid #514c77;padding-top:12px}
+#evidence .line{margin-top:6px}
+#evidence b{font:700 19px/1.4 Consolas,monospace}
+#evidence b[data-pass=true],#verdict{color:var(--mint)}
+#evidence b[data-pass=false],#review[data-verdict=rejected] #verdict{color:#ffc4ac}
+#review p{margin-top:4px;font-size:15px}
+#next{background:var(--mint);color:var(--ink);font-weight:700;min-height:46px}
+#next svg{width:22px;height:22px;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round}
+#next:hover{background:#b5ffeb}
+#next:focus-visible{outline-color:#ffab8d}
+footer{align-items:baseline;flex-wrap:wrap;padding:16px 0 28px;color:var(--muted)}
+footer a{white-space:nowrap}
+details{max-width:76%}
+summary{width:fit-content}
+details p{margin-top:8px}
+@media(max-width:980px){
+ #probe,#decision{padding:22px;gap:14px}
+ #controls{padding:14px 22px}
+ .selector button{padding:6px 12px}
+ .group{gap:10px}
+ #sub,.row h3{font-size:16px}
+ .values{font-size:15px}
+ .legend{gap:8px}
+}
+@media(max-width:820px){
+ main{max-width:620px}
+ header{padding:16px 0 20px}
+ #panels{grid-template-columns:minmax(0,1fr)}
+ #sub{margin:10px 0 16px}
+ #controls{align-items:stretch;flex-direction:column}
+ .group{justify-content:space-between}
+ .selector{width:65%}
+ .selector button{flex:1 1 auto}
+ .group{gap:7px}
+ #probe{gap:10px}
+ .track{margin-top:6px}
+ #chart{gap:2px}
+ .row{padding:8px 10px;margin:0 -10px}
+ details{max-width:100%}
+}
+@media(max-width:600px){
+ header{padding-bottom:14px}
+ nav{gap:10px;font-size:13px}
+ .brand{gap:6px;font-size:18px}
+ .brand svg{width:29px}
+ #language{padding:7px 10px}
+ h1{font-size:clamp(29px,8.1vw,44px)}
+ #sub{font-size:15px}
+ #desk{border-radius:18px}
+ #controls{padding:12px 16px;gap:8px}
+ .group>span{font-size:14px}
+ .selector button{font-size:14px;padding:6px 4px}
+ #probe,#decision{padding:16px}
+ .line{gap:6px}
+ figcaption,.row h3,.values{font-size:14px}
+ .row h3{letter-spacing:-.025em}
+ .values span{margin:0 3px}
+ .key{gap:4px}
+ .key::before{width:10px;height:10px}
+ #question{font-size:24px}
+ #decision,#tune label{font-size:15px}
+ #minimum{font-size:21px}
+ #tune{padding-top:10px}
+ #window{font-size:13px}
+}
+@media(max-width:380px){
+ #controls,#decision,#probe{padding:12px}
+ .group{gap:4px}
+ nav a{display:none}
+ .selector button,.group>span{font-size:13px}
+ figcaption,.values,.row h3,.scale{font-size:12px}
+ .legend{gap:6px}
+ #decision{font-size:14px}
+}
+@media(forced-colors:active){
+ .selector button[aria-pressed=true],.selector button[aria-current],.row[data-selected]{outline:2px solid Highlight}
+ #cost{appearance:auto}
+ .track,.key{forced-color-adjust:none;color:CanvasText}
+ .dot,.key::before{background:Canvas}
+ .track::before{background:GrayText}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+<a class="brand" href="https://github.com/263311487-ux/curious-loop"><svg viewBox="0 0 44 44" aria-hidden="true"><ellipse cx="22" cy="22" rx="11" ry="21" transform="rotate(42 22 22)" fill="none" stroke="#4835cd" stroke-width="3.5"/><ellipse cx="22" cy="22" rx="11" ry="21" transform="rotate(-42 22 22)" fill="none" stroke="#4835cd" stroke-width="3.5"/><circle cx="22" cy="22" r="4" fill="#c14427"/></svg>Curious Loop</a>
+<nav><a href="https://github.com/263311487-ux/curious-loop">GitHub ↗</a>
+<button id="language" lang="zh">中文</button></nav>
+</header>
+<h1><span data-zh="你的 AI 在哪里取得了">Where is your AI still </span><em data-zh="新进展？">learning?</em></h1>
+<p id="sub" data-zh="只改变前 64 次模拟任务，之后的记录完全相同。看看不同的经验会让 AI 追问什么。">Change only the first 64 simulated jobs. With identical evidence afterward, will the agent ask the same question?</p>
+<noscript>Enable JavaScript for the replay. 请启用 JavaScript 查看回放。</noscript>
+<div id="desk" hidden>
+<div class="line" id="controls">
+<div class="group" role="group" aria-labelledby="historyLabel">
+<span id="historyLabel" data-zh="积压规律">Backlog pattern</span>
+<div class="selector">
+<button data-history="shift" data-zh="首次学到">New</button>
+<button data-history="familiar" data-zh="已经熟悉">Familiar</button>
+</div>
+</div>
+<div class="group" role="group" aria-labelledby="timeLabel">
+<span id="timeLabel" data-zh="已观察任务">Jobs seen</span>
+<div class="selector">
+<button data-step="1">192</button>
+<button data-step="2">256</button>
+<button data-step="3">320</button>
+</div>
+</div>
+</div>
+<div id="panels">
+<div id="probe">
+<figure>
+<figcaption class="line">
+<span data-zh="误差越低越好">Lower error wins</span>
+<span class="legend"><span class="key" data-zh="旧预测">Older</span><span class="key" data-zh="新预测">Newer</span></span>
+</figcaption>
+<div id="chart"></div>
+<div class="line scale"><span>0</span><span data-zh="预测误差（Brier 分数）">Prediction error (Brier score)</span><span id="maximum"></span></div>
+<p id="window"></p>
+</figure>
+<div id="tune">
+<div class="line"><label for="cost" data-zh="值得提问的最小改善幅度">Minimum improvement</label><output id="minimum" for="cost"></output></div>
+<input type="range" min="0.01" max="0.30" step="0.01" value="0.05" id="cost">
+<div class="line scale"><span data-zh="0.01 · 更常提问">0.01 · Ask more</span><span data-zh="0.30 · 更少提问">0.30 · Ask less</span></div>
+</div>
+</div>
+<section id="decision" aria-labelledby="question">
+<div aria-live="polite" aria-atomic="true">
+<div id="stage"></div>
+<h2 id="question"></h2>
+<p id="reason"></p>
+</div>
+<div id="evidence" hidden>
+<strong id="comparison"></strong>
+<div class="line"><span data-zh="相比旧预测">Against the older forecast</span><b id="progress"></b></div>
+<div class="line"><span data-zh="相比目标自身的历史">Against the target’s own history</span><b id="gain"></b></div>
+</div>
+<div id="review" hidden>
+<div class="line"><strong id="previous"></strong><strong id="verdict"></strong></div>
+<p id="reviewText"></p>
+</div>
+<button id="next"><span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h20M16 6l6 6-6 6"/></svg></button>
+</section>
+</div>
+</div>
+<footer>
+<details>
+<summary data-zh="模拟回放 · 它怎样判断自己还在学习？">Simulated replay · How does it measure learning?</summary>
+<p data-zh="每批 64 次任务，按原序分成 32 对。AI 分别从前两批学到两套预测方法，用第三批检验它们。图中每行都用上一次任务的信号预测下一次的结果。空心点代表旧预测，实心点代表新预测。">Each batch has 32 disjoint pairs of consecutive jobs. The agent fits one forecast per batch for two batches, then tests both on the same third batch. Each row uses a signal from one job to predict an outcome on the next. The open circle marks the older forecast and the solid dot marks the newer one.</p>
+<p data-zh="Brier 分数是预测概率与实际结果之间的均方误差。新预测既要胜过旧预测，也要胜过只看目标当前状态的基准。两项误差降幅都要达到滑块设定的门槛，还要通过关联检验。图中只展开了三条线索。">The Brier score is the mean squared error of the predicted probabilities. The newer forecast must beat both the older forecast and a baseline using only the target’s current value. Both reductions must meet the threshold. The agent also checks the strength of the association. Three of the possible links are shown.</p>
+<p data-zh="切换经验或调整门槛都会从头重放。选择「已经熟悉」时，积压规律在第 1–64 次任务中就已存在，65–320 次任务完全相同。图表随批次向前滚动。复核上个问题时，AI 仍用当时固定下来的预测。每个方向的字段组合只问一次。预测准确也不能证明因果。">Both controls replay the entire history. Switching to Familiar makes the backlog pattern available in jobs 1–64. Jobs 65–320 remain identical. The chart advances one batch at a time. The agent reviews its last question with the forecasts it froze when it asked. It tests each ordered pair of signals at most once. Accurate predictions cannot establish a cause.</p>
+</details>
+<a href="https://github.com/263311487-ux/curious-loop/blob/main/docs/progress.md" data-zh="查看算法 ↗">Read the algorithm ↗</a>
+</footer>
+</main>
+<script src="progress.js"></script>
+</body>
+</html>

@@ -21,9 +21,12 @@ def parser():
     notice.add_argument("--demo", action="store_true", help="Compare simulated carriers and packaging offline")
     goals = sub.add_parser("goals", help="Choose and test a next-event prediction without a target")
     source = goals.add_mutually_exclusive_group()
-    source.add_argument("--demo", nargs="?", const="switch", choices=("stable", "switch", "noise"),
-                        help="Replay simulated jobs and see which goals survive")
+    source.add_argument("--demo", nargs="?", const="auto",
+                        choices=("auto", "stable", "switch", "noise", "shift", "familiar"),
+                        help="Replay simulated jobs. With --progress use shift, familiar, stable or noise.")
     source.add_argument("--stream", action="store_true", help="Read one event per line and flush each update")
+    goals.add_argument("--progress", action="store_true", help="Choose predictions that are improving on fresh events")
+    goals.add_argument("--cost", type=float, help="Minimum Brier improvement with --progress (0.01–1, default 0.05)")
     trail = sub.add_parser("trail", help="Resume an open comparison when verified evidence arrives")
     mode = trail.add_mutually_exclusive_group()
     mode.add_argument("--demo", action="store_true", help="Replay four outcomes and one dismissal offline")
@@ -48,6 +51,7 @@ def parser():
     enable.add_argument("--notice", action="store_true", help="Add the optional question discovery routine")
     enable.add_argument("--watch", action="store_true", help="Ask when an established event pattern breaks")
     enable.add_argument("--goals", action="store_true", help="Find a new goal in ordered events")
+    enable.add_argument("--progress", action="store_true", help="Include --goals and rank by learning progress")
     enable.add_argument("--gap", action="store_true", help="Propose an untried combination that separates two rules")
     enable.add_argument("--trail", action="store_true", help="Follow a comparison across verified turns")
     enable.add_argument("--calibrate", action="store_true",
@@ -316,20 +320,34 @@ def main():
             print(json.dumps(result, indent=2))
             return 0
         if args.command in ("watch", "goals"):
+            options = {}
             if args.command == "goals":
                 from . import goals as policy
                 replay = policy.goals
+                options = dict(progress=args.progress, cost=args.cost)
+                if args.demo == "auto":
+                    args.demo = "shift" if args.progress else "switch"
             else:
                 from . import watch as policy
                 replay = policy.watch
             if args.stream:
-                for update in policy.listen(sys.stdin):
+                for update in policy.listen(sys.stdin, **options):
                     print(json.dumps(update), flush=True)
             else:
                 if args.demo:
-                    result = dict(simulated=True, scenario=args.demo, **replay(policy.simulated(args.demo)))
+                    if options.get("progress"):
+                        from .progress import simulated
+                    else:
+                        simulated = policy.simulated
+                    result = dict(simulated=True, scenario=args.demo, **replay(simulated(args.demo), **options))
+                    if options.get("progress"):
+                        # Keep the demo readable. Normal requests return the full score table and forecasts.
+                        result.pop("profile")
+                        keys = ("at", "action", "question", "source", "target", "progress", "gain",
+                                "review_at", "hits", "pairs", "verdict")
+                        result["updates"] = [{k: u[k] for k in keys if k in u} for u in result["updates"]]
                 else:
-                    result = policy.request(sys.stdin)
+                    result = policy.request(sys.stdin, **options)
                 print(json.dumps(result, indent=2))
             return 0
         if args.command == "notice":
@@ -353,7 +371,8 @@ def main():
             from .enable import enable
             print(enable(args.project, args.host, preview=args.preview, backup_dir=args.backup_dir,
                          remember=args.remember, drive=args.drive, notice=args.notice, watch=args.watch,
-                         gap=args.gap, trail=args.trail, calibrate=args.calibrate, goals=args.goals))
+                         gap=args.gap, trail=args.trail, calibrate=args.calibrate, goals=args.goals,
+                         progress=args.progress))
             return 0
         if args.command == "thought":
             from . import thought

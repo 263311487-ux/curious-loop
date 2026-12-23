@@ -9,7 +9,7 @@ def serve() -> None:
         from mcp import types
         from mcp.server.mcpserver import Context, MCPServer
         from mcp.server.mcpserver.exceptions import ToolError
-        from pydantic import ConfigDict, StrictFloat, StrictStr, with_config
+        from pydantic import ConfigDict, Field, StrictBool, StrictFloat, StrictStr, with_config
         from typing_extensions import TypedDict
     except ImportError as exc:
         raise ValueError("Install the mcp extra from the same trusted wheel or checkout.") from exc
@@ -154,25 +154,36 @@ def serve() -> None:
     @server.tool(annotations=types.ToolAnnotations(
         readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=False,
     ))
-    def curiosity_goals(ctx: Context, events: list[Event]) -> dict[str, object]:
+    def curiosity_goals(ctx: Context, events: list[Event], progress: StrictBool = False,
+                        cost: StrictFloat = Field(default_factory=lambda: 0.05, ge=0.01, le=1)) -> dict[str, object]:
         """Discover which fact now might predict another fact in the next event.
 
         Replay the complete authorized prefix of up to 512 ordered, verified events
         (1 MiB). Use unique local IDs and the same 1–8 boolean facts. Supply no
         target or candidates. Keep adjacent pairs independent and preserve order.
         Each 64 new events can review an earlier prediction and raise a new one.
+        With progress=true, compare older and newer forecasts on fresh evidence
+        before asking (first possible at 192 events). Only in this mode, optional
+        cost sets the minimum worthwhile Brier improvement (0.01–1, default 0.05).
+        Keep the mode and threshold fixed throughout the episode.
         Report only new (action, at) updates. Never seek extra data to fill a batch
         or infer causation. This local tool stores no history and runs no experiments.
         """
         from .goals import goals
 
         raw = ctx.request_context.params["arguments"]
-        if raw != {"events": events}:
-            raise ToolError("Supply only events as an array.")
+        # A factory keeps the conditional cost out of defaults filled in by MCP clients.
+        expected = {"events": events}
+        if "progress" in raw:
+            expected["progress"] = progress
+        if progress and "cost" in raw:
+            expected["cost"] = cost
+        if raw != expected:
+            raise ToolError("Supply events, optional progress and cost only with progress=true.")
         try:
             if len(json.dumps(raw, ensure_ascii=False, separators=(",", ":")).encode("utf8")) > 1024 * 1024:
                 raise ValueError("Limit the input to 1 MiB")
-            return goals(events)
+            return goals(events, progress=progress, cost=cost if "cost" in raw else None)
         except ValueError as exc:
             raise ToolError(str(exc)) from exc
 

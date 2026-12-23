@@ -1,5 +1,11 @@
 # Curious Loop releases
 
+## 0.28.0
+
+- [Change only the first 64 jobs](https://263311487-ux.github.io/curious-loop/progress.html). Compare a familiar prediction with one the agent has just learned. Try `curious-loop goals --progress --demo`.
+- [Use learning progress](docs/progress.md) on the existing Python, CLI, Node.js and MCP goals interfaces. Preview with `curious-loop enable . --progress --preview`. The feature is optional. Existing requests keep their behavior.
+- [Reproduce the cache example](examples/progress.py) and [compare selectors on 1,400 simulated streams](docs/progress.md#paired-simulations). The progress mode avoids many familiar questions but can miss late changes.
+
 ## 0.27.0
 
 - [Watch the agent choose a goal](https://263311487-ux.github.io/curious-loop/goals.html). It predicts one fact about the next event, tests the frozen forecast and can choose a different target. Try `curious-loop goals --demo`.

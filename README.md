@@ -4,7 +4,22 @@
 
 Enable it once in a project. As you work, your AI can notice a gap, choose its own question and test a hunch against the evidence it already has. When the facts change, it can revisit the answer without waiting for you to ask.
 
-[**Watch it pick a goal →**](https://263311487-ux.github.io/curious-loop/goals.html) · [Try four chats](https://263311487-ux.github.io/curious-loop/trail.html) · [Change how reliable the evidence is](https://263311487-ux.github.io/curious-loop/trail.html?mode=calibrate) · [Connect your agent](docs/hosts.md) · [Read the instructions](curious/data/wonder.md) · [简体中文](README.zh-CN.md)
+[**Change what it learned →**](https://263311487-ux.github.io/curious-loop/progress.html) · [Watch it pick a goal](https://263311487-ux.github.io/curious-loop/goals.html) · [Connect your agent](docs/hosts.md) · [Read the instructions](curious/data/wonder.md) · [简体中文](README.zh-CN.md)
+
+### Same evidence. Different experience. Same question?
+
+Two agents see the same recent jobs. One asks **“Does a backlog predict a delay on the next job?”** The other stays quiet. It already knew the pattern.
+
+[![The backlog forecast improved. The warm cache rule is familiar and the retry forecast got worse.](docs/progress.en.png)](https://263311487-ux.github.io/curious-loop/progress.html)
+
+[**Switch from New to Familiar.**](https://263311487-ux.github.io/curious-loop/progress.html) Only the first 64 simulated jobs change. The forecast improvement drops from 0.240 to 0.001. The question disappears.
+
+```sh
+curious-loop goals --progress --demo
+curious-loop enable . --progress --preview
+```
+
+This optional mode asks after at least 192 verified events. Ordinary goals can ask after 64 and catches late changes sooner. [Compare 1,400 simulations](docs/progress.md#paired-simulations) · [Run the cache experiment](examples/progress.py) · [Install](#install-for-codex)
 
 ### What if you never tell it what to predict?
 
@@ -81,11 +96,11 @@ The optional policy rewards checks that improved predictions on **new cases**. W
 From your project, use Python 3.10+ in a virtual environment. Install the package and preview the project instructions.
 
 ```sh
-python -m pip install https://github.com/263311487-ux/curious-loop/releases/download/v0.27.0/curious_loop-0.27.0-py3-none-any.whl
+python -m pip install https://github.com/263311487-ux/curious-loop/releases/download/v0.28.0/curious_loop-0.28.0-py3-none-any.whl
 python -m curious enable . --preview
 ```
 
-Run `python -m curious enable .` to create `AGENTS.md`. Add `--goals` for [next-event predictions](curious/data/goals.md), `--calibrate` for [follow-ups with historical pairs](curious/data/calibrate.md), `--trail` for [follow-ups](curious/data/trail.md), `--gap` for [missing comparisons](curious/data/gap.md) or `--watch` for [event rules](curious/data/watch.md). For Claude Code, add `--host claude` to the preview and enable commands to use `CLAUDE.md`. If the file exists, supply `--backup-dir` with a private directory outside the project. [Setup and removal](docs/wonder.md#enable-in-one-project)
+Run `python -m curious enable .` to create `AGENTS.md`. Add `--progress` for [learning progress](curious/data/progress.md), `--goals` for [next-event predictions](curious/data/goals.md), `--calibrate` for [follow-ups with historical pairs](curious/data/calibrate.md), `--trail` for [follow-ups](curious/data/trail.md), `--gap` for [missing comparisons](curious/data/gap.md) or `--watch` for [event rules](curious/data/watch.md). For Claude Code, add `--host claude` to the preview and enable commands to use `CLAUDE.md`. If the file exists, supply `--backup-dir` with a private directory outside the project. [Setup and removal](docs/wonder.md#enable-in-one-project)
 
 Start a new chat in that project and ask for your usual work. There's no special command to remember. Your host decides what it loads and how it responds. This adds project instructions, with no background jobs, extra permissions or changes to model weights.
 
@@ -160,7 +175,7 @@ python -m curious trace ../my-project --depth 20
 
 It follows one missing name through committed history and stops at the nearest change or a gap. Here, `check` disappeared and `lint` appeared. Do they check the same files? [See the evidence and limits](docs/field-notes.md#trace-a-local-repository)
 
-[Fifteen offline demos from main](https://263311487-ux.github.io/curious-loop/downloads.html) · [Fixed v0.27.0 downloads](https://github.com/263311487-ux/curious-loop/releases/tag/v0.27.0)
+[Sixteen offline demos from main](https://263311487-ux.github.io/curious-loop/downloads.html) · [Fixed v0.28.0 downloads](https://github.com/263311487-ux/curious-loop/releases/tag/v0.28.0)
 
 [Give feedback](https://github.com/263311487-ux/curious-loop/issues/new?template=feedback.yml) · Issues are public. Use invented examples only.
 

@@ -159,6 +159,7 @@ class TestMCPServer(TestCase):
                 await self.check_trail(client, tools["curiosity_trail"], history)
                 await self.check_calibration(client, tools["curiosity_trail"])
                 await self.check_goals(client, tools["curiosity_goals"])
+                await self.check_progress(client, tools["curiosity_goals"])
 
     async def check_goals(self, client, tool):
         from curious.goals import goals, simulated
@@ -167,7 +168,9 @@ class TestMCPServer(TestCase):
         self.assertTrue(tool.annotations.idempotent_hint)
         self.assertFalse(tool.annotations.destructive_hint)
         self.assertFalse(tool.annotations.open_world_hint)
-        self.assertEqual(set(tool.input_schema["properties"]), {"events"})
+        self.assertEqual(set(tool.input_schema["properties"]), {"events", "progress", "cost"})
+        self.assertEqual(tool.input_schema["required"], ["events"])
+        self.assertNotIn("default", tool.input_schema["properties"]["cost"])
         events = simulated("switch")
         for size in (0, 63, 64, 128, 192, 64):
             prefix = events[:size]
@@ -184,6 +187,34 @@ class TestMCPServer(TestCase):
                      dict(events=[event] * 513)):
             with self.subTest(invalid=str(args)[:90]):
                 self.assertTrue((await client.call_tool(tool.name, args)).is_error)
+
+    async def check_progress(self, client, tool):
+        from curious.goals import goals
+        from curious.progress import simulated
+
+        events = simulated("shift")
+        for size, options in ((64, dict(progress=False)), (191, dict(progress=True)),
+                              (192, dict(progress=True)), (256, dict(progress=True, cost=0.05)),
+                              (320, dict(progress=True)), (320, dict(progress=True, cost=1)),
+                              (320, dict(progress=True, cost=0.01))):
+            with self.subTest(size=size, options=options):
+                request = dict(events=events[:size], **options)
+                result = await client.call_tool(tool.name, request)
+                self.assertFalse(result.is_error, result)
+                self.assertEqual(result.structured_content, goals(**request))
+                self.assertEqual("profile" in result.structured_content, options["progress"])
+                if size == 256:
+                    updates = result.structured_content["updates"]
+                    self.assertEqual([(u["action"], u["at"]) for u in updates],
+                                     [("ask", 192), ("review", 256), ("ask", 256)])
+        for options in (dict(progress=1), dict(progress=0), dict(progress="true"), dict(progress=None),
+                        dict(cost=0.05), dict(progress=False, cost=0.05), dict(progress=True, cost=None),
+                        dict(progress=True, cost=True), dict(progress=True, cost="0.05"),
+                        dict(progress=True, cost=0.009), dict(progress=True, cost=1.1),
+                        dict(progress=True, profile=[]), dict(progress=True, target="fast")):
+            with self.subTest(options=options):
+                result = await client.call_tool(tool.name, dict(events=[], **options))
+                self.assertTrue(result.is_error, options)
 
     async def check_trail(self, client, tool, history):
         from curious.trail import trail

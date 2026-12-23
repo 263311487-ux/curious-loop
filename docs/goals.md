@@ -12,6 +12,8 @@ Feed the agent ordered facts. Leave out the question, the target column and any 
 
 [Try a stable pattern instead](https://263311487-ux.github.io/curious-loop/goals.html?scenario=stable&step=2). The first 64 jobs and question are identical. The answer changes. [Try noise](https://263311487-ux.github.io/curious-loop/goals.html?scenario=noise) to see silence.
 
+For fewer questions about familiar rules, [compare older and newer forecasts](progress.md). This optional mode needs three batches before the first question.
+
 ### Run it locally
 
 ```sh
@@ -81,7 +83,7 @@ python -c "from tools.replay_watch import fetch,event; from curious.goals import
 
 ## 中文说明
 
-[试试三种情景](https://263311487-ux.github.io/curious-loop/goals.html?lang=zh) · [接入宿主](hosts.md#中文接入) · [算法源码](../curious/goals.py)
+[按学习进展选题](progress.md#中文说明) · [试试三种情景](https://263311487-ux.github.io/curious-loop/goals.html?lang=zh) · [接入宿主](hosts.md#中文接入) · [算法源码](../curious/goals.py)
 
 把工作中已获授权的有序记录交给 AI，不指定要预测哪一列，也不用列候选问题。模拟任务里，它先问缓存预热能否预测下个任务的速度。换一批任务，原规律只命中 18/32，概率预测也输给了只看速度的基准。它放下原问题，转而预测积压能否预示下次延迟。再看一批，命中 30/32，概率误差从基准的 0.268 降到 0.059。
 

@@ -6,7 +6,7 @@ import unittest
 
 from curious.lab_export import render
 from tools import (build_explore, build_gap, build_goals, build_home, build_learning,
-                   build_scripts, build_trail, build_watch, build_wonder)
+                   build_progress, build_scripts, build_trail, build_watch, build_wonder)
 
 
 class Catalog(HTMLParser):
@@ -31,8 +31,8 @@ class DownloadsPage(unittest.TestCase):
         self.catalog.close()
 
     def test_same_origin_links_match_public_filenames_and_anchors(self):
-        expected = ["goals", "trail", "gap", "watch", "learning", "wonder", "explore", "scripts", "note", "paired", "pulse",
-                    "lab", "connect", "bridge", "seek"]
+        expected = ["progress", "goals", "trail", "gap", "watch", "learning", "wonder", "explore", "scripts",
+                    "note", "paired", "pulse", "lab", "connect", "bridge", "seek"]
         self.assertEqual(self.catalog.links, [
             (name, "index.html" if name == "note" else f"{name}.html", f"curious-loop-{name}.html")
             for name in expected
@@ -42,6 +42,7 @@ class DownloadsPage(unittest.TestCase):
 
     def test_linked_demos_embed_their_scripts(self):
         pages = {
+            "progress.html": build_progress.build(),
             "goals.html": build_goals.build(),
             "trail.html": build_trail.build(),
             "gap.html": build_gap.build(),
