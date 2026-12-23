@@ -1,6 +1,6 @@
 # Bring the same decision to your agent
 
-[中文接入](#中文接入) · [Find a question](notice.md) · [Choose a check](drive.md) · [Input example](../examples/drive.json) · [Exact host instructions](../curious/data/drive.md)
+[中文接入](#中文接入) · [Learn from checks](learning.md) · [Find a question](notice.md) · [Choose a check](drive.md) · [Input example](../examples/drive.json) · [Exact host instructions](../curious/data/drive.md)
 
 **Choose who initiates a check.** Project instructions let a model decide whether to call the tool during work. An agent you control can call the same policy directly on a result or idle event. Installing an MCP server alone gives the host a tool. It does not schedule it.
 
@@ -9,10 +9,11 @@
 Use a trusted Python 3.10+ virtual environment. The core and CLI have no runtime dependencies. For MCP, use the second installation command in place of the first. Keep the executable available to your host. A GUI may require its absolute path.
 
 ```sh
-python -m pip install https://github.com/263311487-ux/curious-loop/releases/download/v0.21.0/curious_loop-0.21.0-py3-none-any.whl
-python -m pip install "curious-loop[mcp] @ https://github.com/263311487-ux/curious-loop/releases/download/v0.21.0/curious_loop-0.21.0-py3-none-any.whl"
+python -m pip install https://github.com/263311487-ux/curious-loop/releases/download/v0.22.0/curious_loop-0.22.0-py3-none-any.whl
+python -m pip install "curious-loop[mcp] @ https://github.com/263311487-ux/curious-loop/releases/download/v0.22.0/curious_loop-0.22.0-py3-none-any.whl"
 curious-loop notice --demo
 curious-loop drive --demo
+curious-loop drive --learn-demo
 ```
 
 From a trusted checkout, `python -m pip install ".[mcp]"` also works. Use `python -m curious drive --demo` for the offline simulation with no installation.
@@ -63,6 +64,10 @@ Merge the corresponding entry into existing settings. This example uses the `mcp
 
 Use `from curious.notice import notice` and call `notice(rows)` first. A separate batch can later trigger `notice(rows, holdout)` with the same original rows. In Node.js import `curiosityNotice` from [the adapter](../examples/drive.mjs) and call `curiosityNotice({ rows, holdout }, executable)`. Other hosts can pass that same JSON object to `curiosity_notice` or send it to `curious-loop notice` on stdin. See [schema, limits and verdicts](notice.md#host-contract). Never reuse the review batch.
 
+### Learn which checks help
+
+If your application can record forecasts **before** fresh results are revealed, pass optional `experience` to the existing `curiosity_next` tool, `curious-loop drive`, [Node.js adapter](../examples/drive.mjs) or Python `decide`. Run `python -m examples.learning` from the checkout to see the [host loop](../examples/learning.py). The [contract](learning.md#host-contract) includes sample IDs, previous forecasts, outcomes and the current round. The CLI and MCP server have no persistent store. Your host must provide real records and decide when to stop and when to offer another round. Installing project instructions or enabling the one-question notebook alone does not turn on this option. Never ask a model to reconstruct missing forecasts from known answers.
+
 ### Event integration for a custom agent
 
 Use [the runnable Python host](../examples/agent.py) or [the Node.js adapter](../examples/drive.mjs). From the checkout, run `python -m examples.agent`. With Node 20+, run `node examples/drive.mjs /absolute/path/to/curious-loop`. Any language with subprocess support can send a UTF-8 JSON object to `curious-loop drive` on stdin and read one JSON reply from stdout. Close stdin after the request. Avoid running a shell.
@@ -101,6 +106,8 @@ In a small synthetic writing test, a Codex conversation was told to read the ins
 | ChatGPT 和 Claude 网页版 | 无法直接启动这台本地服务。用自建应用调用 API 时可在应用内集成。本项目未提供远程连接器。 |
 
 本机实测了 Codex 的工具发现、调用和停手，Hermes 连接模块的发现与调用，以及 Python、Node.js 的输入输出。Claude Code 和 Gemini CLI 只检查了说明文件生成。其他宿主尚未逐个实机验证。
+
+**从经验里调整选题。** 如果应用能在看到新答案前保存两份预测，可以把 `experience` 传给 `curiosity_next`、`curious-loop drive`、Python 或 Node.js。用 `curious-loop drive --learn-demo` 看模拟过程。[宿主示例](../examples/learning.py)负责记录回合、查询与后续样本。[记录格式和限制](learning.md#中文说明)中说明了如何避免重复记分。普通项目指令和文字笔记不会自动启用学习。不要让模型在已知答案后补写预测。
 
 **自主选题。** [事件示例](../examples/notice.py)在收到 250 个不同任务的结果后决定是否提出问题。若有问题，再等 250 个新结果，复核一次就停。Python 用 `notice(rows, holdout)`，Node.js 用 `curiosityNotice({ rows, holdout }, executable)`。两批都必须是获准使用的分类记录。[输入格式、判断标准和局限](notice.md#中文说明)
 

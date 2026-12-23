@@ -4,20 +4,26 @@
 
 在项目里启用一次，之后照常交代工作。AI 会尝试从手头的资料里发现疑点，自己选一个值得追问的问题，找证据检验猜想。新证据出现时，它可以主动回头修正判断。
 
-[**免安装体验 →**](https://263311487-ux.github.io/curious-loop/wonder.html?lang=zh) · [接入你的 Agent](docs/hosts.md#中文接入) · [自主提问与实测](docs/notice.md#中文说明) · [查看启动说明](curious/data/wonder.md) · [English](README.md)
+[**动手改变它的下一次选择 →**](https://263311487-ux.github.io/curious-loop/learning.html?lang=zh) · [接入你的 Agent](docs/hosts.md#中文接入) · [自主提问与实测](docs/notice.md#中文说明) · [查看启动说明](curious/data/wonder.md) · [English](README.md)
 
-[![只让 AI 写两句周报，它主动核对了付款人数增加后，转化率为何从 80% 降到 70%。](docs/wonder.zh.png)](https://263311487-ux.github.io/curious-loop/wonder.html?lang=zh)
+[![同一条线索帮助 B 线预测得更准，下一次 AI 选择查 B 线。](docs/learning.zh.png)](https://263311487-ux.github.io/curious-loop/learning.html?lang=zh)
 
-你只让它写两句周报。它自己算出，付款人数增加了 200 人，**转化率却下降了**。再告诉它，系统把 200 名访客误算成进入结账的用户，它会把结果修正为 **84%**，原先的判断随之反转。[换个数字试试](https://263311487-ux.github.io/curious-loop/wonder.html?lang=zh) · [看两轮对话原文](https://263311487-ux.github.io/curious-loop/wonder.html?lang=zh#transcript)
+### AI 能从经验里学会下一次该问什么吗？
 
-数据为模拟。未加这段说明的中文对照组也发现了变化。[查看实测过程与局限](docs/wonder.md#中文上手)
+[**改一次任务结果，看看它怎么选。**](https://263311487-ux.github.io/curious-loop/learning.html?lang=zh) 两条生产线给了 AI 一样的线索。靠这条线索，它对一条线的新任务预测得更准，对另一条线却猜得更偏。只剩一次查询机会，它会把机会给谁？
+
+```sh
+curious-loop drive --learn-demo
+```
+
+算法根据查证后对**新样本**的预测改善调整兴趣。模拟中，规律稳定时，查中有用方向的比例从 50% 升至 85%。公开编程任务回放里，平均误差却略有上升。因此默认关闭，宿主可以选择启用。[算法与实测](docs/learning.md#中文说明) · [Python 示例](examples/learning.py)
 
 ### 在 Codex 中安装
 
 在自己的项目目录里，使用 Python 3.10 或更高版本的虚拟环境，安装工具并预览将要写入的内容。
 
 ```sh
-python -m pip install https://github.com/263311487-ux/curious-loop/releases/download/v0.21.0/curious_loop-0.21.0-py3-none-any.whl
+python -m pip install https://github.com/263311487-ux/curious-loop/releases/download/v0.22.0/curious_loop-0.22.0-py3-none-any.whl
 python -m curious enable . --preview
 ```
 
@@ -46,6 +52,14 @@ curious-loop enable . --drive --preview
 ```
 
 可选的 `--drive` 规则让宿主在有可核验的二元结果时调用算法。宿主决定能查哪些记录，算法选择最能区分不同解释的一条。[接入 Python、Node.js 和 MCP](docs/hosts.md#中文接入) · [对照实验](docs/drive.md#中文说明)中，模拟数据上的预测误差降低了，公开任务回放的误差比不查略高。
+
+### 新证据来了，AI 会改口吗？
+
+[![只让 AI 写两句周报，它主动核对了付款人数增加后，转化率为何从 80% 降到 70%。](docs/wonder.zh.png)](https://263311487-ux.github.io/curious-loop/wonder.html?lang=zh)
+
+你只让它写两句周报。它自己算出，付款人数增加了 200 人，**转化率却下降了**。再告诉它，系统把 200 名访客误算成进入结账的用户，它会把结果修正为 **84%**，原先的判断随之反转。[换个数字试试](https://263311487-ux.github.io/curious-loop/wonder.html?lang=zh) · [看两轮对话原文](https://263311487-ux.github.io/curious-loop/wonder.html?lang=zh#transcript)
+
+数据为模拟。未加这段说明的中文对照组也发现了变化。[查看实测过程与局限](docs/wonder.md#中文上手)
 
 ### 如果答案在另一场对话里才出现呢？
 
@@ -88,7 +102,7 @@ python -m curious trace ../my-project --depth 20
 
 工具沿着一个缺失的脚本名回查已提交的历史，找到最近一次变化或遇到证据缺口就停。这里 `check` 消失，`lint` 出现了。它们检查的是同一批文件吗？[查看追查依据与限制](docs/field-notes.md#追查本地仓库)
 
-[十个离线演示，随主分支更新](https://263311487-ux.github.io/curious-loop/downloads.html) · [下载固定版本 v0.21.0](https://github.com/263311487-ux/curious-loop/releases/tag/v0.21.0)
+[十一个离线演示，随主分支更新](https://263311487-ux.github.io/curious-loop/downloads.html) · [下载固定版本 v0.22.0](https://github.com/263311487-ux/curious-loop/releases/tag/v0.22.0)
 
 [反馈问题](https://github.com/263311487-ux/curious-loop/issues/new?template=feedback-zh.yml) · 提交内容会公开，请只用虚构示例。
 

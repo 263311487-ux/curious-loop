@@ -14,7 +14,9 @@ def parser():
     cli.add_argument("--version", action="version", version=__version__)
     sub = cli.add_subparsers(required=True, dest="command")
     drive = sub.add_parser("drive", help="Select a useful binary check from a JSON request on stdin")
-    drive.add_argument("--demo", action="store_true", help="Replay the three-room example offline")
+    demos = drive.add_mutually_exclusive_group()
+    demos.add_argument("--demo", action="store_true", help="Replay the three-room example offline")
+    demos.add_argument("--learn-demo", action="store_true", help="Show how feedback changes the next choice")
     notice = sub.add_parser("notice", help="Find one question in categorical records on stdin")
     notice.add_argument("--demo", action="store_true", help="Compare simulated carriers and packaging offline")
     sub.add_parser("mcp", help="Serve curiosity_notice and curiosity_next over stdio with the optional MCP SDK")
@@ -275,7 +277,10 @@ def main():
             return 0
         if args.command == "drive":
             from . import drive
-            result = drive.demo() if args.demo else drive.request(sys.stdin)
+            if args.learn_demo:
+                result = drive.learning.demo()
+            else:
+                result = drive.demo() if args.demo else drive.request(sys.stdin)
             print(json.dumps(result, ensure_ascii=True, indent=2))
             return 0
         if args.command == "mcp":

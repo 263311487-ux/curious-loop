@@ -1,5 +1,11 @@
 # Curious Loop releases
 
+## 0.22.0
+
+- [Try the bilingual replay](https://263311487-ux.github.io/curious-loop/learning.html) or run `curious-loop drive --learn-demo`. Change one outcome to see how the next choice changes.
+- [Learn which checks helped](docs/learning.md) with optional `experience` on Python, JSON, Node.js and MCP `curiosity_next`. Track the change in prediction error on fresh cases. The existing policy stays the default.
+- Compare [four simulated environments](tools/evaluate_learning.py) with a [public task replay](tools/replay_learning.py). The adaptive policy improved on the stable simulation and slightly increased error on the public replay.
+
 ## 0.21.0
 
 - [Find one question in categorical records](docs/notice.md) with `curious-loop notice --demo`. No target, topic or candidate list required. An optional fresh batch reviews the original question once.

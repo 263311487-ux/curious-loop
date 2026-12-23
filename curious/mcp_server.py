@@ -27,18 +27,40 @@ def serve() -> None:
         context: dict[str, bool]
         cost: float
 
+    @strict
+    class Sample(TypedDict):
+        id: str
+        before: float
+        after: float
+        outcome: bool
+
+    @strict
+    class Lesson(TypedDict):
+        round: int
+        topic: str
+        check_id: str
+        samples: list[Sample]
+
+    @strict
+    class Experience(TypedDict):
+        round: int
+        lessons: list[Lesson]
+
     server = MCPServer("Curious Loop", log_level="WARNING")
 
     @server.tool(annotations=types.ToolAnnotations(
         readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=False,
     ))
     def curiosity_next(ctx: Context, observations: list[Observation], candidates: list[Candidate],
-                       budget: StrictFloat = 1.0) -> dict[str, object]:
+                       budget: StrictFloat = 1.0, experience: Experience | None = None) -> dict[str, object]:
         """Recommend one check or stop based on expected information gain and cost.
 
         Supply up to 512 host-verified observations and 64 checks with unknown outcomes.
         Use short identifiers and the same 1-8 boolean flags throughout a topic.
         Express each positive cost and the remaining budget in bits.
+        Optional experience ranks topics using 0–64 completed past checks, in round order.
+        Use only host-recorded probabilities frozen before 1–32 fresh outcomes per check.
+        Never invent missing forecasts, reuse samples or include current answers.
         Read-only advice. The host decides whether to perform one authorized check,
         verify its outcome and update the history and budget before another call.
         This tool never reads project files, runs commands, calls a network or spends money.
@@ -47,10 +69,13 @@ def serve() -> None:
 
         # The SDK can decode stringified arrays and ignore unknown top-level keys.
         raw = ctx.request_context.params["arguments"]
-        if {"budget": 1.0, **raw} != dict(observations=observations, candidates=candidates, budget=budget):
-            raise ToolError("Supply only observations and candidates as arrays and an optional numeric budget.")
+        expected = dict(observations=observations, candidates=candidates, budget=budget)
+        if experience is not None:
+            expected["experience"] = experience
+        if {"budget": 1.0, **raw} != expected:
+            raise ToolError("Supply observations, candidates and optional budget and experience.")
         try:
-            return decide(observations, candidates, budget)
+            return decide(observations, candidates, budget, experience=experience)
         except ValueError as exc:
             raise ToolError(str(exc)) from exc
 

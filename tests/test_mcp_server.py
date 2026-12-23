@@ -50,7 +50,7 @@ class TestMCPServer(TestCase):
                 self.assertEqual(tool.name, "curiosity_next")
                 self.assertTrue(tool.annotations.read_only_hint)
                 self.assertFalse(tool.annotations.open_world_hint)
-                self.assertEqual(set(tool.input_schema["properties"]), set(inputs) | {"budget"})
+                self.assertEqual(set(tool.input_schema["properties"]), set(inputs) | {"budget", "experience"})
 
                 for options, action in (({}, "check"), ({"budget": 0}, "stop")):
                     args = inputs | options
@@ -59,7 +59,22 @@ class TestMCPServer(TestCase):
                     self.assertEqual(reply.structured_content["action"], action)
                     self.assertEqual(reply.structured_content, decide(**args))
 
+                sample = dict(id="new", before=0.5, after=0.9, outcome=False)
+                lesson = dict(round=1, topic="delay", check_id="original", samples=[sample])
+                experience = dict(round=2, lessons=[lesson])
+                request = inputs | dict(experience=experience, candidates=[check, check | {"topic": "new_topic"}])
+                learned = await client.call_tool(tool.name, request)
+                self.assertFalse(learned.is_error, learned)
+                self.assertEqual(learned.structured_content, decide(**request))
+                self.assertEqual(learned.structured_content["index"], 1)
                 for invalid in (
+                    {"experience": None},
+                    {"experience": "{}"},
+                    {"experience": dict(experience, round=True)},
+                    {"experience": dict(experience, round=1)},
+                    {"experience": dict(experience, score=0.2)},
+                    {"experience": dict(experience, lessons=[dict(lesson, samples=[dict(sample, before=True)])])},
+                    {"experience": dict(experience, lessons=[dict(lesson, samples=[dict(sample, outcome=0)])])},
                     {"candidates": [check | {"outcome": False}]},
                     {"candidates": [{"topic": "delay", "context": check["context"]}]},
                     {"candidates": [check | {"cost": True}]},

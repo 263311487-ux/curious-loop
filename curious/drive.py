@@ -3,6 +3,7 @@
 import json
 from math import exp, fsum, isfinite, lgamma, log, log2
 
+from . import learning
 from .inquiry import _unique
 
 WINDOW = 64
@@ -108,9 +109,12 @@ def _contrast(forecasts):
             for name, mass, p in max(pairs, key=disagreement)]
 
 
-def decide(observations, candidates, budget=1.0):
+def decide(observations, candidates, budget=1.0, *, experience=None):
     """Rank only offers within budget. Outcomes stay with the host until observed."""
     _validate(observations, candidates, budget)
+    estimates = None
+    if experience is not None:
+        estimates = learning.profile(experience, {c["topic"] for c in candidates if c["cost"] <= budget})
     if not candidates:
         return {"action": "stop", "reason": "no_candidates"}
     models, choices = {}, []
@@ -129,14 +133,23 @@ def decide(observations, candidates, budget=1.0):
     if not good:
         return {"action": "stop", "reason": "low_gain",
                 "max_gain_bits": round(max(choice[2] for choice in choices), 8)}
-    utility, index, gain, mean, forecasts = max(good, key=lambda c: c[0])
+    if estimates is None:
+        selected = max(good, key=lambda c: c[0])
+    else:
+        selected = learning.choose(good, candidates, estimates)
+        if selected is None:
+            return {"action": "stop", "reason": "no_progress", "learning": estimates}
+    utility, index, gain, mean, forecasts = selected
     candidate = candidates[index]
     contrast = _contrast(forecasts)
     settings = ", ".join(f"{k}={str(v).lower()}" for k, v in sorted(candidate["context"].items()))
     question = f"Will {candidate['topic']} be true when {settings}?"
-    return {"action": "check", "index": index, "question": question,
-            "p_true": round(mean, 8), "contrast": contrast, "cost": candidate["cost"],
-            "gain_bits": round(gain, 8), "net_bits": round(utility, 8)}
+    result = {"action": "check", "index": index, "question": question,
+              "p_true": round(mean, 8), "contrast": contrast, "cost": candidate["cost"],
+              "gain_bits": round(gain, 8), "net_bits": round(utility, 8)}
+    if estimates is not None:
+        result["learning"] = estimates
+    return result
 
 
 def request(stream):
@@ -146,9 +159,10 @@ def request(stream):
     if len(raw) > 262144:
         raise ValueError("Limit the input to 256 KiB")
     data = json.loads(raw.decode("utf-8-sig"), object_pairs_hook=_unique)
-    if not isinstance(data, dict) or set(data) not in (
-            {"observations", "candidates"}, {"observations", "candidates", "budget"}):
-        raise ValueError("Supply observations, candidates and an optional budget")
+    required = {"observations", "candidates"}
+    if (not isinstance(data, dict) or not required <= set(data) <= required | {"budget", "experience"}
+            or "experience" in data and data["experience"] is None):
+        raise ValueError("Supply observations, candidates and optional budget and experience")
     return decide(**data)
 
 

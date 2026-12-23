@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Curious Loop · Which question will it ask next?</title>
+<meta name="description" content="Change the outcomes of two simulated jobs and see how the prediction errors steer the next question.">
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+:root{--ink:#211d41;--accent:#5038c8;--paper:#f2f3fc;--mint:#8debd3;--night:#26214f;--muted:#57546e;--line:#d6d6ed}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 "Segoe UI","Microsoft YaHei",Arial,sans-serif}
+main{width:min(1100px,92%);margin:auto}
+header,nav,footer,.brand,fieldset,.pair{display:flex;align-items:center}
+header,footer,fieldset{justify-content:space-between;gap:12px}
+header{padding:22px 0 36px}
+nav{gap:20px}
+a,button{font:inherit;color:var(--accent);text-underline-offset:4px;font-weight:600}
+.brand{gap:10px;color:var(--ink);font-size:22px;text-decoration:none;letter-spacing:-.7px;font-weight:720}
+.brand svg{width:38px}
+button,label,input{cursor:pointer}
+button{background:transparent;border:1px solid #babedc;border-radius:24px;padding:8px 16px}
+button:hover{border-color:currentColor}
+:focus-visible,label:has(:focus-visible){outline:3px solid #d65020;outline-offset:3px}
+p,h1,h2,h3,fieldset,figure{margin:0}
+h1{font:700 clamp(36px,5.5vw,72px)/1.14 "Trebuchet MS",Arial,sans-serif;letter-spacing:-.058em;text-wrap:balance}
+h1 em{color:var(--accent);font-family:Georgia,serif}
+html[lang=zh] h1{line-height:1.24;letter-spacing:-.045em}
+html[lang=zh] h1 em{font:inherit}
+#sub{margin:14px 0 26px;color:var(--muted);font-size:19px;text-wrap:pretty}
+#desk{display:grid;grid-template-columns:1fr 1fr;background:white;border:1px solid var(--line);border-radius:24px;overflow:hidden;box-shadow:0 16px 48px #3023670b}
+section{display:flex;flex-direction:column;gap:14px;min-width:0;padding:28px 32px 30px}
+.stage{font:600 14px/1.45 Consolas,"Microsoft YaHei",monospace;letter-spacing:.05em;color:var(--accent)}
+h2{font-size:clamp(23px,2.2vw,29px);line-height:1.25;letter-spacing:-.035em;text-wrap:pretty}
+section p{color:var(--muted);text-wrap:pretty}
+figure{margin:3px 0;font-variant-numeric:tabular-nums}
+figcaption,h3{font-size:16px;font-weight:650}
+.row{display:grid;grid-template-columns:70px minmax(0,1fr) 78px;gap:12px;align-items:center;margin-top:7px}
+.row span{font-size:15px;color:var(--muted)}
+.row strong{text-align:right;font:bold 22px/1.45 Consolas,monospace}
+.track{position:relative;height:12px;border-radius:10px;background:var(--paper)}
+.track i{display:block;position:absolute;top:0;height:100%;border-radius:inherit;background:#b1a7e7;transition:width .25s ease}
+#after i{background:var(--accent)}
+#after strong{color:var(--accent)}
+#outcomes{margin-top:auto;border-top:1px solid var(--line);padding-top:16px}
+fieldset{border:0;min-width:0;padding:0;margin-top:10px}
+legend{float:left;padding:0;font-weight:600}
+.pair{background:var(--paper);padding:3px;border-radius:13px}
+label{position:relative}
+label span{display:block;text-align:center;padding:9px 6px;min-width:90px;border-radius:10px;color:var(--muted);font-size:15px;font-weight:600}
+input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0}
+label:hover span{color:var(--accent);text-decoration:underline}
+input:checked+span{background:var(--accent);color:white}
+input:focus-visible+span{outline:3px solid #d65020;outline-offset:2px}
+#next{position:relative;isolation:isolate;background:var(--night);color:white}
+#orbit{position:absolute;right:0;top:0;width:126px;z-index:-1;opacity:.26}
+#next p,#next .row span{color:#e0def9}
+#next .stage,#choice{color:var(--mint)}
+#question{font-size:clamp(26px,2.6vw,36px);line-height:1.24;text-wrap:balance}
+#next .track{background:#45406d}
+#next .track::after{content:"";position:absolute;background:#e0def9;height:22px;width:2px;top:-5px;left:calc(50% - 1px)}
+#next .track i{background:currentColor}
+.gain{color:var(--mint)}
+.loss{color:#ffb299}
+#next figcaption{margin-bottom:10px}
+#next .row{margin-top:10px}
+#next .hint{margin-top:10px;font-size:14px}
+#next #reason{margin-top:auto;border-top:1px solid #514c77;padding-top:16px;color:white;font-size:18px}
+footer,nav,small{font-size:14px}
+footer{flex-wrap:wrap;color:var(--muted);padding:20px 0 32px}
+footer a{white-space:nowrap}
+@media(max-width:990px){
+ section{padding:22px;gap:13px}#sub{font-size:17px}.row{gap:8px}
+}
+@media(max-width:800px){
+ main{max-width:630px}header{padding:18px 0 26px}
+ #desk{grid-template-columns:minmax(0,1fr)}#sub{font-size:16px;margin-bottom:18px}
+}
+@media(max-width:540px){
+ nav,.brand{gap:8px;font-size:13px}.brand{font-size:18px}.brand svg{width:29px}button{padding:7px 9px}
+ h1{font-size:clamp(32px,9vw,48px)}section{padding:18px;gap:11px}#desk{border-radius:18px}
+ .row{grid-template-columns:58px minmax(0,1fr) 70px}.row strong{font-size:19px}
+ .row span,.stage{font-size:13px}label span{min-width:71px}
+ #question{font-size:25px}#next #reason{font-size:16px}
+}
+@media(max-width:365px){nav a{display:none}fieldset{flex-wrap:wrap;gap:5px}label span{min-width:60px}}
+@media(prefers-reduced-motion:reduce){.track i{transition:none}}
+@media(forced-colors:active){input:checked+span{outline:2px solid Highlight;text-decoration:underline}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<a class="brand" href="https://github.com/263311487-ux/curious-loop"><svg viewBox="0 0 44 44" aria-hidden="true"><ellipse cx="22" cy="22" rx="11" ry="21" transform="rotate(42 22 22)" fill="none" stroke="#4835cd" stroke-width="3.5"/><ellipse cx="22" cy="22" rx="11" ry="21" transform="rotate(-42 22 22)" fill="none" stroke="#4835cd" stroke-width="3.5"/><circle cx="22" cy="22" r="4" fill="#c14427"/></svg>Curious Loop</a>
+<nav><a href="https://github.com/263311487-ux/curious-loop">GitHub ↗</a><button id="language" lang="zh">中文</button></nav>
+</header>
+<h1><span data-zh="AI 下一次会">Which question will it </span><em data-zh="追问什么？">ask next?</em></h1>
+<p id="sub" data-zh="A、B 两条生产线都一样。两个开关全开就快，全关就慢。到底是缓存还是批处理起了作用？">On production lines A and B, jobs ran fast with both switches on and slow with both off. Was it caching or batching?</p>
+<noscript>Enable JavaScript for the replay. 请启用 JavaScript 查看回放。</noscript>
+<div id="desk" hidden>
+<section>
+<div class="stage" data-zh="第 1、2 轮 · 先查 A，再查 B">ROUNDS 1 &amp; 2 · A THEN B</div>
+<h2 data-zh="只开缓存，两条线都快。">Both ran fast with caching alone.</h2>
+<p data-zh="每条线各获准查一次。看到结果后，AI 调低了对另一项新任务的预期。">With one check allowed per line, the AI tested caching alone. That changed its prediction for a separate job on each line.</p>
+<figure>
+<figcaption data-zh="新任务只开批处理，跑得快的概率">Chance the new job runs fast with batching alone</figcaption>
+<div class="row" id="before"><span data-zh="查证前">Before</span><div class="track"><i></i></div><strong></strong></div>
+<div class="row" id="after"><span data-zh="查证后">After</span><div class="track"><i></i></div><strong></strong></div>
+</figure>
+<div id="outcomes">
+<h3 data-zh="试着改一改这两次新任务的实际结果">Try changing the two new jobs’ actual results</h3>
+<fieldset>
+<legend data-zh="第 1 轮 · A 线">1 · Line A</legend>
+<div class="pair">
+<label><input type="radio" name="a" id="a-slow" value="0"><span data-zh="慢">Slow</span></label>
+<label><input type="radio" name="a" id="a-fast" value="1" checked><span data-zh="快">Fast</span></label>
+</div>
+</fieldset>
+<fieldset>
+<legend data-zh="第 2 轮 · B 线">2 · Line B</legend>
+<div class="pair">
+<label><input type="radio" name="b" id="b-slow" value="0" checked><span data-zh="慢">Slow</span></label>
+<label><input type="radio" name="b" id="b-fast" value="1"><span data-zh="快">Fast</span></label>
+</div>
+</fieldset>
+</div>
+</section>
+<section id="next" aria-live="polite" aria-atomic="true">
+<svg id="orbit" viewBox="0 0 160 160" fill="none" stroke="#ae9dff" stroke-width="1.5" aria-hidden="true"><ellipse cx="80" cy="80" rx="32" ry="76" transform="rotate(49 80 80)"/><ellipse cx="80" cy="80" rx="32" ry="76" transform="rotate(-49 80 80)"/><circle cx="80" cy="80" r="7" fill="#8debd3" stroke="none"/></svg>
+<div class="stage" data-zh="第 3 轮 · 只能查一次">ROUND 3 · ONE CHECK</div>
+<h2 id="question"><span data-zh="只开缓存，">Will line </span><span id="choice"></span><span data-zh=" 线会快吗？"> run fast with caching alone?</span></h2>
+<p data-zh="两个新项目的起始条件和查证成本相同。上两轮的经验决定了这次先问谁。">Two fresh projects have the same starting conditions and check cost. Past results tip the balance.</p>
+<figure>
+<figcaption data-zh="前两轮的学习收益">Learning gain from each check</figcaption>
+<div class="row" id="result-a"><span data-zh="A 线">Line A</span><div class="track"><i></i></div><strong id="gain-a"></strong></div>
+<div class="row" id="result-b"><span data-zh="B 线">Line B</span><div class="track"><i></i></div><strong id="gain-b"></strong></div>
+<p class="hint" data-zh="学习收益是新任务的预测误差减少了多少。正值表示更准，负值表示更偏。">Gain measures the drop in prediction error on the new job. Positive means closer, negative means further off.</p>
+</figure>
+<p id="reason"></p>
+</section>
+</div>
+<footer><small data-zh="模拟回放。每条线只有一次反馈，远不足以下定论。">Simulated replay. One result per line is too little evidence for a firm conclusion.</small>
+<a href="https://github.com/263311487-ux/curious-loop/blob/main/docs/learning.md" data-zh="查看计算方法 ↗">How the scores work ↗</a></footer>
+</main>
+<script src="learning.js"></script>
+</body>
+</html>

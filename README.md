@@ -4,20 +4,26 @@
 
 Enable it once in a project. As you work, your AI can notice a gap, choose its own question and test a hunch against the evidence it already has. When the facts change, it can revisit the answer without waiting for you to ask.
 
-[**Try the two-turn replay →**](https://263311487-ux.github.io/curious-loop/wonder.html) · [Connect your agent](docs/hosts.md) · [How it finds a question](docs/notice.md) · [Read the instructions](curious/data/wonder.md) · [简体中文](README.zh-CN.md)
+[**Change what it learns →**](https://263311487-ux.github.io/curious-loop/learning.html) · [Connect your agent](docs/hosts.md) · [How it finds a question](docs/notice.md) · [Read the instructions](curious/data/wonder.md) · [简体中文](README.zh-CN.md)
 
-[![Asked to write a weekly update, an AI checks why 200 more payments came with a drop from 80% to 70% conversion.](docs/wonder.en.png)](https://263311487-ux.github.io/curious-loop/wonder.html)
+[![After two checks, the agent prefers line B because its predictions improved on a fresh job.](docs/learning.en.png)](https://263311487-ux.github.io/curious-loop/learning.html)
 
-You asked for two sentences. The agent noticed that more payments came with a **lower completion rate**. Now tell it 200 visitors were counted by mistake. The answer flips to **84%**. [Try changing the count yourself](https://263311487-ux.github.io/curious-loop/wonder.html) or [inspect the saved replies](https://263311487-ux.github.io/curious-loop/wonder.html#transcript).
+### Can it learn what to ask next?
 
-The numbers are simulated. A comparison chat without the instructions also caught this. [What we tested](docs/wonder.md#what-happened-in-a-weekly-update)
+[**Change one outcome in the live example.**](https://263311487-ux.github.io/curious-loop/learning.html) Two production lines gave the same clue. On one line it made the next prediction more accurate. On the other it made it worse. Give the agent one more check. Which line does it pick?
+
+```sh
+curious-loop drive --learn-demo
+```
+
+The optional policy rewards checks that improved predictions on **new cases**. With a stable pattern in a simulation, 85% of its checks reached the useful topic, up from 50%. In a replay of public programming tasks, average error went up slightly. Learning is off by default. [How it learns and when it fails](docs/learning.md) · [Python host](examples/learning.py)
 
 ### Install for Codex
 
 From your project, use Python 3.10+ in a virtual environment. Install the package and preview the project instructions.
 
 ```sh
-python -m pip install https://github.com/263311487-ux/curious-loop/releases/download/v0.21.0/curious_loop-0.21.0-py3-none-any.whl
+python -m pip install https://github.com/263311487-ux/curious-loop/releases/download/v0.22.0/curious_loop-0.22.0-py3-none-any.whl
 python -m curious enable . --preview
 ```
 
@@ -46,6 +52,14 @@ curious-loop enable . --drive --preview
 ```
 
 The optional `--drive` instructions let the host use the selector for binary outcomes. The host supplies allowed cases and controls execution. [Python, Node.js and MCP setup](docs/hosts.md) · [Held-out tests](docs/drive.md#held-out-results) found lower error in a simulation and slightly higher error than no lookup in a public data replay.
+
+### Can it revisit an answer?
+
+[![Asked to write a weekly update, an AI checks why 200 more payments came with a drop from 80% to 70% conversion.](docs/wonder.en.png)](https://263311487-ux.github.io/curious-loop/wonder.html)
+
+You asked for two sentences. The agent noticed that more payments came with a **lower completion rate**. Now tell it 200 visitors were counted by mistake. The answer flips to **84%**. [Try changing the count yourself](https://263311487-ux.github.io/curious-loop/wonder.html) or [inspect the saved replies](https://263311487-ux.github.io/curious-loop/wonder.html#transcript).
+
+The numbers are simulated. A comparison chat without the instructions also caught this. [What we tested](docs/wonder.md#what-happened-in-a-weekly-update)
 
 ### What if the answer comes in another chat?
 
@@ -88,7 +102,7 @@ python -m curious trace ../my-project --depth 20
 
 It follows one missing name through committed history and stops at the nearest change or a gap. Here, `check` disappeared and `lint` appeared. Do they check the same files? [See the evidence and limits](docs/field-notes.md#trace-a-local-repository)
 
-[Ten offline demos from main](https://263311487-ux.github.io/curious-loop/downloads.html) · [Fixed v0.21.0 downloads](https://github.com/263311487-ux/curious-loop/releases/tag/v0.21.0)
+[Eleven offline demos from main](https://263311487-ux.github.io/curious-loop/downloads.html) · [Fixed v0.22.0 downloads](https://github.com/263311487-ux/curious-loop/releases/tag/v0.22.0)
 
 [Give feedback](https://github.com/263311487-ux/curious-loop/issues/new?template=feedback.yml) · Issues are public. Use invented examples only.
 
