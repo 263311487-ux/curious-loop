@@ -13,6 +13,8 @@ LIMIT = 32 * 1024
 HOSTS = ("codex", "claude", "gemini")
 DRIVE_START = "<!-- curious-loop:drive:start -->"
 DRIVE_END = "<!-- curious-loop:drive:end -->"
+NOTICE_START = "<!-- curious-loop:notice:start -->"
+NOTICE_END = "<!-- curious-loop:notice:end -->"
 MEMORY_START = "<!-- curious-loop:remember:start -->"
 MEMORY_END = "<!-- curious-loop:remember:end -->"
 MEMORY = f"""{MEMORY_START}
@@ -99,7 +101,8 @@ def installed(text):
     state = set()
     for start, end, body, name in ((START, END, block(), "basic"),
                                    (MEMORY_START, MEMORY_END, MEMORY, "remember"),
-                                   (DRIVE_START, DRIVE_END, block("drive.md", DRIVE_START, DRIVE_END), "drive")):
+                                   (DRIVE_START, DRIVE_END, block("drive.md", DRIVE_START, DRIVE_END), "drive"),
+                                   (NOTICE_START, NOTICE_END, block("notice.md", NOTICE_START, NOTICE_END), "notice")):
         if start in text or end in text:
             if (text.count(start) != 1 or text.count(end) != 1 or f"\n{body}" not in f"\n{text}\n"
                     or (name != "basic" and "basic" not in state)):
@@ -108,7 +111,8 @@ def installed(text):
     return state
 
 
-def enable(project: Path, host="codex", *, preview=False, backup_dir=None, remember=False, drive=False):
+def enable(project: Path, host="codex", *, preview=False, backup_dir=None, remember=False, drive=False,
+           notice=False):
     from . import thought
     path = _target(project, host)
     existed = os.path.lexists(path)
@@ -117,19 +121,21 @@ def enable(project: Path, host="codex", *, preview=False, backup_dir=None, remem
     state = installed(text)
     if remember:
         store = thought.location(project)
-        notice = (f"Local notebook at {store}. One pending question shared across hosts. Closed entries remain on disk. "
-                  "A host may send the open question to its model.")
+        notebook_info = (f"Local notebook at {store}. One pending question shared across hosts. "
+                         "Closed entries remain on disk. A host may send the open question to its model.")
     parts = [] if state else [block()]
     if remember and "remember" not in state:
         parts.append(MEMORY)
     if drive and "drive" not in state:
         parts.append(block("drive.md", DRIVE_START, DRIVE_END))
+    if notice and "notice" not in state:
+        parts.append(block("notice.md", NOTICE_START, NOTICE_END))
     if not parts:
         if remember:
             if preview:
-                return f"Instructions already present. Preview only. Would register this project locally.\n{notice}"
+                return f"Instructions already present. Preview only. Would register this project locally.\n{notebook_info}"
             thought.register(project, host)
-            return f"Enabled for {path}. {notice}"
+            return f"Enabled for {path}. {notebook_info}"
         return f"Already enabled in {path}. Start a new project chat."
     content = "\n".join(parts)
     addition = ("\n\n" if text else "") + content
@@ -140,7 +146,7 @@ def enable(project: Path, host="codex", *, preview=False, backup_dir=None, remem
         raise ValueError(f"Combined {path.name} would exceed 32 KiB. Review the instructions manually.")
     if preview:
         verb = "Append to" if existed else "Create"
-        info_text = f"\n{notice}" if remember else ""
+        info_text = f"\n{notebook_info}" if remember else ""
         return f"{verb} {path} in this project. Preview only.{info_text}\n\n{content}"
     if existed:
         backup = _backup(project, backup_dir, path.name, before)
@@ -162,5 +168,5 @@ def enable(project: Path, host="codex", *, preview=False, backup_dir=None, remem
         raise ValueError("Could not verify the installed instructions. Inspect the file before retrying.")
     if remember:
         thought.register(project, host)
-        return f"Enabled in {path}. Start a new project chat. {notice}"
+        return f"Enabled in {path}. Start a new project chat. {notebook_info}"
     return f"Enabled in {path}. Start a new project chat. No background service or private notebook was added."

@@ -1,5 +1,11 @@
 # Curious Loop releases
 
+## 0.21.0
+
+- [Find one question in categorical records](docs/notice.md) with `curious-loop notice --demo`. No target, topic or candidate list required. An optional fresh batch reviews the original question once.
+- [Connect the host](docs/hosts.md) using `curious-loop enable . --notice --preview`, Python, Node.js, JSON stdin or local MCP tool `curiosity_notice`. [One event-driven example](examples/notice.py) replays 500 published task pairs.
+- [Reproduce the tests](tools/evaluate_notice.py) on shuffled controls, three signal strengths and two optional UCI datasets. Weak associations were frequently missed.
+
 ## 0.20.0
 
 - [Choose the next observation](docs/drive.md) from binary outcomes with `curious-loop drive --demo`. The selector weighs expected information gain against cost and can stop early.

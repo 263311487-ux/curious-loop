@@ -4,7 +4,7 @@
 
 在项目里启用一次，之后照常交代工作。AI 会尝试从手头的资料里发现疑点，自己选一个值得追问的问题，找证据检验猜想。新证据出现时，它可以主动回头修正判断。
 
-[**免安装体验 →**](https://263311487-ux.github.io/curious-loop/wonder.html?lang=zh) · [接入你的 Agent](docs/hosts.md#中文接入) · [算法与实测](docs/drive.md#中文说明) · [查看启动说明](curious/data/wonder.md) · [English](README.md)
+[**免安装体验 →**](https://263311487-ux.github.io/curious-loop/wonder.html?lang=zh) · [接入你的 Agent](docs/hosts.md#中文接入) · [自主提问与实测](docs/notice.md#中文说明) · [查看启动说明](curious/data/wonder.md) · [English](README.md)
 
 [![只让 AI 写两句周报，它主动核对了付款人数增加后，转化率为何从 80% 降到 70%。](docs/wonder.zh.png)](https://263311487-ux.github.io/curious-loop/wonder.html?lang=zh)
 
@@ -17,13 +17,24 @@
 在自己的项目目录里，使用 Python 3.10 或更高版本的虚拟环境，安装工具并预览将要写入的内容。
 
 ```sh
-python -m pip install https://github.com/263311487-ux/curious-loop/releases/download/v0.20.0/curious_loop-0.20.0-py3-none-any.whl
+python -m pip install https://github.com/263311487-ux/curious-loop/releases/download/v0.21.0/curious_loop-0.21.0-py3-none-any.whl
 python -m curious enable . --preview
 ```
 
 运行 `python -m curious enable .` 新建 `AGENTS.md`。使用 Claude Code 时，在预览和启用命令上都加 `--host claude`，目标文件为 `CLAUDE.md`。如果文件已存在，需加 `--backup-dir` 并指定项目外已有的私有目录，核验备份后才会追加。[启用、备份和移除方法](docs/wonder.md#中文上手)
 
 在项目里新开对话，照常布置任务，不用每次点名调用。实际效果取决于宿主加载了哪些说明、模型如何响应。它不会改动模型权重、增加权限或启动后台任务。
+
+### 没人出题，AI 能自己发现什么？
+
+给它一张订单表。前 80 单里，所有纸箱都由乙送。**延误跟纸箱有关，还是跟承运商有关？** 算法自己提出问题，只挑两种解释会给出不同预测的订单复核。下一批里，乙送纸袋延误了 16/20 单，甲送纸箱只延误了 2/20 单。
+
+```sh
+curious-loop notice --demo
+curious-loop enable . --notice --preview
+```
+
+上面是模拟案例。宿主只需提供获准使用的分类记录，无需指定主题或答案。证据不足时，算法会保留疑问，也可以不提问。[算法、公开数据与漏检结果](docs/notice.md#中文说明) · [用 Python 在新记录到达时自动触发](examples/notice.py)
 
 ### AI 怎么决定下一条查什么？
 
@@ -77,7 +88,7 @@ python -m curious trace ../my-project --depth 20
 
 工具沿着一个缺失的脚本名回查已提交的历史，找到最近一次变化或遇到证据缺口就停。这里 `check` 消失，`lint` 出现了。它们检查的是同一批文件吗？[查看追查依据与限制](docs/field-notes.md#追查本地仓库)
 
-[十个离线演示，随主分支更新](https://263311487-ux.github.io/curious-loop/downloads.html) · [下载固定版本 v0.20.0](https://github.com/263311487-ux/curious-loop/releases/tag/v0.20.0)
+[十个离线演示，随主分支更新](https://263311487-ux.github.io/curious-loop/downloads.html) · [下载固定版本 v0.21.0](https://github.com/263311487-ux/curious-loop/releases/tag/v0.21.0)
 
 [反馈问题](https://github.com/263311487-ux/curious-loop/issues/new?template=feedback-zh.yml) · 提交内容会公开，请只用虚构示例。
 

@@ -4,7 +4,7 @@
 
 Enable it once in a project. As you work, your AI can notice a gap, choose its own question and test a hunch against the evidence it already has. When the facts change, it can revisit the answer without waiting for you to ask.
 
-[**Try the two-turn replay →**](https://263311487-ux.github.io/curious-loop/wonder.html) · [Connect your agent](docs/hosts.md) · [How it chooses](docs/drive.md) · [Read the instructions](curious/data/wonder.md) · [简体中文](README.zh-CN.md)
+[**Try the two-turn replay →**](https://263311487-ux.github.io/curious-loop/wonder.html) · [Connect your agent](docs/hosts.md) · [How it finds a question](docs/notice.md) · [Read the instructions](curious/data/wonder.md) · [简体中文](README.zh-CN.md)
 
 [![Asked to write a weekly update, an AI checks why 200 more payments came with a drop from 80% to 70% conversion.](docs/wonder.en.png)](https://263311487-ux.github.io/curious-loop/wonder.html)
 
@@ -17,13 +17,24 @@ The numbers are simulated. A comparison chat without the instructions also caugh
 From your project, use Python 3.10+ in a virtual environment. Install the package and preview the project instructions.
 
 ```sh
-python -m pip install https://github.com/263311487-ux/curious-loop/releases/download/v0.20.0/curious_loop-0.20.0-py3-none-any.whl
+python -m pip install https://github.com/263311487-ux/curious-loop/releases/download/v0.21.0/curious_loop-0.21.0-py3-none-any.whl
 python -m curious enable . --preview
 ```
 
 Run `python -m curious enable .` to create `AGENTS.md`. For Claude Code, add `--host claude` to the preview and enable commands to use `CLAUDE.md`. If the file exists, supply `--backup-dir` with a private directory outside the project. [Setup and removal](docs/wonder.md#enable-in-one-project)
 
 Start a new chat in that project and ask for your usual work. There's no special command to remember. Your host decides what it loads and how it responds. This adds project instructions, with no background jobs, extra permissions or changes to model weights.
+
+### What if nobody gives it a question?
+
+Give the agent a table of orders. In the first 80, every box went through carrier B. **Are the delays tracking the box or the carrier?** Curious Loop asks on its own and checks just the cases where the explanations disagree. In the next batch, 16 of 20 bags with B arrived late, compared with 2 of 20 boxes with A.
+
+```sh
+curious-loop notice --demo
+curious-loop enable . --notice --preview
+```
+
+This example is simulated. The agent needs categorical records and permission to use them. It can stay quiet or leave a question open. [See the algorithm, public replays and missed signals](docs/notice.md) · [Trigger it on new results in Python](examples/notice.py)
 
 ### What should the agent check next?
 
@@ -77,7 +88,7 @@ python -m curious trace ../my-project --depth 20
 
 It follows one missing name through committed history and stops at the nearest change or a gap. Here, `check` disappeared and `lint` appeared. Do they check the same files? [See the evidence and limits](docs/field-notes.md#trace-a-local-repository)
 
-[Ten offline demos from main](https://263311487-ux.github.io/curious-loop/downloads.html) · [Fixed v0.20.0 downloads](https://github.com/263311487-ux/curious-loop/releases/tag/v0.20.0)
+[Ten offline demos from main](https://263311487-ux.github.io/curious-loop/downloads.html) · [Fixed v0.21.0 downloads](https://github.com/263311487-ux/curious-loop/releases/tag/v0.21.0)
 
 [Give feedback](https://github.com/263311487-ux/curious-loop/issues/new?template=feedback.yml) · Issues are public. Use invented examples only.
 

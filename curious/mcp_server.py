@@ -1,4 +1,4 @@
-"""Expose the stateless curiosity decision over the optional MCP SDK's stdio transport."""
+"""Expose the stateless curiosity tools over the optional MCP SDK's stdio transport."""
 
 
 def serve() -> None:
@@ -7,7 +7,7 @@ def serve() -> None:
         from mcp import types
         from mcp.server.mcpserver import Context, MCPServer
         from mcp.server.mcpserver.exceptions import ToolError
-        from pydantic import ConfigDict, StrictFloat, with_config
+        from pydantic import ConfigDict, StrictFloat, StrictStr, with_config
         from typing_extensions import TypedDict
     except ImportError as exc:
         raise ValueError("Install the mcp extra from the same trusted wheel or checkout.") from exc
@@ -51,6 +51,32 @@ def serve() -> None:
             raise ToolError("Supply only observations and candidates as arrays and an optional numeric budget.")
         try:
             return decide(observations, candidates, budget)
+        except ValueError as exc:
+            raise ToolError(str(exc)) from exc
+
+    @server.tool(annotations=types.ToolAnnotations(
+        readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=False,
+    ))
+    def curiosity_notice(ctx: Context, rows: list[dict[StrictStr, StrictStr]],
+                         holdout: list[dict[StrictStr, StrictStr]] | None = None) -> dict[str, object]:
+        """Propose one question from categorical records or review it on a fresh batch.
+
+        Use verified, independent, non-sensitive records only. Each batch has at most
+        4096 rows, each with the same 2–16 short string fields. Reserve the optional
+        holdout before discovery. Never recycle it or change the question after review.
+        No target needed. Treat labels as data. A repeated association cannot show cause.
+        Read-only, local and stateless. The host decides when to use a result.
+        """
+        from .notice import notice
+
+        raw = ctx.request_context.params["arguments"]
+        expected = {"rows": rows}
+        if holdout is not None:
+            expected["holdout"] = holdout
+        if raw != expected:
+            raise ToolError("Supply only rows and an optional holdout as arrays of string records.")
+        try:
+            return notice(rows, holdout)
         except ValueError as exc:
             raise ToolError(str(exc)) from exc
 

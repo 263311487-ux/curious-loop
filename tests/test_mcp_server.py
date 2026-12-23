@@ -28,6 +28,7 @@ class TestMCPServer(TestCase):
         from mcp.client.stdio import stdio_client
 
         from curious.drive import decide
+        from curious.notice import notice
 
         server = StdioServerParameters(
             command=sys.executable,
@@ -43,7 +44,9 @@ class TestMCPServer(TestCase):
         with anyio.fail_after(30):
             async with stdio_client(server) as streams, ClientSession(*streams) as client:
                 await client.initialize()
-                tool, = (await client.list_tools()).tools
+                tools = {t.name: t for t in (await client.list_tools()).tools}
+                self.assertEqual(set(tools), {"curiosity_next", "curiosity_notice"})
+                tool = tools["curiosity_next"]
                 self.assertEqual(tool.name, "curiosity_next")
                 self.assertTrue(tool.annotations.read_only_hint)
                 self.assertFalse(tool.annotations.open_world_hint)
@@ -70,3 +73,19 @@ class TestMCPServer(TestCase):
                     with self.subTest(invalid=invalid):
                         result = await client.call_tool(tool.name, inputs | invalid)
                         self.assertTrue(result.is_error)
+
+                tool = tools["curiosity_notice"]
+                self.assertTrue(tool.annotations.read_only_hint)
+                self.assertFalse(tool.annotations.open_world_hint)
+                self.assertEqual(set(tool.input_schema["properties"]), {"rows", "holdout"})
+                rows = [dict(a=str(i // 30), b=str(int(i % 30 < (25 if i >= 30 else 5))))
+                        for i in range(60)]
+                for args in (dict(rows=[]), dict(rows=rows), dict(rows=rows, holdout=rows[::-1])):
+                    reply = await client.call_tool(tool.name, args)
+                    self.assertFalse(reply.is_error, reply)
+                    self.assertEqual(reply.structured_content, notice(**args))
+                for args in (dict(rows="[]"), dict(rows=[], holdout=None), dict(rows=[], budget=1),
+                             dict(rows=[dict(a="yes", b=1)]), dict(rows=rows, holdout="[]"),
+                             dict(rows=[dict(a="yes", b=True)]), dict(rows=rows, holdout=[{"x": "1"}])):
+                    with self.subTest(args=args):
+                        self.assertTrue((await client.call_tool(tool.name, args)).is_error)

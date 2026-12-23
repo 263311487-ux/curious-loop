@@ -3,16 +3,16 @@ import { spawnSync } from 'node:child_process'
 import { isAbsolute } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
-// The host supplies a trusted executable. Only observations and offers go on stdin.
-export function curiosityNext(input, executable) {
+// The host supplies a trusted executable. Records travel as data on stdin.
+function invoke(command, input, executable, limit) {
   if (typeof executable !== 'string' || !isAbsolute(executable)) {
     throw new TypeError('Supply the absolute path to the curious-loop executable')
   }
   const payload = JSON.stringify(input)
-  if (!payload || Buffer.byteLength(payload, 'utf8') > 256 * 1024) {
-    throw new RangeError('Supply a JSON request of at most 256 KiB')
+  if (!payload || Buffer.byteLength(payload, 'utf8') > limit) {
+    throw new RangeError(`Supply a JSON request of at most ${limit / 1024} KiB`)
   }
-  const result = spawnSync(executable, ['drive'], {
+  const result = spawnSync(executable, [command], {
     input: payload,
     encoding: 'utf8',
     shell: false,
@@ -22,9 +22,24 @@ export function curiosityNext(input, executable) {
   })
   if (result.error) throw result.error
   if (result.status !== 0) {
-    throw new Error(`curious-loop drive failed (${result.signal ?? result.status})`)
+    throw new Error(`curious-loop ${command} failed (${result.signal ?? result.status})`)
   }
-  const decision = JSON.parse(result.stdout)
+  return JSON.parse(result.stdout)
+}
+
+export function curiosityNotice(input, executable) {
+  const result = invoke('notice', input, executable, 2 * 1024 * 1024)
+  if (result?.action === 'stop' && typeof result.reason === 'string') return result
+  if (typeof result?.question === 'string') {
+    if (result.action === 'ask' && !('holdout' in input)) return result
+    if (result.action === 'review' && 'holdout' in input &&
+        ['repeated', 'not_repeated', 'distinguished', 'insufficient'].includes(result.verdict)) return result
+  }
+  throw new Error('Unexpected curious-loop notice response')
+}
+
+export function curiosityNext(input, executable) {
+  const decision = invoke('drive', input, executable, 256 * 1024)
   if (decision?.action === 'stop' && typeof decision.reason === 'string') return decision
   if (decision?.action !== 'check' || !Number.isInteger(decision.index)
       || decision.index < 0 || decision.index >= input.candidates.length) {

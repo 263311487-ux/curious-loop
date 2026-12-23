@@ -21,10 +21,10 @@ We tested delivery and behavior separately. In an isolated project, Codex CLI's 
 
 ## Enable in one project
 
-Use Python 3.10+ in a virtual environment. Replace `../my-project` with an existing project directory. The first command installs v0.20.0. The previews print the proposed instructions without writing a project file or backup.
+Use Python 3.10+ in a virtual environment. Replace `../my-project` with an existing project directory. The first command installs v0.21.0. The previews print the proposed instructions without writing a project file or backup.
 
 ```sh
-python -m pip install https://github.com/263311487-ux/curious-loop/releases/download/v0.20.0/curious_loop-0.20.0-py3-none-any.whl
+python -m pip install https://github.com/263311487-ux/curious-loop/releases/download/v0.21.0/curious_loop-0.21.0-py3-none-any.whl
 python -m curious enable ../my-project --preview
 python -m curious enable ../my-project --host claude --preview
 ```
@@ -81,10 +81,10 @@ The host decides what to load and how to respond. Compliance varies. The block c
 
 ### 选择宿主并预览
 
-建议使用 Python 3.10 或更高版本的虚拟环境。把 `../my-project` 换成已有的项目目录。第一条安装 v0.20.0，后两条分别预览 Codex 和 Claude Code 的启动说明。预览不会写入项目或生成备份。
+建议使用 Python 3.10 或更高版本的虚拟环境。把 `../my-project` 换成已有的项目目录。第一条安装 v0.21.0，后两条分别预览 Codex 和 Claude Code 的启动说明。预览不会写入项目或生成备份。
 
 ```sh
-python -m pip install https://github.com/263311487-ux/curious-loop/releases/download/v0.20.0/curious_loop-0.20.0-py3-none-any.whl
+python -m pip install https://github.com/263311487-ux/curious-loop/releases/download/v0.21.0/curious_loop-0.21.0-py3-none-any.whl
 python -m curious enable ../my-project --preview
 python -m curious enable ../my-project --host claude --preview
 ```

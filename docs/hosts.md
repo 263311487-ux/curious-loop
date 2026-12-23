@@ -1,6 +1,6 @@
 # Bring the same decision to your agent
 
-[中文接入](#中文接入) · [Algorithm and results](drive.md) · [Input example](../examples/drive.json) · [Exact host instructions](../curious/data/drive.md)
+[中文接入](#中文接入) · [Find a question](notice.md) · [Choose a check](drive.md) · [Input example](../examples/drive.json) · [Exact host instructions](../curious/data/drive.md)
 
 **Choose who initiates a check.** Project instructions let a model decide whether to call the tool during work. An agent you control can call the same policy directly on a result or idle event. Installing an MCP server alone gives the host a tool. It does not schedule it.
 
@@ -9,8 +9,9 @@
 Use a trusted Python 3.10+ virtual environment. The core and CLI have no runtime dependencies. For MCP, use the second installation command in place of the first. Keep the executable available to your host. A GUI may require its absolute path.
 
 ```sh
-python -m pip install https://github.com/263311487-ux/curious-loop/releases/download/v0.20.0/curious_loop-0.20.0-py3-none-any.whl
-python -m pip install "curious-loop[mcp] @ https://github.com/263311487-ux/curious-loop/releases/download/v0.20.0/curious_loop-0.20.0-py3-none-any.whl"
+python -m pip install https://github.com/263311487-ux/curious-loop/releases/download/v0.21.0/curious_loop-0.21.0-py3-none-any.whl
+python -m pip install "curious-loop[mcp] @ https://github.com/263311487-ux/curious-loop/releases/download/v0.21.0/curious_loop-0.21.0-py3-none-any.whl"
+curious-loop notice --demo
 curious-loop drive --demo
 ```
 
@@ -18,26 +19,26 @@ From a trusted checkout, `python -m pip install ".[mcp]"` also works. Use `pytho
 
 ### Project instructions
 
-Run **one** preview from the project root.
+For ordinary analysis of categorical records choose `--notice`. For a list of possible binary checks choose `--drive`. They can coexist with the base instructions and optional memory. Use just one optional check per task. Run **one** preview from the project root.
 
 ```sh
-curious-loop enable . --drive --preview
-curious-loop enable . --drive --host claude --preview
-curious-loop enable . --drive --host gemini --preview
+curious-loop enable . --notice --preview
+curious-loop enable . --notice --host claude --preview
+curious-loop enable . --notice --host gemini --preview
 ```
 
 The targets are [Codex AGENTS.md](https://developers.openai.com/codex/guides/agents-md/), [Claude Code CLAUDE.md](https://code.claude.com/docs/en/memory) and [Gemini CLI GEMINI.md](https://geminicli.com/docs/cli/gemini-md/). For a new file, remove `--preview`. When appending to an existing file, also specify `--backup-dir ../backups` with an existing private directory outside the project. Start a fresh project chat. For other hosts that load AGENTS.md, review their precedence and use the Codex file option if appropriate.
 
-The optional block asks the host to use one authorized check during analysis of repeated binary outcomes. It can use the trusted CLI without MCP. No credentials, network service, notebook or background task are installed. The earlier [one-question memory](remember.md) is a separate opt-in. It does not supply observation history to this policy. To remove the extension, back up the file, remove the complete section between the `curious-loop:drive:start` and `curious-loop:drive:end` comments including the markers, and restart. Repeating plain enable leaves installed blocks intact.
+The [notice instructions](../curious/data/notice.md) ask the host to use a table already in scope, without specifying which column to predict. The [drive instructions](../curious/data/drive.md) ask for one authorized check during analysis of repeated binary outcomes. It can use the trusted CLI without MCP. No credentials, network service, notebook or background task are installed. The earlier [one-question memory](remember.md) is a separate opt-in. It does not supply observation history to this policy. To remove the extension, back up the file, remove the complete section between the `curious-loop:notice:start` and `curious-loop:notice:end` comments including the markers (use `drive` in place of `notice` for the binary selector), and restart. Repeating plain enable leaves installed blocks intact.
 
 ### Local MCP over stdio
 
-Use the entry for your host only, with the MCP extra installed. These registration commands change host configuration. Inspect and back up existing settings first. For a non-interactive host, pin the absolute path of the installed executable in place of the command name. The single read-only tool is `curiosity_next`. Its inputs match [drive.json](../examples/drive.json). Use your host's server manager to remove the registration.
+Use the entry for your host only, with the MCP extra installed. These registration commands change host configuration. Inspect and back up existing settings first. For a non-interactive host, pin the absolute path of the installed executable in place of the command name. The two read-only tools are `curiosity_notice` for [categorical records](notice.md) and `curiosity_next` for [binary checks](../examples/drive.json). Use your host's server manager to remove the registration.
 
 | Host | Registration or file | Evidence for this version |
 | --- | --- | --- |
-| [Codex](https://developers.openai.com/codex/mcp/) | `codex mcp add curious-loop -- curious-loop mcp` | Isolated CLI profile registered the server. App server discovered the tool and returned both check and stop. |
-| [Hermes Agent](https://hermesagent.com/docs/user-guide/features/mcp) | `hermes mcp add curious-loop --command curious-loop --args mcp` | Local Hermes 0.21.3 connection module discovered and called the tool using in-memory configuration. The setup wizard was not exercised. |
+| [Codex](https://developers.openai.com/codex/mcp/) | `codex mcp add curious-loop -- curious-loop mcp` | Isolated CLI profile registered the server. App server discovered both tools. Called notice for ask, review and stop, and next for check and stop. |
+| [Hermes Agent](https://hermesagent.com/docs/user-guide/features/mcp) | `hermes mcp add curious-loop --command curious-loop --args mcp` | Local Hermes 0.21.3 connection module discovered and called both tools using in-memory configuration. The setup wizard was not exercised. |
 | [Claude Code](https://code.claude.com/docs/en/mcp) | `claude mcp add --transport stdio curious-loop -- curious-loop mcp` | Generated instructions checked. Runtime untested. |
 | [Gemini CLI](https://geminicli.com/docs/tools/mcp-server/) | `gemini mcp add curious-loop curious-loop mcp` | Generated instructions checked. Runtime untested. |
 | [OpenClaw](https://docs.openclaw.ai/cli/mcp/registry) | `openclaw mcp add curious-loop --command curious-loop --arg mcp` | Documentation only. Verify with `openclaw mcp probe curious-loop`. |
@@ -55,6 +56,12 @@ Merge the corresponding entry into existing settings. This example uses the `mcp
 ```
 
 [ChatGPT web](https://help.openai.com/en/articles/12584461) and [Claude web](https://support.claude.com/en/articles/11175166) use remote connectors. This package serves local standard I/O only. No hosted endpoint is provided. With API-based agents, call the policy inside your own application and pass the result to the model when relevant.
+
+### Ask a question when records arrive
+
+[The event-driven example](../examples/notice.py) waits for 250 distinct verified results before it decides whether to ask. Only if a question arises does it wait for another 250, review once and retire. Run `python -m examples.notice` in the checkout to replay a fixed split of published data. No service, polling or writing is involved.
+
+Use `from curious.notice import notice` and call `notice(rows)` first. A separate batch can later trigger `notice(rows, holdout)` with the same original rows. In Node.js import `curiosityNotice` from [the adapter](../examples/drive.mjs) and call `curiosityNotice({ rows, holdout }, executable)`. Other hosts can pass that same JSON object to `curiosity_notice` or send it to `curious-loop notice` on stdin. See [schema, limits and verdicts](notice.md#host-contract). Never reuse the review batch.
 
 ### Event integration for a custom agent
 
@@ -84,19 +91,21 @@ In a small synthetic writing test, a Codex conversation was told to read the ins
 
 ## 中文接入
 
-**接入有两步。** 先让宿主能调用算法，再决定什么时候调用。建议先在可信虚拟环境里用[上方命令](#install-and-try-it)装好包，运行 `curious-loop drive --demo`。只用命令行或 Python 时无需 MCP 依赖。
+**接入有两步。** 先让宿主能调用算法，再决定什么时候调用。建议先在可信虚拟环境里用[上方命令](#install-and-try-it)装好包，运行 `curious-loop notice --demo`。只用命令行或 Python 时无需 MCP 依赖。
 
 | 你的宿主 | 怎样触发 |
 | --- | --- |
-| Codex、Claude Code、Gemini CLI | [选择对应预览命令](#project-instructions)，分别生成 AGENTS.md、CLAUDE.md、GEMINI.md 的可选规则。确认后去掉 `--preview`。已有文件须提供项目外的备份目录。新开会话，由模型决定是否使用。 |
-| Hermes、OpenClaw、Cursor、VS Code 等 | [按宿主配置本地 MCP](#local-mcp-over-stdio)，只接入 `curiosity_next`。若希望在日常任务中主动触发，将[这段规则](../curious/data/drive.md)放入宿主认可的项目说明。先备份现有设置。 |
+| Codex、Claude Code、Gemini CLI | [选择对应预览命令](#project-instructions)，分别生成 AGENTS.md、CLAUDE.md、GEMINI.md 的可选规则。用 `--notice` 自主选题，或用 `--drive` 从候选中选一条核验。确认后去掉 `--preview`。已有文件须提供项目外的备份目录。新开会话，由模型决定是否使用。 |
+| Hermes、OpenClaw、Cursor、VS Code 等 | [按宿主配置本地 MCP](#local-mcp-over-stdio)，接入 `curiosity_notice` 和 `curiosity_next`。若希望在日常任务中主动触发，将[选题规则](../curious/data/notice.md)或[核验规则](../curious/data/drive.md)放入宿主认可的项目说明。先备份现有设置。 |
 | 自建 Python 或 Node.js Agent | 在收到结果时补充已核实样本，在任务流程允许的空闲时机调用一次。参考 [Python 示例](../examples/agent.py) 和 [Node 示例](../examples/drive.mjs)。 |
 | ChatGPT 和 Claude 网页版 | 无法直接启动这台本地服务。用自建应用调用 API 时可在应用内集成。本项目未提供远程连接器。 |
 
 本机实测了 Codex 的工具发现、调用和停手，Hermes 连接模块的发现与调用，以及 Python、Node.js 的输入输出。Claude Code 和 Gemini CLI 只检查了说明文件生成。其他宿主尚未逐个实机验证。
 
-**输入。** 用[这份 JSON](../examples/drive.json)试跑。历史记录有主题、布尔条件、核实结果。候选只有主题、条件和查询成本，不可把答案放入条件。按时间顺序传入至多 512 条历史和 64 条候选。每个主题可用 1 至 8 个一致的布尔条件。成本与剩余预算以比特表示，是信息价值门槛，实际资源限制由宿主另行执行。
+**自主选题。** [事件示例](../examples/notice.py)在收到 250 个不同任务的结果后决定是否提出问题。若有问题，再等 250 个新结果，复核一次就停。Python 用 `notice(rows, holdout)`，Node.js 用 `curiosityNotice({ rows, holdout }, executable)`。两批都必须是获准使用的分类记录。[输入格式、判断标准和局限](notice.md#中文说明)
+
+**候选核验的输入。** 用[这份 JSON](../examples/drive.json)试跑。历史记录有主题、布尔条件、核实结果。候选只有主题、条件和查询成本，不可把答案放入条件。按时间顺序传入至多 512 条历史和 64 条候选。每个主题可用 1 至 8 个一致的布尔条件。成本与剩余预算以比特表示，是信息价值门槛，实际资源限制由宿主另行执行。
 
 **输出。** 收到 `check` 时，按从零开始的编号查一条已授权记录，更新预算、移出已查候选并补充真实结果。收到 `stop` 就结束本轮。算法不会自行取证、保存记录或唤醒宿主。旧版的 `--remember` 只保留一个文字问题，不能替代这份结构化历史。资料可能进入宿主日志或模型上下文，请勿提交敏感内容。
 
-**停用。** 先备份项目说明，再完整移除 `curious-loop:drive:start` 到 `curious-loop:drive:end` 两个注释之间的区块，包含首尾注释。若还注册了 MCP，请在宿主的服务器管理里停用它，最后重开会话。
+**停用。** 先备份项目说明，再完整移除 `curious-loop:drive:start` 到 `curious-loop:drive:end` 两个注释之间的区块，包含首尾注释。移除自主选题规则时，将标记中的 `drive` 换成 `notice`。若还注册了 MCP，请在宿主的服务器管理里停用它，最后重开会话。
