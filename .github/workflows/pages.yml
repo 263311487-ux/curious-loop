@@ -13,6 +13,9 @@ on:
       - watch.html
       - watch.js
       - tools/build_watch.py
+      - gap.html
+      - gap.js
+      - tools/build_gap.py
       - curious/data/wonder.md
       - tools/build_wonder.py
       - explore.html
@@ -68,6 +71,7 @@ jobs:
           python -m tools.build_wonder _public/wonder.html
           python -m tools.build_learning _public/learning.html
           python -m tools.build_watch _public/watch.html
+          python -m tools.build_gap _public/gap.html
           python -m tools.build_explore _public/explore.html
           python -m tools.build_scripts _public/scripts.html
           python -m curious paired --html _public/paired.html

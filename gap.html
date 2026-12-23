@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Curious Loop · What would it try next?</title>
+<meta name="description" content="See how an AI finds a missing experiment in 16 build records. Choose a simulated result and see how the next prediction changes.">
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+:root{--ink:#211d41;--accent:#5038c8;--paper:#f2f3fc;--mint:#8debd3;--night:#26214f;--muted:#57546e;--line:#d6d6ed;--rust:#bc4729}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 "Segoe UI","Microsoft YaHei",Arial,sans-serif}
+main{width:min(1100px,92%);margin:auto}
+p,h1,h2,h3,figure{margin:0}
+header,nav,footer,.brand,figcaption,button,.row,.controls{display:flex;align-items:center}
+header,footer,figcaption{justify-content:space-between;gap:12px}
+header{padding:20px 0 28px}
+nav{gap:20px}
+a,button{font:inherit;color:var(--accent);text-underline-offset:4px;font-weight:600}
+.brand{gap:10px;color:var(--ink);font-size:22px;text-decoration:none;letter-spacing:-.7px;font-weight:720}
+.brand svg{width:38px}
+button{cursor:pointer;background:transparent;border:1px solid #babedc;border-radius:24px;padding:8px 16px;justify-content:center;gap:8px}
+button:hover{border-color:currentColor}
+button:disabled{cursor:default;opacity:.5}
+:focus-visible{outline:3px solid #d65020;outline-offset:3px}
+h1{font:700 clamp(36px,5.5vw,72px)/1.14 "Trebuchet MS",Arial,sans-serif;letter-spacing:-.058em;text-wrap:balance}
+h1 em{color:var(--accent);font-family:Georgia,serif}
+html[lang=zh] h1{line-height:1.24;letter-spacing:-.045em}
+html[lang=zh] h1 em{font:inherit}
+#sub{margin:13px 0 24px;color:var(--muted);font-size:18px;text-wrap:pretty}
+#desk{display:grid;grid-template-columns:54% 46%;background:white;border:1px solid var(--line);border-radius:24px;overflow:hidden;box-shadow:0 16px 48px #3023670b;font-variant-numeric:tabular-nums}
+figure,section{min-width:0;display:flex;flex-direction:column;padding:28px 32px;gap:20px}
+figcaption{font-weight:670;font-size:20px}
+#reset{border:0;padding:6px 0;font-size:15px}
+#reset:hover:not(:disabled){text-decoration:underline}
+button svg{width:19px;height:19px;stroke:currentColor;stroke-width:1.9;fill:none;stroke-linecap:round;stroke-linejoin:round}
+table{border-collapse:separate;border-spacing:10px;table-layout:fixed;margin:-10px;align-self:center;width:calc(100% + 20px);flex:1}
+th{font-weight:600;font-size:15px;line-height:1.4;color:var(--muted)}
+th:first-child{width:21%;text-align:left}
+td{border-radius:16px;text-align:center;background:var(--paper);height:110px;padding:10px 4px}
+td strong{display:block;font-size:22px;line-height:1.3}
+td span{font-weight:600;font-size:14px}
+.dots{display:flex;align-items:center;justify-content:center;gap:5px;height:24px;margin-bottom:7px}
+.dots i{width:6.5%;max-width:12px;aspect-ratio:1;background:var(--accent);border-radius:50%}
+#slowDots i{background:var(--rust);border-radius:22%}
+.cell{background:white;color:var(--muted);border:2px dashed #c5c6df}
+.cell strong{margin-bottom:4px}
+.pick{border:2px solid var(--accent);background:var(--accent);color:white}
+.pick strong{font:700 27px/1.18 Consolas,monospace}
+.pick span{color:white}
+.selected{background:#efecff;border:2px solid var(--accent);color:var(--accent)}
+#note{padding-top:16px;border-top:1px solid var(--line);font-size:17px;line-height:1.5;text-wrap:pretty;color:var(--muted);min-height:4.1em}
+#alternative{border-top:1px solid var(--line);padding-top:12px}
+#alternative b{font-size:17px}
+#alternative output{font:700 1.18em/1 Consolas,monospace;color:var(--accent)}
+#explain{font-size:15px;line-height:1.45;color:var(--muted);text-wrap:pretty}
+#response{background:var(--night);color:white;justify-content:space-between}
+#stage{font:600 14px/1.5 Consolas,"Microsoft YaHei",monospace;letter-spacing:.05em;color:var(--mint)}
+h2{margin-top:12px;font-size:clamp(25px,2.35vw,31px);line-height:1.25;letter-spacing:-.03em;text-wrap:balance}
+html[lang=zh] h2{line-height:1.4;letter-spacing:0}
+#forecast{padding:16px 0 20px;border-block:1px solid #514c77}
+h3{font-size:15px;color:#d4d0f4;font-weight:500}
+.row{justify-content:space-between;gap:10px;margin:9px 0 4px}
+.row span{font-size:17px;font-weight:600}
+.row strong{font:700 27px/1.3 Consolas,monospace;color:var(--mint)}
+.track{background:#484370;height:8px;border-radius:4px}
+.track i{display:block;height:100%;background:var(--mint);border-radius:4px}
+#hint{color:#e0def9;text-wrap:pretty;font-size:16px}
+.controls{gap:14px;margin-top:12px}
+.controls button{flex:1;background:transparent;min-height:48px;color:var(--mint);border:1px solid var(--mint);font-weight:700}
+.controls button[aria-pressed=true],#response[data-state=ask] button{background:var(--mint);color:var(--ink)}
+.controls button:hover,#response[data-state=ask] button:hover{background:#b5ffeb;color:var(--ink)}
+.controls button[aria-pressed=true]{outline:2px solid var(--mint);outline-offset:3px}
+.controls button:focus-visible{outline:3px solid #ffab8d;outline-offset:3px}
+footer,nav,small{font-size:14px}
+footer{flex-wrap:wrap;color:var(--muted);padding:18px 0 32px}
+footer a{white-space:nowrap}
+@media(max-width:1000px){
+ figure,section{padding:22px;gap:16px}
+ #sub,#note,.row span{font-size:16px}
+ th,td span{font-size:14px}
+ .dots{gap:4px}
+ .controls{gap:10px}
+ .controls button{padding:7px}
+}
+@media(max-width:830px){
+ main{max-width:630px}header{padding:16px 0 20px}
+ #desk{grid-template-columns:minmax(0,1fr)}#sub{margin-bottom:16px}
+ section,figure{gap:14px}
+ td{height:84px}#note{min-height:auto;padding-top:12px}
+}
+@media(max-width:540px){
+ header{padding-bottom:15px}nav,.brand{gap:8px;font-size:13px}.brand{font-size:18px}.brand svg{width:29px}button{padding:7px 9px}
+ h1{font-size:clamp(29px,8.1vw,44px)}#sub{font-size:15px;margin-top:8px}section,figure{padding:16px}#desk{border-radius:18px}
+ figcaption{font-size:17px}#reset{font-size:14px}
+ table{border-spacing:6px;margin:-6px;width:calc(100% + 12px)}th{font-size:13px}th:first-child{width:23%}
+ td{height:74px;border-radius:12px;padding:7px 2px}
+ td span{font-size:12px}td strong{font-size:17px}.cell strong{margin-bottom:1px}.pick strong{font-size:22px}
+ .dots{gap:3px;height:18px;margin-bottom:4px}
+ #note,#hint,.row span,#alternative b{font-size:15px}
+ #explain{font-size:14px}
+ h2{margin-top:8px;font-size:23px}#stage{font-size:13px}
+ #forecast{padding:12px 0 14px}.row{margin:6px 0 2px}.row strong{font-size:22px}
+ .controls button{min-height:44px;font-size:15px;gap:6px}
+}
+@media(max-width:365px){
+ nav a{display:none}section,figure{padding:12px}
+ .dots{gap:2px}th,td span{font-size:12px}td strong{font-size:16px}
+}
+@media(forced-colors:active){
+ .dots i,.track i{background:CanvasText;forced-color-adjust:none}
+ .track,.controls button{border:1px solid CanvasText}
+ .controls button[aria-pressed=true],.pick{outline:2px solid Highlight}
+ td{border:1px solid CanvasText}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+<a class="brand" href="https://github.com/263311487-ux/curious-loop"><svg viewBox="0 0 44 44" aria-hidden="true"><ellipse cx="22" cy="22" rx="11" ry="21" transform="rotate(42 22 22)" fill="none" stroke="#4835cd" stroke-width="3.5"/><ellipse cx="22" cy="22" rx="11" ry="21" transform="rotate(-42 22 22)" fill="none" stroke="#4835cd" stroke-width="3.5"/><circle cx="22" cy="22" r="4" fill="#c14427"/></svg>Curious Loop</a>
+<nav><a href="https://github.com/263311487-ux/curious-loop">GitHub ↗</a><button id="language" lang="zh">中文</button></nav>
+</header>
+<h1><span data-zh="AI 会先">What would it </span><em data-zh="试哪一组？">try next?</em></h1>
+<p id="sub" data-zh="只给 AI 16 条构建记录。它自己提出问题，挑出一个从未试过的组合来验证。">The AI gets just 16 build records. It asks its own question and picks a combination nobody has tried.</p>
+<noscript>Enable JavaScript for the replay. 请启用 JavaScript 查看回放。</noscript>
+<div id="desk" hidden>
+<figure>
+<figcaption><span id="count" tabindex="-1"></span><button id="reset" disabled><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 4v5h5M3 9a7 7 0 1 1 2 6"/></svg><span data-zh="重置">Reset</span></button></figcaption>
+<table aria-labelledby="count">
+<thead><tr><th></th><th scope="col" data-zh="缓存关">Cache off</th><th scope="col" data-zh="缓存开">Cache on</th></tr></thead>
+<tbody>
+<tr><th scope="row" data-zh="批处理关">Batching off</th>
+<td><div class="dots" id="slowDots" aria-hidden="true"></div><strong data-zh="8 次都慢">8 slow</strong></td>
+<td id="cache" class="cell"><strong></strong><span></span></td></tr>
+<tr><th scope="row" data-zh="批处理开">Batching on</th>
+<td id="batch" class="cell"><strong></strong><span></span></td>
+<td><div class="dots" id="fastDots" aria-hidden="true"></div><strong data-zh="8 次都快">8 fast</strong></td></tr>
+</tbody>
+</table>
+<p id="note"></p>
+<div id="alternative" hidden>
+<b id="rival"></b>
+<p id="explain"><span id="weight"></span><output id="balanced" aria-labelledby="weight"></output><span data-zh="。">.</span></p>
+</div>
+</figure>
+<section id="response" aria-live="polite" aria-atomic="true">
+<div><div id="stage"></div><h2 id="question"></h2></div>
+<div id="forecast">
+<h3 id="model"></h3>
+<div class="row"><span id="firstLabel"></span><strong id="first"></strong></div>
+<div class="track" aria-hidden="true"><i id="firstBar"></i></div>
+<div class="row"><span id="secondLabel"></span><strong id="second"></strong></div>
+<div class="track" aria-hidden="true"><i id="secondBar"></i></div>
+</div>
+<div>
+<p id="hint"></p>
+<div class="controls" role="group" aria-labelledby="hint">
+<button id="fast" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 4l6 6-6 6M11 4l6 6-6 6"/></svg><span data-zh="这次快">Fast</span></button>
+<button id="slow" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="11.5" r="6.5"/><path d="M8 2h4m3 4 1.5-1.5M10 8v3.5l2 1.5"/></svg><span data-zh="这次慢">Slow</span></button>
+</div>
+</div>
+</section>
+</div>
+<footer><small data-zh="模拟回放。预测取决于考虑了哪些规律，单次结果无法证明因果。">Simulated replay. These forecasts depend on the rules considered. One observation cannot establish cause.</small>
+<a href="https://github.com/263311487-ux/curious-loop/blob/main/docs/gap.md" data-zh="查看算法 ↗">How it works ↗</a></footer>
+</main>
+<script src="gap.js"></script>
+</body>
+</html>

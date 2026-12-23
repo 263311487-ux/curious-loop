@@ -4,7 +4,22 @@
 
 Enable it once in a project. As you work, your AI can notice a gap, choose its own question and test a hunch against the evidence it already has. When the facts change, it can revisit the answer without waiting for you to ask.
 
-[**Reveal the next 16 builds →**](https://263311487-ux.github.io/curious-loop/watch.html) · [Connect your agent](docs/hosts.md) · [How it decides when to ask](docs/watch.md) · [Read the instructions](curious/data/wonder.md) · [简体中文](README.zh-CN.md)
+[**Choose the outcome →**](https://263311487-ux.github.io/curious-loop/gap.html) · [Connect your agent](docs/hosts.md) · [How it designs a test](docs/gap.md) · [Read the instructions](curious/data/wonder.md) · [简体中文](README.zh-CN.md)
+
+### What would your agent try if nobody gave it a list?
+
+Sixteen builds, sixteen correct predictions, **two explanations**. Caching and batching always switched together. Can we safely turn one off?
+
+[![Curious Loop proposes turning on caching alone. The two rules predict 95% and 5% chances of a fast build.](docs/gap.en.png)](https://263311487-ux.github.io/curious-loop/gap.html)
+
+[**Choose the result of build 17.**](https://263311487-ux.github.io/curious-loop/gap.html) See what changes when either switch could be enough, or both might be required. One simulated result leaves a real question open.
+
+```sh
+curious-loop gap --demo
+curious-loop enable . --gap --preview
+```
+
+The host provides verified conditions and results. Curious Loop picks a result to investigate and proposes an untried setting. Your host decides if it can be checked. [Run a real CSV check in memory](examples/gap.py) · [See where the simpler forecast failed](docs/gap.md#what-we-measured)
 
 ### When should an agent interrupt?
 
@@ -36,11 +51,11 @@ The optional policy rewards checks that improved predictions on **new cases**. W
 From your project, use Python 3.10+ in a virtual environment. Install the package and preview the project instructions.
 
 ```sh
-python -m pip install https://github.com/263311487-ux/curious-loop/releases/download/v0.23.0/curious_loop-0.23.0-py3-none-any.whl
+python -m pip install https://github.com/263311487-ux/curious-loop/releases/download/v0.24.0/curious_loop-0.24.0-py3-none-any.whl
 python -m curious enable . --preview
 ```
 
-Run `python -m curious enable .` to create `AGENTS.md`. Add `--watch` to both preview and enable for [the optional event rules](curious/data/watch.md). For Claude Code, add `--host claude` to the preview and enable commands to use `CLAUDE.md`. If the file exists, supply `--backup-dir` with a private directory outside the project. [Setup and removal](docs/wonder.md#enable-in-one-project)
+Run `python -m curious enable .` to create `AGENTS.md`. Add `--gap` to both commands for [missing comparisons](curious/data/gap.md) or `--watch` for [event rules](curious/data/watch.md). For Claude Code, add `--host claude` to the preview and enable commands to use `CLAUDE.md`. If the file exists, supply `--backup-dir` with a private directory outside the project. [Setup and removal](docs/wonder.md#enable-in-one-project)
 
 Start a new chat in that project and ask for your usual work. There's no special command to remember. Your host decides what it loads and how it responds. This adds project instructions, with no background jobs, extra permissions or changes to model weights.
 
@@ -115,7 +130,7 @@ python -m curious trace ../my-project --depth 20
 
 It follows one missing name through committed history and stops at the nearest change or a gap. Here, `check` disappeared and `lint` appeared. Do they check the same files? [See the evidence and limits](docs/field-notes.md#trace-a-local-repository)
 
-[Twelve offline demos from main](https://263311487-ux.github.io/curious-loop/downloads.html) · [Fixed v0.23.0 downloads](https://github.com/263311487-ux/curious-loop/releases/tag/v0.23.0)
+[Thirteen offline demos from main](https://263311487-ux.github.io/curious-loop/downloads.html) · [Fixed v0.24.0 downloads](https://github.com/263311487-ux/curious-loop/releases/tag/v0.24.0)
 
 [Give feedback](https://github.com/263311487-ux/curious-loop/issues/new?template=feedback.yml) · Issues are public. Use invented examples only.
 

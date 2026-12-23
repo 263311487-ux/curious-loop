@@ -25,6 +25,11 @@ jobs:
       - run: python -X utf8 -m tools.build_explore curious-loop-explore.html
       - run: python -X utf8 -m tools.build_learning curious-loop-learning.html
       - run: python -X utf8 -m tools.build_watch curious-loop-watch.html
+      - run: python -X utf8 -m tools.build_gap curious-loop-gap.html
+      - run: curious-loop gap --demo
+        working-directory: ${{ runner.temp }}
+      - run: curious-loop enable . --gap --preview
+        working-directory: ${{ runner.temp }}
       - run: curious-loop watch --demo
         working-directory: ${{ runner.temp }}
       - run: curious-loop drive --learn-demo

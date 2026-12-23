@@ -17,6 +17,8 @@ NOTICE_START = "<!-- curious-loop:notice:start -->"
 NOTICE_END = "<!-- curious-loop:notice:end -->"
 WATCH_START = "<!-- curious-loop:watch:start -->"
 WATCH_END = "<!-- curious-loop:watch:end -->"
+GAP_START = "<!-- curious-loop:gap:start -->"
+GAP_END = "<!-- curious-loop:gap:end -->"
 MEMORY_START = "<!-- curious-loop:remember:start -->"
 MEMORY_END = "<!-- curious-loop:remember:end -->"
 MEMORY = f"""{MEMORY_START}
@@ -105,7 +107,8 @@ def installed(text):
                                    (MEMORY_START, MEMORY_END, MEMORY, "remember"),
                                    (DRIVE_START, DRIVE_END, block("drive.md", DRIVE_START, DRIVE_END), "drive"),
                                    (NOTICE_START, NOTICE_END, block("notice.md", NOTICE_START, NOTICE_END), "notice"),
-                                   (WATCH_START, WATCH_END, block("watch.md", WATCH_START, WATCH_END), "watch")):
+                                   (WATCH_START, WATCH_END, block("watch.md", WATCH_START, WATCH_END), "watch"),
+                                   (GAP_START, GAP_END, block("gap.md", GAP_START, GAP_END), "gap")):
         if start in text or end in text:
             if (text.count(start) != 1 or text.count(end) != 1 or f"\n{body}" not in f"\n{text}\n"
                     or (name != "basic" and "basic" not in state)):
@@ -115,7 +118,7 @@ def installed(text):
 
 
 def enable(project: Path, host="codex", *, preview=False, backup_dir=None, remember=False, drive=False,
-           notice=False, watch=False):
+           notice=False, watch=False, gap=False):
     from . import thought
     path = _target(project, host)
     existed = os.path.lexists(path)
@@ -135,6 +138,8 @@ def enable(project: Path, host="codex", *, preview=False, backup_dir=None, remem
         parts.append(block("notice.md", NOTICE_START, NOTICE_END))
     if watch and "watch" not in state:
         parts.append(block("watch.md", WATCH_START, WATCH_END))
+    if gap and "gap" not in state:
+        parts.append(block("gap.md", GAP_START, GAP_END))
     if not parts:
         if remember:
             if preview:

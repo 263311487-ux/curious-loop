@@ -28,6 +28,7 @@ class TestMCPServer(TestCase):
         from mcp.client.stdio import stdio_client
 
         from curious.drive import decide
+        from curious.gap import gap
         from curious.notice import notice
         from curious.watch import simulated, watch
 
@@ -46,7 +47,8 @@ class TestMCPServer(TestCase):
             async with stdio_client(server) as streams, ClientSession(*streams) as client:
                 await client.initialize()
                 tools = {t.name: t for t in (await client.list_tools()).tools}
-                self.assertEqual(set(tools), {"curiosity_next", "curiosity_notice", "curiosity_watch"})
+                self.assertEqual(set(tools), {"curiosity_next", "curiosity_notice", "curiosity_watch",
+                                              "curiosity_gap"})
                 tool = tools["curiosity_next"]
                 self.assertEqual(tool.name, "curiosity_next")
                 self.assertTrue(tool.annotations.read_only_hint)
@@ -118,3 +120,38 @@ class TestMCPServer(TestCase):
                              dict(events=[dict(id="e", facts=dict(a=1))]),
                              dict(events=[dict(id="e", facts=dict(a=True), outcome=False)])):
                     self.assertTrue((await client.call_tool(tool.name, args)).is_error)
+
+                tool = tools["curiosity_gap"]
+                self.assertTrue(tool.annotations.read_only_hint)
+                self.assertFalse(tool.annotations.open_world_hint)
+                self.assertEqual(set(tool.input_schema["properties"]), {"records", "experience"})
+                history = [dict(id=f"job_{i}", conditions=dict(cache=x, batch=x), results=dict(fast=x))
+                           for i, x in enumerate([True, False] * 8)]
+                for records, action in (([], "stop"), (history, "propose")):
+                    reply = await client.call_tool(tool.name, {"records": records})
+                    self.assertFalse(reply.is_error, reply)
+                    self.assertEqual(reply.structured_content, gap(records))
+                    self.assertEqual(reply.structured_content["action"], action)
+                lessons = [dict(round=i, topic="fast", check_id=f"checked_{i}",
+                                samples=[dict(id=f"fresh_{i}", before=0.5, after=0.9, outcome=False)])
+                           for i in (1, 2)]
+                experience = dict(round=3, lessons=lessons)
+                reply = await client.call_tool(tool.name, dict(records=history, experience=experience))
+                self.assertFalse(reply.is_error, reply)
+                self.assertEqual(reply.structured_content, gap(history, experience=experience))
+                self.assertEqual(reply.structured_content["action"], "stop")
+                self.assertEqual(reply.structured_content["reason"], "no_progress")
+                bad_sample = dict(lessons[0]["samples"][0], outcome=0)
+                for invalid in (None, "{}", dict(experience, round="3"), dict(experience, extra=True),
+                                dict(experience, lessons=[dict(lessons[0], samples=[bad_sample])])):
+                    with self.subTest(experience=invalid):
+                        reply = await client.call_tool(tool.name, dict(records=history, experience=invalid))
+                        self.assertTrue(reply.is_error)
+                row = history[0]
+                for args in (dict(records="[]"), dict(records=[], target="fast"),
+                             dict(records=[], candidates=[]), dict(records=[row | dict(extra=True)]),
+                             dict(records=[row | dict(conditions=dict(cache=1))]),
+                             dict(records=[row | dict(results=dict(fast="false"))]),
+                             dict(records=[row | dict(results=dict(cache=True))])):
+                    with self.subTest(args=args):
+                        self.assertTrue((await client.call_tool(tool.name, args)).is_error)

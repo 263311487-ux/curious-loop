@@ -51,6 +51,12 @@ def serve() -> None:
         id: str
         facts: dict[str, bool]
 
+    @strict
+    class Record(TypedDict):
+        id: str
+        conditions: dict[str, bool]
+        results: dict[str, bool]
+
     server = MCPServer("Curious Loop", log_level="WARNING")
 
     @server.tool(annotations=types.ToolAnnotations(
@@ -128,6 +134,34 @@ def serve() -> None:
             raise ToolError("Supply only events as an array.")
         try:
             return watch(events)
+        except ValueError as exc:
+            raise ToolError(str(exc)) from exc
+
+    @server.tool(annotations=types.ToolAnnotations(
+        readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=False,
+    ))
+    def curiosity_gap(ctx: Context, records: list[Record],
+                      experience: Experience | None = None) -> dict[str, object]:
+        """Propose one unseen combination that separates competing predictions or stop.
+
+        Supply up to 512 verified records in order, with unique local IDs. Use the
+        same 1–8 boolean conditions known beforehand and 1–8 boolean results.
+        Keep their names disjoint. No target or list of possible checks is needed.
+        Optional experience uses result names as topics. Supply up to 64 completed
+        checks in round order, with host-recorded forecasts made before revealing
+        the 1–32 fresh outcomes per check. Never reconstruct forecasts or reuse samples.
+        An unseen combination may be infeasible. The host must confirm feasibility
+        and authorization before checking a case. This tool runs no experiments.
+        """
+        from .gap import gap
+
+        expected = {"records": records}
+        if experience is not None:
+            expected["experience"] = experience
+        if ctx.request_context.params["arguments"] != expected:
+            raise ToolError("Supply records as an array and optional experience.")
+        try:
+            return gap(records, experience=experience)
         except ValueError as exc:
             raise ToolError(str(exc)) from exc
 

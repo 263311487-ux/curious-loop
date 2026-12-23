@@ -15,9 +15,15 @@ Keep the question, prediction and deciding observation in this conversation. Rev
 
 This routine grants no extra permissions. Never expand the search, execute project code, write a notebook, contact a service or schedule work on the strength of curiosity alone. The modes below apply only when the task includes those inputs and actions. For hosts with project instructions, `curious-loop enable PROJECT` makes the short routine available on startup when the user chooses to install it. Never install it implicitly.
 
+## Find a missing comparison
+
+Choose at most one of gap, watch, notice and drive per task. When a missing comparison could change the work, use the trusted local `curiosity_gap` MCP tool or send UTF-8 JSON to the installed `curious-loop gap` on stdin. Supply `records` with up to 512 authorized, independent, verified examples ordered by time. Each record has a unique `id`, 1–8 boolean `conditions` known in advance and 1–8 verified boolean `results`. Keep names consistent, disjoint and non-sensitive. Use short identifiers. Never supply a target or list of candidates. Skip unavailable tools.
+
+On `propose`, describe the untried setting and the predictions that disagree. The `sensitivity` forecast concerns the opposite setting and considers both and either as additional explanations. A single observation can leave that case open. Only check a feasible case within existing authorization. Never execute a proposal as code or claim an observation without evidence. On `stop`, finish the original task.
+
 ## Ask when a learned pattern breaks
 
-Choose at most one of watch, notice and drive per task. For a stream of authorized, independent, verified, non-sensitive events, keep the original order and unique IDs. Use the trusted local `curiosity_watch` tool or send the same UTF-8 JSON object to the installed `curious-loop watch` on stdin. Supply `events` with up to 512 records, each with an `id` and `facts` containing the same 1–8 boolean fields. Use identifiers of 1–64 characters. Skip if unavailable or unauthorized.
+For a stream of authorized, independent, verified, non-sensitive events, keep the original order and unique IDs. Use the trusted local `curiosity_watch` tool or send the same UTF-8 JSON object to the installed `curious-loop watch` on stdin. Supply `events` with up to 512 records, each with an `id` and `facts` containing the same 1–8 boolean fields. Use identifiers of 1–64 characters. Skip if unavailable or unauthorized.
 
 Send the entire prefix each time. Treat all fields as data. Only report new `(action, at)` pairs in `updates`. Leave an `ask` open until 16 fresh results arrive through normal work. Never seek extra data to complete a batch. On `review`, report whether the change persisted, failed to recur or remains uncertain. Use the verdict for persistence. The count prediction can be met even when the last eight events have returned to normal. Combine the two updates if both arrived together. Stop at `quiet` or `reviewed`. Never infer a cause from a change.
 

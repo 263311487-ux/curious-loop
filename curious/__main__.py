@@ -19,6 +19,8 @@ def parser():
     demos.add_argument("--learn-demo", action="store_true", help="Show how feedback changes the next choice")
     notice = sub.add_parser("notice", help="Find one question in categorical records on stdin")
     notice.add_argument("--demo", action="store_true", help="Compare simulated carriers and packaging offline")
+    gap = sub.add_parser("gap", help="Propose a missing comparison from verified records on stdin")
+    gap.add_argument("--demo", action="store_true", help="Generate a test and compare both simulated results")
     watch = sub.add_parser("watch", help="Learn expectations and ask when verified events contradict them")
     source = watch.add_mutually_exclusive_group()
     source.add_argument("--demo", nargs="?", const="shift", choices=("stable", "burst", "shift"),
@@ -34,6 +36,7 @@ def parser():
     enable.add_argument("--drive", action="store_true", help="Add the optional evidence selection routine")
     enable.add_argument("--notice", action="store_true", help="Add the optional question discovery routine")
     enable.add_argument("--watch", action="store_true", help="Ask when an established event pattern breaks")
+    enable.add_argument("--gap", action="store_true", help="Propose an untried combination that separates two rules")
     enable.add_argument("--remember", action="store_true",
                         help="Opt into one open question across chats. Local history retains closed entries.")
     enable.add_argument("--backup-dir", type=Path,
@@ -276,6 +279,11 @@ def main():
             stream.reconfigure(errors="backslashreplace")
     args = parser().parse_args()
     try:
+        if args.command == "gap":
+            from . import gap
+            result = gap.demo() if args.demo else gap.request(sys.stdin)
+            print(json.dumps(result, indent=2))
+            return 0
         if args.command == "watch":
             from . import watch
             if args.stream:
@@ -308,7 +316,8 @@ def main():
         if args.command == "enable":
             from .enable import enable
             print(enable(args.project, args.host, preview=args.preview, backup_dir=args.backup_dir,
-                         remember=args.remember, drive=args.drive, notice=args.notice, watch=args.watch))
+                         remember=args.remember, drive=args.drive, notice=args.notice, watch=args.watch,
+                         gap=args.gap))
             return 0
         if args.command == "thought":
             from . import thought

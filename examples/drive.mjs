@@ -27,6 +27,16 @@ function invoke(command, input, executable, limit) {
   return JSON.parse(result.stdout)
 }
 
+export function curiosityGap(input, executable) {
+  const result = invoke('gap', input, executable, 1024 * 1024)
+  if (result?.action === 'stop' && typeof result.reason === 'string') return result
+  if (result?.action === 'propose' && typeof result.question === 'string'
+      && typeof result.target === 'string' && Array.isArray(result.contrast)
+      && result.conditions && typeof result.conditions === 'object'
+      && !Array.isArray(result.conditions)) return result
+  throw new Error('Unexpected curious-loop gap response')
+}
+
 export function curiosityWatch(input, executable) {
   const result = invoke('watch', input, executable, 1024 * 1024)
   if (Number.isInteger(result?.seen) && Array.isArray(result.updates)

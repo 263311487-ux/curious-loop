@@ -1,5 +1,11 @@
 # Curious Loop releases
 
+## 0.24.0
+
+- [Design one missing comparison](docs/gap.md) from past conditions and results alone. Try `curious-loop gap --demo` or [choose the outcome of build 17](https://263311487-ux.github.io/curious-loop/gap.html).
+- Connect [Python, Node.js, JSON stdin or local MCP](docs/hosts.md) with `curiosity_gap` and optional feedback. Preview project instructions with `curious-loop enable . --gap --preview`.
+- [Run an in-memory CSV check](examples/gap.py) and [compare forecasts](tools/evaluate_gap.py) allowing for interactions. A single-switch forecast got worse when either input was sufficient or both were necessary.
+
 ## 0.23.0
 
 - [Replay two identical histories](https://263311487-ux.github.io/curious-loop/watch.html) or run `curious-loop watch --demo`. See the question at build 96, then reveal 16 new results that confirm or overturn the prediction.
